@@ -39,6 +39,9 @@ testem.log
 /typings
 __screenshots__/
 
+# Local AI tooling
+.opencode/
+
 # System files
 .DS_Store
 Thumbs.db

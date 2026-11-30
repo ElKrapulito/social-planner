@@ -24,8 +24,8 @@
 
 .avatar--sm {
   --avatar-size: 2rem;
-  border-width: 2px;
-  box-shadow: 2px 2px 0 var(--text);
+  border-width: var(--line-soft);
+  box-shadow: none;
 }
 
 .avatar--lg {

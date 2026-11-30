@@ -62,13 +62,23 @@
   --space-8: 4rem;
   --space-9: 6rem;
 
-  /* Cartoon outline system */
-  --line: 3px;
-  --line-thick: 4px;
+  /*
+   * Cartoon outline system, in three weights:
+   *   soft  - inner dividers and metadata chips
+   *   line  - controls and nested surfaces
+   *   thick - page-level paper (cards, dialogs, panels)
+   * Offset shadows step up in the same way so only the focal surface
+   * gets a deep drop.
+   */
+  --line-soft: 1.5px;
+  --line: 2px;
+  --line-thick: 3px;
   --outline: var(--line) solid var(--text);
-  --shadow-sm: 3px 3px 0 var(--text);
-  --shadow-md: 6px 6px 0 var(--text);
-  --shadow-lg: 10px 10px 0 var(--text);
+  --shadow-xs: 1px 1px 0 var(--text);
+  --shadow-sm: 2px 2px 0 var(--text);
+  --shadow-md: 4px 4px 0 var(--text);
+  --shadow-lg: 6px 6px 0 var(--text);
+  --shadow-lift: 8px 8px 0 var(--text);
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-pill: 999px;
@@ -91,7 +101,9 @@
 
 @media (max-width: 40rem) {
   :root {
-    --shadow-md: 4px 4px 0 var(--text);
-    --shadow-lg: 6px 6px 0 var(--text);
+    --shadow-sm: 2px 2px 0 var(--text);
+    --shadow-md: 3px 3px 0 var(--text);
+    --shadow-lg: 4px 4px 0 var(--text);
+    --shadow-lift: 5px 5px 0 var(--text);
   }
 }

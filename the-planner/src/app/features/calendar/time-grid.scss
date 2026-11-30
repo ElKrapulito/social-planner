@@ -1,0 +1,250 @@
+:host {
+  display: block;
+}
+
+.tg {
+  overflow-x: auto;
+  background: var(--field-bg);
+  border: var(--line-thick) solid var(--text);
+  border-radius: var(--radius-wobble-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.tg__head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 44rem;
+  background: var(--highlight);
+  border-bottom: var(--line-thick) solid var(--text);
+}
+
+.tg__gutter-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--space-2);
+  border-right: var(--line) solid var(--text);
+}
+
+.tg__gutter-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+}
+
+.tg__day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border-right: var(--line) solid var(--text);
+}
+
+.tg__day-head:last-child {
+  border-right: 0;
+}
+
+.tg__day-head--today {
+  background: var(--primary);
+  color: var(--background);
+}
+
+.tg__day-button {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tg__weekday {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tg__date {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.tg__add {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text);
+  background: var(--background);
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.tg__add .bi {
+  font-size: 0.7rem;
+}
+
+.tg__add:hover {
+  color: var(--background);
+  background: var(--secondary);
+}
+
+.tg__body {
+  display: grid;
+  min-width: 44rem;
+}
+
+.tg__gutter {
+  position: relative;
+  border-right: var(--line) solid var(--text);
+  background: var(--background);
+}
+
+.tg--single .tg__head,
+.tg--single .tg__body {
+  min-width: 0;
+}
+
+.tg--single .tg-event {
+  width: auto;
+  max-width: calc(100% - 8px);
+}
+
+.tg__hour {
+  position: absolute;
+  right: var(--space-2);
+  transform: translateY(-0.6em);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  opacity: 0.65;
+}
+
+.tg__day {
+  position: relative;
+  border-right: var(--line) solid var(--text);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 51px,
+    rgb(32 43 41 / 0.18) 51px,
+    rgb(32 43 41 / 0.18) 52px
+  );
+  cursor: crosshair;
+}
+
+.tg__day:last-child {
+  border-right: 0;
+}
+
+.tg__day--today {
+  background-color: #fff8e8;
+}
+
+.tg-event {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: max-content;
+  max-width: calc(100% - 8px);
+  min-height: 1.55rem;
+  padding: 0.15rem 0.35rem;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1.15;
+  text-align: left;
+  color: var(--text);
+  background: var(--field-bg);
+  border: 1.5px solid var(--text);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.tg-event:hover {
+  filter: brightness(0.94);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--text);
+}
+
+.tg-event__time {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.tg-event__platform {
+  flex: 0 0 auto;
+  padding: 0 2px;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgb(32 43 41 / 0.12);
+  border-radius: 2px;
+}
+
+.tg-event__caption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tg-event--draft {
+  background: var(--field-bg);
+}
+
+.tg-event--pending_approval {
+  background: var(--highlight);
+}
+
+.tg-event--changes_requested {
+  color: var(--color-white);
+  background: var(--natural2);
+}
+
+.tg-event--approved {
+  background: var(--accent);
+}
+
+.tg-event--scheduled {
+  color: var(--color-white);
+  background: var(--secondary);
+}
+
+.tg-event--publishing {
+  color: var(--color-white);
+  background: var(--natural1);
+}
+
+.tg-event--published {
+  color: var(--background);
+  background: var(--primary);
+}
+
+.tg-event--failed {
+  color: var(--color-white);
+  background: var(--natural2);
+  border-style: dashed;
+}
+
+@media (max-width: 720px) {
+  .tg {
+    border-radius: var(--radius-md);
+  }
+}

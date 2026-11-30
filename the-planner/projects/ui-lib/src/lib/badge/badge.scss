@@ -20,17 +20,15 @@
   text-transform: uppercase;
   color: var(--badge-fg);
   background: var(--badge-bg);
-  border: 2px solid var(--text);
+  border: var(--line-soft) solid var(--text);
   border-radius: var(--radius-pill);
-  box-shadow: 2px 2px 0 var(--text);
   white-space: nowrap;
 }
 
 .badge--sm {
   padding: 1px var(--space-2);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   letter-spacing: 0.05em;
-  box-shadow: none;
 }
 
 .badge--primary {

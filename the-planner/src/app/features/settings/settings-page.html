@@ -1,0 +1,177 @@
+<header class="settings-head">
+  <div>
+    <p class="settings-head__kicker">Workspace configuration</p>
+    <h1>Settings</h1>
+    <p class="settings-head__lead">
+      The organization profile and the Instagram and TikTok accounts this calendar publishes to.
+    </p>
+  </div>
+</header>
+
+@if (!store.current()) {
+  <div class="settings-empty">Select a workspace to configure it.</div>
+} @else if (store.current(); as current) {
+  <div class="settings-grid">
+    <section class="panel" aria-labelledby="workspace-settings">
+      <div class="panel__head">
+        <div>
+          <p class="settings-head__kicker">01 / profile</p>
+          <h2 id="workspace-settings">Workspace</h2>
+        </div>
+        <lib-badge tone="surface" size="sm">{{ current.workspace.slug }}</lib-badge>
+      </div>
+
+      <form class="settings-form" [formGroup]="workspaceForm" (ngSubmit)="saveWorkspace()">
+        <lib-field label="Display name" required>
+          <input libFieldControl formControlName="name" [disabled]="!canManageWorkspace" />
+        </lib-field>
+        <lib-field label="Description">
+          <textarea
+            libFieldControl
+            formControlName="description"
+            rows="3"
+            [disabled]="!canManageWorkspace"
+          ></textarea>
+        </lib-field>
+
+        <dl class="settings-facts">
+          <div>
+            <dt>Workspace id</dt>
+            <dd>{{ current.workspace.id }}</dd>
+          </div>
+          <div>
+            <dt>Owner</dt>
+            <dd>{{ current.workspace.ownerId }}</dd>
+          </div>
+          <div>
+            <dt>Your group</dt>
+            <dd>{{ current.group?.name ?? 'Super admin' }}</dd>
+          </div>
+        </dl>
+
+        @if (workspaceError()) {
+          <lib-alert tone="error" title="Could not save">{{ workspaceError() }}</lib-alert>
+        }
+
+        @if (canManageWorkspace) {
+          <div class="settings-form__actions">
+            <button libButton type="submit" [loading]="savingWorkspace()" [disabled]="savingWorkspace()">
+              <i class="bi bi-check2" aria-hidden="true"></i>
+              Save workspace
+            </button>
+          </div>
+        } @else {
+          <p class="panel__note">Your permission group cannot edit workspace settings.</p>
+        }
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="social-settings">
+      <div class="panel__head">
+        <div>
+          <p class="settings-head__kicker">02 / channels</p>
+          <h2 id="social-settings">Social accounts</h2>
+        </div>
+        <lib-badge tone="accent" size="sm">{{ store.accounts().length }} linked</lib-badge>
+      </div>
+
+      @if (store.accounts().length === 0) {
+        <div class="account-empty">
+          <i class="bi bi-plug account-empty__icon" aria-hidden="true"></i>
+          <p>Link an Instagram or TikTok account to start scheduling posts.</p>
+        </div>
+      } @else {
+        <ul class="account-list" role="list">
+          @for (account of store.accounts(); track account.id) {
+            <li class="account-row">
+              <span class="account-row__platform" [class]="'account-row__platform account-row__platform--' + account.platform">
+                <i
+                  class="bi"
+                  [class.bi-instagram]="account.platform === 'instagram'"
+                  [class.bi-tiktok]="account.platform === 'tiktok'"
+                  aria-hidden="true"
+                ></i>
+                <span class="visually-hidden">{{ account.platform }}</span>
+              </span>
+              <span class="account-row__identity">
+                <span class="account-row__name">{{ account.displayName }}</span>
+                <span class="account-row__handle">&#64;{{ account.handle }}</span>
+              </span>
+              <span class="account-row__meta">
+                <lib-badge [tone]="statusTone(account)" size="sm" dot>{{ account.status }}</lib-badge>
+                <span>linked {{ formatDateTime(account.createdAt) }}</span>
+              </span>
+              @if (canManageSocial) {
+                <button
+                  type="button"
+                  class="account-row__disconnect"
+                  [disabled]="disconnecting() === account.id"
+                  (click)="disconnectAccount(account)"
+                >
+                  <i class="bi bi-x-circle" aria-hidden="true"></i>
+                  Disconnect
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (canManageSocial) {
+        <div class="connect">
+          <h3 class="connect__title">Link a new account</h3>
+          <p class="connect__hint">
+            The access token is stored server-side and never returned by the API. For the demo,
+            accounts can be linked without a token; publishing then runs in mock mode.
+          </p>
+
+          <form class="connect__form" [formGroup]="accountForm" (ngSubmit)="connectAccount()">
+            <div class="connect__row">
+              <lib-field label="Platform" required>
+                <select libFieldControl formControlName="platform">
+                  <option value="instagram">Instagram</option>
+                  <option value="tiktok">TikTok</option>
+                </select>
+              </lib-field>
+              <lib-field label="Handle" required>
+                <input libFieldControl formControlName="handle" placeholder="northlight.studio" />
+              </lib-field>
+            </div>
+            <div class="connect__row">
+              <lib-field label="Display name" optionalText="(optional)">
+                <input libFieldControl formControlName="displayName" placeholder="Northlight Studio" />
+              </lib-field>
+              <lib-field label="External account id" optionalText="(optional)">
+                <input
+                  libFieldControl
+                  formControlName="externalAccountId"
+                  placeholder="Instagram business id / TikTok open id"
+                />
+              </lib-field>
+            </div>
+            <lib-field label="Access token" optionalText="(optional)">
+              <input
+                libFieldControl
+                type="password"
+                autocomplete="off"
+                formControlName="accessToken"
+                placeholder="Long-lived API token"
+              />
+            </lib-field>
+
+            @if (accountError()) {
+              <lib-alert tone="error" title="Could not link account">{{ accountError() }}</lib-alert>
+            }
+
+            <button libButton type="submit" [loading]="savingAccount()" [disabled]="savingAccount()">
+              <i class="bi bi-link-45deg" aria-hidden="true"></i>
+              Link account
+            </button>
+          </form>
+        </div>
+      } @else {
+        <p class="panel__note">Your permission group cannot link social accounts.</p>
+      }
+    </section>
+  </div>
+}

@@ -140,7 +140,7 @@ the library can keep them in sync.
 ```html
 <button libButton (click)="open.set(true)">Add a post</button>
 
-<lib-dialog [(open)]="open" heading="Add a post">
+<lib-dialog [(open)]="open" heading="Add a post" size="lg">
   <p>Anything can go in the body.</p>
 
   <button libButton libDialogActions variant="ghost" (click)="open.set(false)">Cancel</button>
@@ -149,7 +149,8 @@ the library can keep them in sync.
 ```
 
 The native modal handles the focus trap, Escape key, and top layer. Clicking the
-backdrop closes it unless `[closeOnBackdrop]="false"`.
+backdrop closes it unless `[closeOnBackdrop]="false"`. Use `size="lg"` for
+two-column forms and review content; the default width suits short dialogs.
 
 ### Reveal
 
@@ -174,8 +175,8 @@ All tokens are CSS custom properties on `:root`:
 - Type: `--font-display` (Spicy Rice), `--font-body` (Abril Fatface),
   `--fs-sm` to `--fs-2xl`
 - Space: `--space-1` to `--space-9`
-- Shape: `--line`, `--outline`, `--shadow-sm/md/lg`, `--radius-wobble`,
-  `--radius-wobble-lg`
+- Shape: `--line-soft`, `--line`, `--line-thick`, `--outline`,
+  `--shadow-xs/sm/md/lg/lift`, `--radius-wobble`, `--radius-wobble-lg`
 - Motion: `--ease-out`, `--ease-spring`, `--dur-fast/base/slow`
 
 The contrast pairs in `_tokens.scss` are checked against WCAG 2.2. Small text

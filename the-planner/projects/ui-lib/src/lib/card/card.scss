@@ -37,8 +37,8 @@
 }
 
 :host(.card--interactive:hover) {
-  transform: translate(-2px, -3px) rotate(calc(var(--card-tilt) - 1deg));
-  box-shadow: 12px 12px 0 var(--text);
+  transform: translate(-2px, -2px) rotate(calc(var(--card-tilt) - 1deg));
+  box-shadow: var(--shadow-lift);
 }
 
 .card__pin {
@@ -69,7 +69,6 @@
 .card__inner {
   position: relative;
   height: 100%;
-  border: var(--line) solid var(--text);
   border-radius: var(--radius-sm);
   background: var(--card-bg);
 }

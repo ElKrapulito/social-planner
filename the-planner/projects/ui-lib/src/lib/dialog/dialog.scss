@@ -14,6 +14,11 @@
   overflow: visible;
 }
 
+:host(.dialog--lg) .dialog {
+  width: min(92vw, 54rem);
+  max-width: 54rem;
+}
+
 .dialog::backdrop {
   background: rgb(32 43 41 / 0.65);
   backdrop-filter: blur(3px);

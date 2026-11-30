@@ -1,3 +1,52 @@
 import { Routes } from '@angular/router';
+import { authGuard, loginGuard } from './core/auth.guard';
+import { Shell } from './layout/shell';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: 'login',
+    canActivate: [loginGuard],
+    title: 'Sign in · The Planner',
+    loadComponent: () =>
+      import('./features/auth/login-page').then((module) => module.LoginPage),
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    component: Shell,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'calendar' },
+      {
+        path: 'calendar',
+        title: 'Calendar · The Planner',
+        loadComponent: () =>
+          import('./features/calendar/calendar-page').then((module) => module.CalendarPage),
+      },
+      {
+        path: 'approvals',
+        title: 'Approvals · The Planner',
+        loadComponent: () =>
+          import('./features/approvals/approvals-page').then((module) => module.ApprovalsPage),
+      },
+      {
+        path: 'analytics',
+        title: 'Metrics · The Planner',
+        loadComponent: () =>
+          import('./features/analytics/analytics-page').then((module) => module.AnalyticsPage),
+      },
+      {
+        path: 'people',
+        title: 'People · The Planner',
+        loadComponent: () =>
+          import('./features/people/people-page').then((module) => module.PeoplePage),
+      },
+      {
+        path: 'settings',
+        title: 'Settings · The Planner',
+        loadComponent: () =>
+          import('./features/settings/settings-page').then((module) => module.SettingsPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

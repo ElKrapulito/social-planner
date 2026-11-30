@@ -12,7 +12,7 @@
   padding: var(--space-2) var(--space-5);
   justify-self: start;
   font-family: var(--font-display);
-  font-size: var(--fs-md);
+  font-size: var(--fs-base);
   line-height: 1.1;
   letter-spacing: 0.02em;
   text-align: center;
@@ -34,12 +34,12 @@
 }
 
 :host(:not(:disabled):not([aria-disabled='true']):not(.is-loading):hover) {
-  transform: translate(-2px, -2px) rotate(-1deg);
-  box-shadow: 5px 5px 0 var(--text);
+  transform: translate(-1px, -1px) rotate(-1deg);
+  box-shadow: 4px 4px 0 var(--text);
 }
 
 :host(:not(:disabled):not([aria-disabled='true']):not(.is-loading):active) {
-  transform: translate(3px, 3px);
+  transform: translate(2px, 2px);
   box-shadow: 0 0 0 var(--text);
 }
 
@@ -93,18 +93,18 @@
 :host(.btn--sm) {
   min-height: 44px;
   padding: var(--space-1) var(--space-4);
-  font-size: var(--fs-base);
+  font-size: var(--fs-sm);
 }
 
 :host(.btn--lg) {
-  min-height: 56px;
+  min-height: 52px;
   padding: var(--space-3) var(--space-6);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   --btn-shadow: var(--shadow-md);
 }
 
 :host(.btn--lg:not(:disabled):not([aria-disabled='true']):hover) {
-  box-shadow: 8px 8px 0 var(--text);
+  box-shadow: 6px 6px 0 var(--text);
 }
 
 :host(.btn--full) {
@@ -114,10 +114,13 @@
 
 /* Projected icons are outside emulated encapsulation, so scope via ::ng-deep */
 :host ::ng-deep svg,
-:host ::ng-deep img {
+:host ::ng-deep img,
+:host ::ng-deep .bi {
   width: 1.15em;
   height: 1.15em;
   flex: 0 0 auto;
+  font-size: 1.15em;
+  line-height: 1;
 }
 
 .btn__spinner {

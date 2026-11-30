@@ -1,0 +1,491 @@
+<lib-dialog
+  [(open)]="open"
+  [heading]="localPost() ? 'Post review' : 'Post'"
+  closeLabel="Close post detail"
+  size="lg"
+>
+  @if (localPost(); as post) {
+    <div class="detail">
+      <div class="detail__topline">
+        <div class="detail__status">
+          <lib-badge [tone]="statusMeta(post.status).tone" size="sm" dot>
+            {{ statusMeta(post.status).label }}
+          </lib-badge>
+          @for (target of post.targets; track target.accountId) {
+            <span class="platform" [class]="'platform platform--' + target.platform">
+              <i
+                class="bi"
+                [class.bi-instagram]="target.platform === 'instagram'"
+                [class.bi-tiktok]="target.platform === 'tiktok'"
+                aria-hidden="true"
+              ></i>
+              <span class="visually-hidden">{{ platformLabels[target.platform] }}</span>
+              &#64;{{ target.handle }}
+            </span>
+          }
+        </div>
+        <p class="detail__id">#{{ post.id.slice(0, 8) }}</p>
+      </div>
+
+      @if (error()) {
+        <lib-alert tone="error" title="Action failed">{{ error() }}</lib-alert>
+      }
+
+      <nav class="detail__tabs" aria-label="Post sections">
+        <button
+          type="button"
+          class="detail__tab"
+          [class.detail__tab--active]="tab() === 'brief'"
+          [attr.aria-selected]="tab() === 'brief'"
+          (click)="setTab('brief')"
+        >
+          <i class="bi bi-file-text" aria-hidden="true"></i>
+          Brief
+        </button>
+        <button
+          type="button"
+          class="detail__tab"
+          [class.detail__tab--active]="tab() === 'feedback'"
+          [attr.aria-selected]="tab() === 'feedback'"
+          (click)="setTab('feedback')"
+        >
+          <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+          Feedback
+          @if (unresolvedFeedback() > 0) {
+            <span class="detail__count">{{ unresolvedFeedback() }}</span>
+          }
+        </button>
+        <button
+          type="button"
+          class="detail__tab"
+          [class.detail__tab--active]="tab() === 'history'"
+          [attr.aria-selected]="tab() === 'history'"
+          (click)="setTab('history')"
+        >
+          <i class="bi bi-clock-history" aria-hidden="true"></i>
+          History
+          <span class="detail__count detail__count--muted">{{ post.history.length }}</span>
+        </button>
+      </nav>
+
+      @switch (tab()) {
+        @case ('brief') {
+          <div class="detail__brief">
+            <div class="detail__media">
+              @if (post.media[0]; as media) {
+                @if (isVideo(media.url)) {
+                  <video class="detail__image" [src]="media.url" controls playsinline></video>
+                } @else {
+                  <img class="detail__image" [src]="media.url" [alt]="media.altText || 'Post media'" />
+                }
+                <p class="detail__media-note">
+                  {{ media.mimeType || 'image' }} · {{ (media.size / 1024).toFixed(0) }} KB
+                </p>
+              } @else {
+                <div class="detail__media-empty">
+                  <i class="bi bi-image detail__media-empty-icon" aria-hidden="true"></i>
+                  <p>This post has no image or video yet.</p>
+                </div>
+              }
+            </div>
+
+            <div class="detail__copy">
+              <div class="detail__byline">
+                <lib-avatar [name]="post.authorName" size="sm" tone="accent"></lib-avatar>
+                <div>
+                  <p class="detail__author">{{ post.authorName }}</p>
+                  <p class="detail__time">
+                    created {{ relativeTime(post.createdAt) }} ·
+                    {{ formatDateTime(post.createdAt) }}
+                  </p>
+                </div>
+              </div>
+
+              <section class="detail__section" aria-labelledby="detail-caption">
+                <h3 id="detail-caption" class="detail__section-title">Caption</h3>
+                <p class="detail__caption">{{ post.caption || 'No caption yet.' }}</p>
+              </section>
+
+              <section class="detail__section" aria-labelledby="detail-tags">
+                <h3 id="detail-tags" class="detail__section-title">Hashtags</h3>
+                @if (post.hashtags.length) {
+                  <ul class="detail__tags" role="list">
+                    @for (tag of post.hashtags; track tag) {
+                      <li>#{{ tag }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="detail__muted">No hashtags.</p>
+                }
+              </section>
+
+              <section class="detail__section" aria-labelledby="detail-schedule">
+                <h3 id="detail-schedule" class="detail__section-title">Schedule</h3>
+                <dl class="detail__facts">
+                  <div>
+                    <dt>Scheduled</dt>
+                    <dd>{{ formatDateTime(post.scheduledAt) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Status</dt>
+                    <dd>{{ statusMeta(post.status).label }}</dd>
+                  </div>
+                  @if (post.publishedAt) {
+                    <div>
+                      <dt>Published</dt>
+                      <dd>{{ formatDateTime(post.publishedAt) }}</dd>
+                    </div>
+                  }
+                  <div>
+                    <dt>Approval</dt>
+                    <dd>
+                      @if (post.approval.decidedByName) {
+                        {{ post.approval.decidedByName }} ·
+                        {{ formatDateTime(post.approval.decidedAt) }}
+                        @if (post.approval.comment) {
+                          <span class="detail__approval-note">“{{ post.approval.comment }}”</span>
+                        }
+                      } @else if (post.approval.requestedByName) {
+                        Requested by {{ post.approval.requestedByName }}
+                      } @else {
+                        Not submitted yet
+                      }
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              @if (post.publishResults.length) {
+                <section class="detail__section" aria-labelledby="detail-results">
+                  <h3 id="detail-results" class="detail__section-title">Publish results</h3>
+                  <ul class="detail__results" role="list">
+                    @for (result of post.publishResults; track result.accountId) {
+                      <li>
+                        <span class="platform" [class]="'platform platform--' + result.platform">
+                          <i
+                            class="bi"
+                            [class.bi-instagram]="result.platform === 'instagram'"
+                            [class.bi-tiktok]="result.platform === 'tiktok'"
+                            aria-hidden="true"
+                          ></i>
+                          <span class="visually-hidden">{{ platformLabels[result.platform] }}</span>
+                        </span>
+                        <span>&#64;{{ result.handle }}</span>
+                        @if (result.url) {
+                          <a [href]="result.url" target="_blank" rel="noopener">
+                            Open post
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                          </a>
+                        } @else if (result.error) {
+                          <span class="detail__result-error">{{ result.error }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              <div class="detail__actions">
+                @if (canEdit()) {
+                  <button libButton variant="secondary" size="sm" (click)="edit()">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    Edit
+                  </button>
+                }
+                @if (canSubmit()) {
+                  <button
+                    libButton
+                    size="sm"
+                    [loading]="busy() === 'submit'"
+                    [disabled]="busy() !== null"
+                    (click)="submitForApproval()"
+                  >
+                    <i class="bi bi-send-check" aria-hidden="true"></i>
+                    {{ post.status === 'changes_requested' ? 'Resubmit' : 'Submit for approval' }}
+                  </button>
+                }
+                @if (canPublish()) {
+                  <button
+                    libButton
+                    size="sm"
+                    [loading]="busy() === 'publish'"
+                    [disabled]="busy() !== null"
+                    (click)="publishNow()"
+                  >
+                    <i class="bi bi-send" aria-hidden="true"></i>
+                    Publish now
+                  </button>
+                }
+              </div>
+
+              @if (canApprove()) {
+                <section class="detail__review" aria-labelledby="detail-review">
+                  <h3 id="detail-review" class="detail__section-title">Approval desk</h3>
+                  <p class="detail__muted">
+                    Approve this post, or send it back with feedback pinned to a section.
+                  </p>
+                  <label class="detail__inline-field">
+                    <span>Approval note (optional)</span>
+                    <input
+                      libFieldControl
+                      type="text"
+                      [value]="approveComment()"
+                      placeholder="Looks good — shipping it."
+                      (input)="onApproveComment($event)"
+                    />
+                  </label>
+                  <div class="detail__actions">
+                    <button
+                      libButton
+                      size="sm"
+                      [loading]="busy() === 'approve'"
+                      [disabled]="busy() !== null"
+                      (click)="approve()"
+                    >
+                      <i class="bi bi-check2" aria-hidden="true"></i>
+                      Approve post
+                    </button>
+                    <button
+                      libButton
+                      size="sm"
+                      variant="secondary"
+                      [disabled]="busy() !== null"
+                      (click)="showChanges.set(!showChanges())"
+                    >
+                      <i class="bi bi-arrow-return-left" aria-hidden="true"></i>
+                      Request changes
+                    </button>
+                  </div>
+
+                  @if (showChanges()) {
+                    <div class="detail__changes">
+                      <label class="detail__inline-field">
+                        <span>Section</span>
+                        <select
+                          libFieldControl
+                          [value]="changeSection()"
+                          (change)="onChangeSection($event)"
+                        >
+                          @for (section of sections; track section) {
+                            <option [value]="section" [selected]="section === changeSection()">{{ sectionLabels[section] }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label class="detail__inline-field">
+                        <span>What needs to change?</span>
+                        <textarea
+                          libFieldControl
+                          rows="3"
+                          [value]="changeComment()"
+                          placeholder="The crop cuts the logo — use the 4:5 frame."
+                          (input)="onChangeComment($event)"
+                        ></textarea>
+                      </label>
+                      <button
+                        libButton
+                        size="sm"
+                        variant="secondary"
+                        [loading]="busy() === 'changes'"
+                        [disabled]="busy() !== null"
+                        (click)="requestChanges()"
+                      >
+                        <i class="bi bi-arrow-return-left" aria-hidden="true"></i>
+                        Send back with note
+                      </button>
+                    </div>
+                  }
+                </section>
+              }
+
+              @if (canPublish()) {
+                <section class="detail__review" aria-labelledby="detail-scheduler">
+                  <h3 id="detail-scheduler" class="detail__section-title">Scheduling</h3>
+                  <p class="detail__muted">
+                    Set the exact moment this post goes out. The scheduler publishes due posts
+                    automatically.
+                  </p>
+                  <div class="detail__schedule-row">
+                    <label class="detail__inline-field">
+                      <span>Date &amp; time</span>
+                      <input
+                        libFieldControl
+                        type="datetime-local"
+                        [value]="scheduleValue()"
+                        (input)="onScheduleInput($event)"
+                      />
+                    </label>
+                    <button
+                      libButton
+                      size="sm"
+                      variant="secondary"
+                      [loading]="busy() === 'schedule'"
+                      [disabled]="busy() !== null"
+                      (click)="schedule()"
+                    >
+                      <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                      Save schedule
+                    </button>
+                  </div>
+                </section>
+              }
+            </div>
+          </div>
+        }
+
+        @case ('feedback') {
+          <div class="feedback">
+            <div class="feedback__intro">
+              <div>
+                <h3 class="feedback__title">Section feedback</h3>
+                <p class="detail__muted">
+                  Notes stay attached to the part of the post they refer to, so revisions keep a
+                  clear trail.
+                </p>
+              </div>
+              <lib-badge tone="highlight" size="sm">
+                {{ unresolvedFeedback() }} open
+              </lib-badge>
+            </div>
+
+            @if (canGiveFeedback()) {
+              <section class="feedback__composer" aria-labelledby="feedback-add">
+                <h4 id="feedback-add" class="detail__section-title">Leave a note</h4>
+                <div class="feedback__composer-grid">
+                  <label class="detail__inline-field">
+                    <span>Section</span>
+                    <select
+                      libFieldControl
+                      [value]="feedbackSection()"
+                      (change)="onFeedbackSection($event)"
+                    >
+                      @for (section of sections; track section) {
+                        <option [value]="section" [selected]="section === feedbackSection()">{{ sectionLabels[section] }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="detail__inline-field feedback__message">
+                    <span>Feedback</span>
+                    <textarea
+                      libFieldControl
+                      rows="2"
+                      [value]="feedbackMessage()"
+                      placeholder="Lead with the offer, not the studio."
+                      (input)="onFeedbackMessage($event)"
+                    ></textarea>
+                  </label>
+                </div>
+                <button
+                  libButton
+                  size="sm"
+                  [loading]="busy() === 'feedback'"
+                  [disabled]="busy() !== null"
+                  (click)="addFeedback()"
+                >
+                  <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                  Add feedback
+                </button>
+              </section>
+            }
+
+            @if (feedbackSections().length === 0) {
+              <div class="feedback__empty">
+                <i class="bi bi-check2-circle feedback__empty-icon" aria-hidden="true"></i>
+                <p>No feedback on this post yet.</p>
+              </div>
+            } @else {
+              <div class="feedback__sections">
+                @for (group of feedbackSections(); track group.section) {
+                  <section class="feedback__section">
+                    <header class="feedback__section-head">
+                      <h4>{{ sectionLabels[group.section] }}</h4>
+                      @if (unresolvedIn(group.section) > 0) {
+                        <span class="feedback__open">{{ unresolvedIn(group.section) }} open</span>
+                      } @else {
+                        <span class="feedback__done">resolved</span>
+                      }
+                    </header>
+                    <ul class="feedback__list" role="list">
+                      @for (item of group.items; track item.id) {
+                        <li class="feedback__item" [class.feedback__item--resolved]="item.resolved">
+                          <div class="feedback__item-head">
+                            <lib-avatar [name]="item.authorName" size="sm" tone="surface"></lib-avatar>
+                            <div class="feedback__item-meta">
+                              <span>{{ item.authorName }}</span>
+                              <span>{{ relativeTime(item.createdAt) }} · {{ formatDateTime(item.createdAt) }}</span>
+                            </div>
+                            @if (item.resolved) {
+                              <lib-badge tone="accent" size="sm">resolved</lib-badge>
+                            } @else if (canResolveFeedback()) {
+                              <button
+                                libButton
+                                size="sm"
+                                variant="ghost"
+                                [disabled]="busy() !== null"
+                                (click)="resolveFeedback(item.id)"
+                              >
+                                <i class="bi bi-check2" aria-hidden="true"></i>
+                                Resolve
+                              </button>
+                            }
+                          </div>
+                          <p class="feedback__message">{{ item.message }}</p>
+                          @if (item.resolvedByName) {
+                            <p class="feedback__resolved-by">
+                              Resolved by {{ item.resolvedByName }} ·
+                              {{ formatDateTime(item.resolvedAt) }}
+                            </p>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @case ('history') {
+          <div class="history">
+            <div class="feedback__intro">
+              <div>
+                <h3 class="feedback__title">Change history</h3>
+                <p class="detail__muted">
+                  Every edit, approval, schedule and publish attempt is recorded here.
+                </p>
+              </div>
+              <lib-badge tone="surface" size="sm">{{ post.history.length }} events</lib-badge>
+            </div>
+
+            <ol class="history__list">
+              @for (entry of reviewHistory(); track entry.id) {
+                <li class="history__item">
+                  <span class="history__dot" aria-hidden="true"></span>
+                  <div class="history__body">
+                    <div class="history__head">
+                      <strong>{{ actionLabel(entry.action) }}</strong>
+                      @if (entry.section) {
+                        <lib-badge tone="surface" size="sm">{{ sectionLabels[entry.section] }}</lib-badge>
+                      }
+                      <time [attr.datetime]="entry.at">{{ formatDateTime(entry.at) }}</time>
+                    </div>
+                    <p class="history__summary">{{ entry.summary }}</p>
+                    <p class="history__actor">
+                      by {{ entry.actorName }} · {{ relativeTime(entry.at) }}
+                    </p>
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
+        }
+      }
+    </div>
+  } @else {
+    <div class="detail__loading">
+      <lib-spinner label="Loading post"></lib-spinner>
+    </div>
+  }
+
+  <button libButton libDialogActions variant="ghost" (click)="open.set(false)">Close</button>
+</lib-dialog>

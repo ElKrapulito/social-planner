@@ -16,7 +16,7 @@ select[libFieldControl] {
   background-color: var(--field-bg);
   border: var(--outline);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
   transition:
     box-shadow var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
@@ -32,7 +32,7 @@ input[libFieldControl][aria-invalid='true'],
 textarea[libFieldControl][aria-invalid='true'],
 select[libFieldControl][aria-invalid='true'] {
   border-color: var(--natural2-ink);
-  box-shadow: 3px 3px 0 var(--natural2-ink);
+  box-shadow: 2px 2px 0 var(--natural2-ink);
 }
 
 input[libFieldControl]:focus-visible,
@@ -40,13 +40,13 @@ textarea[libFieldControl]:focus-visible,
 select[libFieldControl]:focus-visible {
   outline: var(--line) solid var(--text);
   outline-offset: 2px;
-  box-shadow: 5px 5px 0 var(--secondary);
+  box-shadow: 3px 3px 0 var(--secondary);
 }
 
 input[libFieldControl][aria-invalid='true']:focus-visible,
 textarea[libFieldControl][aria-invalid='true']:focus-visible,
 select[libFieldControl][aria-invalid='true']:focus-visible {
-  box-shadow: 5px 5px 0 var(--natural2-ink);
+  box-shadow: 3px 3px 0 var(--natural2-ink);
 }
 
 input[libFieldControl]:disabled,

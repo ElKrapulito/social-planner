@@ -10,6 +10,11 @@ alerts, skeletons, reveal animations and more). See
 [`projects/ui-lib/README.md`](projects/ui-lib/README.md) for the full API and
 usage examples.
 
+Icons come from [Bootstrap Icons](https://icons.getbootstrap.com/). The font
+stylesheet is loaded in `angular.json`; use `<i class="bi bi-calendar3"
+aria-hidden="true"></i>` next to a visible label, or add a visually hidden
+label when the icon stands alone.
+
 The app currently renders a style-guide/demo page for the library. Run the dev
 server and open `http://localhost:4200/` to explore it:
 

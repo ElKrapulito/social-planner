@@ -1,0 +1,262 @@
+<header class="people-head">
+  <div>
+    <p class="people-head__kicker">Workspace / access</p>
+    <h1>People &amp; permissions</h1>
+    <p class="people-head__lead">
+      Assign each teammate a permission group. Groups are reusable bundles, so access stays
+      flexible as the team grows.
+    </p>
+  </div>
+  @if (canManageRoles()) {
+    <button libButton (click)="openCreateGroup()">
+      <i class="bi bi-person-plus" aria-hidden="true"></i>
+      New permission group
+    </button>
+  }
+</header>
+
+@if (error()) {
+  <lib-alert tone="error" title="Could not load people">{{ error() }}</lib-alert>
+}
+
+@if (loading()) {
+  <div class="people-loading">
+    <lib-spinner label="Loading members"></lib-spinner>
+    <span>Reading the workspace roster…</span>
+  </div>
+} @else {
+  <div class="people-grid">
+    <section class="panel" aria-labelledby="members-title">
+      <div class="panel__head">
+        <div>
+          <p class="people-head__kicker"><i class="bi bi-people" aria-hidden="true"></i> Roster</p>
+          <h2 id="members-title">{{ members().length }} members</h2>
+        </div>
+        <lib-badge tone="accent" size="sm">{{ groups().length }} groups</lib-badge>
+      </div>
+
+      <ul class="member-list" role="list">
+        @for (member of members(); track member.user.id) {
+          <li class="member-row">
+            <lib-avatar [name]="member.user.displayName" tone="highlight"></lib-avatar>
+            <div class="member-row__identity">
+              <span class="member-row__name">
+                {{ member.user.displayName }}
+                @if (member.isOwner) {
+                  <lib-badge tone="highlight" size="sm">owner</lib-badge>
+                }
+              </span>
+              <span class="member-row__email">{{ member.user.email }}</span>
+            </div>
+
+            <div class="member-row__access">
+              @if (canManageMembers() && !member.isOwner) {
+                <select
+                  class="member-row__select"
+                  [value]="member.groupId"
+                  [disabled]="busyMember() === member.user.id"
+                  [attr.aria-label]="'Permission group for ' + member.user.displayName"
+                  (change)="changeMemberGroup(member, $event)"
+                >
+                  @for (group of groups(); track group.id) {
+                    <option [value]="group.id" [selected]="group.id === member.groupId">{{ group.name }}</option>
+                  }
+                </select>
+              } @else {
+                <lib-badge tone="surface" size="sm">{{ member.groupName ?? 'No group' }}</lib-badge>
+              }
+            </div>
+
+            @if (canManageMembers() && !member.isOwner) {
+              <button
+                type="button"
+                class="member-row__remove"
+                [disabled]="busyMember() === member.user.id"
+                (click)="removeMember(member)"
+              >
+                <i class="bi bi-person-dash" aria-hidden="true"></i>
+                Remove
+              </button>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (canManageMembers()) {
+        <div class="add-member">
+          <h3 class="add-member__title">Add an existing user</h3>
+          <p class="add-member__hint">
+            Users are created from the admin dashboard. Add them here with the email on their
+            account.
+          </p>
+          <form class="add-member__form" [formGroup]="addForm" (ngSubmit)="addMember()">
+            <lib-field
+              label="Email"
+              required
+              [error]="
+                addForm.controls.email.invalid && addForm.controls.email.touched
+                  ? 'Enter a valid email.'
+                  : ''
+              "
+            >
+              <input libFieldControl type="email" formControlName="email" placeholder="person@studio.com" />
+            </lib-field>
+            <lib-field label="Permission group" required>
+              <select libFieldControl formControlName="groupId">
+                @for (group of groups(); track group.id) {
+                  <option [value]="group.id">{{ group.name }}</option>
+                }
+              </select>
+            </lib-field>
+            <button libButton type="submit" [loading]="adding()" [disabled]="adding()">
+              <i class="bi bi-person-plus" aria-hidden="true"></i>
+              Add member
+            </button>
+          </form>
+          @if (addError()) {
+            <p class="add-member__error" role="alert">{{ addError() }}</p>
+          }
+        </div>
+      } @else {
+        <p class="panel__note">Your group cannot add or remove members.</p>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="groups-title">
+      <div class="panel__head">
+        <div>
+          <p class="people-head__kicker"><i class="bi bi-shield-lock" aria-hidden="true"></i> Permission groups</p>
+          <h2 id="groups-title">Who can do what</h2>
+        </div>
+      </div>
+
+      <div class="group-list">
+        @for (group of groups(); track group.id) {
+          <article class="group-card" [class.group-card--locked]="isLocked(group)">
+            <header class="group-card__head">
+              <div>
+                <h3>{{ group.name }}</h3>
+                <p>{{ group.description || 'No description.' }}</p>
+              </div>
+              <div class="group-card__meta">
+                @if (group.system) {
+                  <lib-badge tone="surface" size="sm">default</lib-badge>
+                } @else {
+                  <lib-badge tone="accent" size="sm">custom</lib-badge>
+                }
+                <span class="group-card__count">{{ group.permissions.length }} perms</span>
+              </div>
+            </header>
+
+            <ul class="group-card__permissions" role="list">
+              @for (permission of previewPermissions(group); track permission) {
+                <li>{{ label(permission) }}</li>
+              }
+              @if (group.permissions.length > 7) {
+                <li class="group-card__more">+{{ group.permissions.length - 7 }} more</li>
+              }
+            </ul>
+
+            @if (canManageRoles()) {
+              <footer class="group-card__footer">
+                @if (isLocked(group)) {
+                  <span class="group-card__locked">
+                    <i class="bi bi-lock" aria-hidden="true"></i>
+                    Locked so the workspace keeps an admin.
+                  </span>
+                } @else {
+                  <button libButton size="sm" variant="ghost" (click)="openEditGroup(group)">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    Edit group
+                  </button>
+                  @if (!group.system) {
+                    <button
+                      type="button"
+                      class="group-card__delete"
+                      (click)="deleteGroup(group)"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                      Delete
+                    </button>
+                  }
+                }
+              </footer>
+            }
+          </article>
+        }
+      </div>
+
+      <p class="panel__note">
+        Permission changes apply to every person in the group immediately. Default groups can be
+        edited but not deleted; the Managers group is locked.
+      </p>
+    </section>
+  </div>
+}
+
+<lib-dialog
+  [(open)]="groupDialogOpen"
+  [heading]="editingGroup() ? 'Edit permission group' : 'New permission group'"
+  closeLabel="Close group dialog"
+>
+  <form class="group-form" [formGroup]="groupForm" (ngSubmit)="saveGroup()">
+    <div class="group-form__row">
+      <lib-field
+        label="Group name"
+        required
+        [error]="
+          groupForm.controls.name.invalid && groupForm.controls.name.touched
+            ? 'Give the group a name.'
+            : ''
+        "
+      >
+        <input libFieldControl formControlName="name" placeholder="Campaign editors" />
+      </lib-field>
+      <lib-field label="Description" optionalText="(optional)">
+        <input
+          libFieldControl
+          formControlName="description"
+          placeholder="What is this group responsible for?"
+        />
+      </lib-field>
+    </div>
+
+    <fieldset class="permission-grid">
+      <legend>Permissions</legend>
+      @for (groupName of permissionGroups; track groupName) {
+        <div class="permission-group">
+          <h3>{{ groupName }}</h3>
+          @for (option of optionsFor(groupName); track option.permission) {
+            <label class="permission-option">
+              <input
+                type="checkbox"
+                [checked]="groupPermissions().includes(option.permission)"
+                (change)="togglePermission(option.permission)"
+              />
+              <span class="permission-option__box" aria-hidden="true"></span>
+              <span class="permission-option__label">{{ option.label }}</span>
+            </label>
+          }
+        </div>
+      }
+    </fieldset>
+
+    @if (groupError()) {
+      <p class="group-form__error" role="alert">{{ groupError() }}</p>
+    }
+  </form>
+
+  <button libButton libDialogActions variant="ghost" (click)="groupDialogOpen.set(false)">
+    Cancel
+  </button>
+  <button
+    libButton
+    libDialogActions
+    [loading]="savingGroup()"
+    [disabled]="savingGroup()"
+    (click)="saveGroup()"
+  >
+    <i class="bi bi-check2" aria-hidden="true"></i>
+    {{ editingGroup() ? 'Save group' : 'Create group' }}
+  </button>
+</lib-dialog>

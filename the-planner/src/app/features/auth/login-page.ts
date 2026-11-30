@@ -1,0 +1,78 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { Alert, Badge, Button, Card, Field, FieldControl } from 'ui-lib';
+import { AuthService } from '../../core/auth.service';
+import { WorkspaceStore } from '../../core/workspace.store';
+
+@Component({
+  selector: 'app-login-page',
+  imports: [ReactiveFormsModule, Alert, Badge, Button, Card, Field, FieldControl],
+  templateUrl: './login-page.html',
+  styleUrl: './login-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LoginPage {
+  private readonly auth = inject(AuthService);
+  private readonly workspaces = inject(WorkspaceStore);
+  private readonly router = inject(Router);
+
+  protected readonly submitting = signal(false);
+  protected readonly error = signal('');
+  protected readonly showErrors = signal(false);
+
+  protected readonly form = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
+
+  protected demoLogin(email: string, password: string): void {
+    this.form.setValue({ email, password });
+    void this.submit();
+  }
+
+  protected async submit(): Promise<void> {
+    this.showErrors.set(true);
+    this.error.set('');
+    this.form.markAllAsTouched();
+    if (this.form.invalid || this.submitting()) {
+      return;
+    }
+
+    this.submitting.set(true);
+    try {
+      const { email, password } = this.form.getRawValue();
+      await firstValueFrom(this.auth.login(email, password));
+      await this.workspaces.load();
+      await this.router.navigate(['/calendar']);
+    } catch (error) {
+      this.error.set(this.describeError(error));
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  private describeError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const message = (error.error as { message?: string | string[] } | null)?.message;
+      if (Array.isArray(message)) {
+        return message.join(' ');
+      }
+      if (typeof message === 'string') {
+        return message;
+      }
+      if (error.status === 0) {
+        return 'The API is not reachable. Is the Docker stack running?';
+      }
+    }
+    return 'Could not sign in. Try again.';
+  }
+}

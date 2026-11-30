@@ -24,12 +24,14 @@ let nextDialogId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lib-dialog',
+    '[class.dialog--lg]': "size() === 'lg'",
   },
 })
 export class Dialog {
   readonly open = model(false);
   readonly heading = input.required<string>();
   readonly closeLabel = input('Close');
+  readonly size = input<'md' | 'lg'>('md');
   readonly showClose = input(true, { transform: booleanAttribute });
   readonly closeOnBackdrop = input(true, { transform: booleanAttribute });
 

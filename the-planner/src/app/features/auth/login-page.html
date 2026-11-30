@@ -1,0 +1,122 @@
+<section class="login page-texture">
+  <div class="login__frame">
+    <header class="login__brand">
+      <span class="login__mark" aria-hidden="true">TP</span>
+      <div>
+        <p class="login__name">The Planner</p>
+        <p class="login__tag">Social desk / workspace access</p>
+      </div>
+    </header>
+
+    <div class="login__grid">
+      <div class="login__intro">
+        <lib-badge tone="highlight" size="sm" dot>Plan · approve · publish</lib-badge>
+        <h1 class="login__title">
+          Every post,<br />
+          <span class="login__title-mark">in its place.</span>
+        </h1>
+        <p class="login__lead">
+          One calendar for Instagram and TikTok. Draft with your team, review every section, and
+          publish only when the work is ready.
+        </p>
+
+        <ul class="login__features" role="list">
+          <li>
+            <span class="login__bullet" aria-hidden="true">01</span>
+            Day, week and month views
+          </li>
+          <li>
+            <span class="login__bullet" aria-hidden="true">02</span>
+            Approval feedback tied to each section
+          </li>
+          <li>
+            <span class="login__bullet" aria-hidden="true">03</span>
+            Flexible permission groups per workspace
+          </li>
+        </ul>
+      </div>
+
+      <lib-card class="login__card" pinned tilt="1">
+        <div class="login__form-wrap">
+          <p class="login__prompt">login@the-planner:~$</p>
+          <h2 class="login__form-title">Sign in</h2>
+
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="login__form">
+            <lib-field
+              label="Email"
+              required
+              [error]="
+                showErrors() && form.controls.email.invalid ? 'Enter a valid email address.' : ''
+              "
+            >
+              <input
+                libFieldControl
+                type="email"
+                autocomplete="email"
+                formControlName="email"
+                placeholder="maya@theplanner.dev"
+              />
+            </lib-field>
+
+            <lib-field
+              label="Password"
+              required
+              [error]="
+                showErrors() && form.controls.password.invalid ? 'Enter your password.' : ''
+              "
+            >
+              <input
+                libFieldControl
+                type="password"
+                autocomplete="current-password"
+                formControlName="password"
+                placeholder="••••••••••"
+              />
+            </lib-field>
+
+            @if (error()) {
+              <lib-alert tone="error" title="Sign in failed">{{ error() }}</lib-alert>
+            }
+
+            <button
+              libButton
+              type="submit"
+              size="lg"
+              fullWidth
+              [loading]="submitting()"
+              [disabled]="submitting()"
+            >
+              {{ submitting() ? 'Opening desk…' : 'Open the planner' }}
+              @if (!submitting()) {
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              }
+            </button>
+          </form>
+
+          <div class="login__demo">
+            <p class="login__demo-title">Demo access</p>
+            <div class="login__demo-row">
+              <button
+                type="button"
+                class="login__demo-btn"
+                (click)="demoLogin('maya@theplanner.dev', 'Planner123!')"
+              >
+                <span>Creator</span>
+                <strong>maya&#64;theplanner.dev</strong>
+              </button>
+              <button
+                type="button"
+                class="login__demo-btn"
+                (click)="demoLogin('admin@theplanner.dev', 'Admin123!')"
+              >
+                <span>Super admin</span>
+                <strong>admin&#64;theplanner.dev</strong>
+              </button>
+            </div>
+            <p class="login__demo-note">Maya: Planner123! · Admin: Admin123!</p>
+          </div>
+        </div>
+      </lib-card>
+    </div>
+  </div>
+</section>
