@@ -1,0 +1,656 @@
+<a class="skip-link" href="#kit-main">Skip to content</a>
+
+<header class="kit-header" id="kit-top">
+  <div class="container kit-header__bar">
+    <a class="kit-brand" href="#kit-top" aria-label="The Planner UI kit, back to top">
+      <span class="kit-brand__mark" aria-hidden="true">TP</span>
+      <span class="kit-brand__text">
+        <span class="kit-brand__name">The Planner</span>
+        <span class="kit-brand__tag">UI kit</span>
+      </span>
+    </a>
+
+    <nav class="kit-nav" aria-label="UI kit sections">
+      <a href="#foundations">Foundations</a>
+      <a href="#buttons">Buttons</a>
+      <a href="#surfaces">Surfaces</a>
+      <a href="#forms">Forms</a>
+      <a href="#feedback">Feedback</a>
+    </nav>
+  </div>
+</header>
+
+<div class="kit-wave kit-wave--page">
+  <lib-wavy-edge color="var(--highlight)"></lib-wavy-edge>
+</div>
+
+<main id="kit-main" tabindex="-1">
+  <section class="kit-hero page-texture" aria-labelledby="kit-hero-title">
+    <div class="container kit-hero__grid">
+      <div class="kit-hero__copy" libReveal>
+        <lib-badge tone="natural1" size="sm" dot>The Planner · UI kit</lib-badge>
+
+        <h1 id="kit-hero-title" class="kit-hero__title">
+          Plan it. Post it.<br />
+          <span class="kit-hero__mark">Make it loud.</span>
+        </h1>
+
+        <p class="kit-hero__lead">
+          A chunky, screen-printed design system for the social planner: paper cards, mustard
+          buttons, hand-drawn edges and springy motion — with accessible bones underneath.
+        </p>
+
+        <div class="kit-hero__actions">
+          <a libButton href="#foundations" size="lg">Explore the kit</a>
+          <a libButton href="#buttons" size="lg" variant="secondary">See components</a>
+        </div>
+
+        <p class="kit-hero__note">
+          Angular 22 · standalone components · signal inputs · CSS custom properties
+        </p>
+      </div>
+
+      <lib-card class="kit-hero__card" libReveal [libReveal]="120" pinned tilt="-1">
+        <div class="kit-post">
+          <div class="kit-post__head">
+            <lib-avatar name="Maya Quispe" tone="highlight"></lib-avatar>
+            <div class="kit-post__author">
+              <p class="kit-post__name">Maya Quispe</p>
+              <p class="kit-post__handle">&#64;maya.creates</p>
+            </div>
+            <lib-badge tone="accent" size="sm" dot>Scheduled</lib-badge>
+          </div>
+
+          <div class="kit-post__media" aria-hidden="true">
+            <span class="kit-post__burst">✦</span>
+            <span class="kit-post__media-text">MAKE<br />IT<br />HAPPEN</span>
+          </div>
+
+          <p class="kit-post__caption">
+            A little reminder that the best feeds are planned with a pencil and a lot of heart.
+          </p>
+
+          <div class="kit-post__footer">
+            <lib-badge tone="surface" size="sm">Instagram</lib-badge>
+            <span>Tomorrow · 09:00</span>
+          </div>
+        </div>
+      </lib-card>
+    </div>
+  </section>
+
+  <div class="kit-wave kit-wave--surface">
+    <lib-wavy-edge color="var(--primary)"></lib-wavy-edge>
+  </div>
+
+  <section id="foundations" class="section kit-surface" aria-labelledby="foundations-title">
+    <div class="container">
+      <lib-section-heading
+        headingId="foundations-title"
+        eyebrow="Foundations"
+        title="Colour, type &amp; motion"
+        intro="The system borrows the warmth of a hand-printed festival poster: cream paper, deep green ink, mustard highlights and clay-red accents. Every pair is contrast-checked."
+        surface="light"
+      >
+        <svg
+          libHeadingIcon
+          class="kit-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" stroke-linecap="round" />
+        </svg>
+      </lib-section-heading>
+
+      <ul role="list" class="kit-palette">
+        @for (swatch of palette; track swatch.token) {
+          <li>
+            <div class="kit-swatch">
+              <span
+                class="kit-swatch__sample"
+                [class.kit-swatch__sample--light]="swatch.ink === 'light'"
+                [style.background]="'var(' + swatch.token + ')'"
+                aria-hidden="true"
+              >
+                Aa
+              </span>
+              <span class="kit-swatch__name">{{ swatch.name }}</span>
+              <span class="kit-swatch__token">{{ swatch.token }}</span>
+              <span class="kit-swatch__use">{{ swatch.use }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <div class="kit-foundation-grid">
+        <div class="kit-type-card" libReveal>
+          <p class="kit-kicker">Display · Spicy Rice</p>
+          <p class="kit-type-display">Loud &amp; proud</p>
+          <p class="kit-type-body">
+            Body copy uses Abril Fatface, a high-contrast serif that keeps long paragraphs feeling
+            like a printed programme. Display headings stay chunky and slightly uneven.
+          </p>
+          <p class="kit-type-meta">
+            --font-display / --font-body / --fs-base: 1.0625rem / line-height: 1.6
+          </p>
+        </div>
+
+        <div class="kit-type-card" libReveal [libReveal]="90">
+          <p class="kit-kicker">Shape &amp; motion</p>
+
+          <div class="kit-token-grid">
+            <span class="kit-token">--line: 3px</span>
+            <span class="kit-token">--shadow-md: 6px 6px 0</span>
+            <span class="kit-token">--radius-wobble</span>
+            <span class="kit-token">--ease-spring</span>
+            <span class="kit-token">--dur-base: 250ms</span>
+          </div>
+
+          <div class="kit-motion-grid">
+            <div class="kit-motion-card" libReveal>0ms</div>
+            <div class="kit-motion-card" [libReveal]="90">90ms</div>
+            <div class="kit-motion-card" [libReveal]="180">180ms</div>
+          </div>
+
+          <p class="kit-type-meta">
+            Scroll into view · the reveal directive turns itself off for reduced-motion users
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="kit-wave kit-wave--page">
+    <lib-wavy-edge color="var(--background)"></lib-wavy-edge>
+  </div>
+
+  <section id="buttons" class="section kit-dark page-texture" aria-labelledby="buttons-title">
+    <div class="container">
+      <lib-section-heading
+        headingId="buttons-title"
+        eyebrow="Core"
+        title="Buttons &amp; badges"
+        intro="Chunky targets, wobbly edges and colours that pass contrast. Icon-only buttons still need an accessible name — pass one with ariaLabel."
+        surface="dark"
+      >
+        <svg
+          libHeadingIcon
+          class="kit-icon"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="m12 2 2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z" />
+        </svg>
+      </lib-section-heading>
+
+      <div class="kit-grid kit-grid--2">
+        <lib-card libReveal>
+          <div class="kit-panel">
+            <p class="kit-panel__title">Variants &amp; sizes</p>
+            <p class="kit-panel__text">
+              Every fill/text pair is at least 4.5:1. Hover lifts, active presses down.
+            </p>
+
+            <div class="kit-row">
+              <button libButton>Primary</button>
+              <button libButton variant="secondary">Secondary</button>
+              <button libButton variant="ghost">Ghost</button>
+              <button libButton variant="dark">Dark</button>
+            </div>
+
+            <div class="kit-row">
+              <button libButton size="sm">Small</button>
+              <button libButton>Medium</button>
+              <button libButton size="lg">Large</button>
+            </div>
+
+            <div class="kit-row">
+              <button libButton disabled>Disabled</button>
+              <button libButton loading>Publishing…</button>
+            </div>
+          </div>
+        </lib-card>
+
+        <lib-card libReveal [libReveal]="90">
+          <div class="kit-panel">
+            <p class="kit-panel__title">Badges &amp; icon buttons</p>
+            <p class="kit-panel__text">
+              Drop an SVG before or after the label; the button scales it and keeps the gap.
+            </p>
+
+            <div class="kit-row">
+              <lib-badge tone="primary">Draft</lib-badge>
+              <lib-badge tone="secondary">Info</lib-badge>
+              <lib-badge tone="highlight">Primary</lib-badge>
+              <lib-badge tone="accent">Success</lib-badge>
+              <lib-badge tone="surface">Surface</lib-badge>
+              <lib-badge tone="natural1">Playful</lib-badge>
+              <lib-badge tone="natural2">Alert</lib-badge>
+            </div>
+
+            <div class="kit-row">
+              <lib-badge tone="accent" dot>Live</lib-badge>
+              <lib-badge size="sm">Small</lib-badge>
+              <lib-badge tone="primary" size="sm" dot>Queued</lib-badge>
+            </div>
+
+            <div class="kit-row">
+              <button libButton aria-label="Add a post" size="sm">
+                <svg
+                  class="kit-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              <button libButton variant="secondary">
+                <svg
+                  class="kit-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round" />
+                </svg>
+                Schedule
+                <svg
+                  class="kit-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M14 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </lib-card>
+      </div>
+    </div>
+  </section>
+
+  <div class="kit-wave kit-wave--surface">
+    <lib-wavy-edge color="var(--primary)"></lib-wavy-edge>
+  </div>
+
+  <section id="surfaces" class="section kit-surface" aria-labelledby="surfaces-title">
+    <div class="container">
+      <lib-section-heading
+        headingId="surfaces-title"
+        eyebrow="Surfaces"
+        title="Paper &amp; people"
+        intro="Cards, avatars and the layered paper language that holds the planner together. Pin it, tilt it, or let it lift on hover."
+        surface="light"
+      >
+        <svg
+          libHeadingIcon
+          class="kit-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round" />
+        </svg>
+      </lib-section-heading>
+
+      <div class="kit-card-grid">
+        <lib-card libReveal>
+          <div class="kit-panel">
+            <lib-badge tone="accent" size="sm">Default</lib-badge>
+            <p class="kit-panel__title">Pinned to the plan</p>
+            <p class="kit-panel__text">
+              The cream paper card is the base surface. Thick ink outline, offset shadow, slightly
+              uneven corners.
+            </p>
+            <p class="kit-panel__meta">lib-card · tone="surface"</p>
+          </div>
+        </lib-card>
+
+        <lib-card libReveal [libReveal]="80" pinned tilt="1">
+          <div class="kit-panel">
+            <lib-badge tone="natural1" size="sm">Pinned</lib-badge>
+            <p class="kit-panel__title">Shot list</p>
+            <ul role="list" class="kit-checklist">
+              <li>Morning coffee, overhead</li>
+              <li>Studio corner reveal</li>
+              <li>Carousel: three tips</li>
+            </ul>
+            <p class="kit-panel__meta">pinned · tilt="1"</p>
+          </div>
+        </lib-card>
+
+        <lib-card libReveal [libReveal]="160" tone="highlight">
+          <div class="kit-panel">
+            <lib-badge tone="surface" size="sm">Highlight</lib-badge>
+            <p class="kit-panel__title kit-panel__title--big">12 days</p>
+            <p class="kit-panel__text">
+              A posting streak worth bragging about. Tone changes the paper colour; the outline and
+              inner border stay put.
+            </p>
+            <p class="kit-panel__meta">tone="highlight"</p>
+          </div>
+        </lib-card>
+
+        <lib-card libReveal [libReveal]="240" interactive>
+          <div class="kit-panel">
+            <lib-badge tone="primary" size="sm">Interactive</lib-badge>
+            <p class="kit-panel__title">Next up</p>
+            <p class="kit-panel__text">
+              Add interactivity for cards that navigate somewhere. The whole card lifts and tilts a
+              little more on hover.
+            </p>
+            <button libButton variant="ghost" size="sm">Open queue</button>
+            <p class="kit-panel__meta">interactive</p>
+          </div>
+        </lib-card>
+      </div>
+
+      <lib-card libReveal [libReveal]="120" class="kit-people-card">
+        <div class="kit-panel">
+          <p class="kit-panel__title">Avatars</p>
+          <p class="kit-panel__text">
+            Initials fall back automatically when there is no image. Sizes and tones keep the
+            hand-drawn frame.
+          </p>
+
+          <ul role="list" class="kit-people">
+            @for (person of people; track person.name) {
+              <li class="kit-person">
+                <lib-avatar [name]="person.name" [tone]="person.tone"></lib-avatar>
+                <span class="kit-person__text">
+                  <span class="kit-person__name">{{ person.name }}</span>
+                  <span class="kit-person__handle">{{ person.handle }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+
+          <div class="kit-row kit-avatars-sizes">
+            <lib-avatar name="Nina Paz" size="sm" tone="surface"></lib-avatar>
+            <lib-avatar name="Maya Quispe" tone="highlight"></lib-avatar>
+            <lib-avatar name="Leo Mamani" size="lg" tone="accent"></lib-avatar>
+          </div>
+        </div>
+      </lib-card>
+    </div>
+  </section>
+
+  <div class="kit-wave kit-wave--page">
+    <lib-wavy-edge color="var(--background)"></lib-wavy-edge>
+  </div>
+
+  <section id="forms" class="section kit-dark page-texture" aria-labelledby="forms-title">
+    <div class="container">
+      <lib-section-heading
+        headingId="forms-title"
+        eyebrow="Forms"
+        title="Inputs with personality"
+        intro="Native controls stay native. libFieldControl styles them, and lib-field wires up labels, hints and errors for screen readers."
+        surface="dark"
+      >
+        <svg
+          libHeadingIcon
+          class="kit-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h10M4 18h7" stroke-linecap="round" />
+        </svg>
+      </lib-section-heading>
+
+      <div class="kit-form-grid">
+        <lib-card libReveal class="kit-form-card">
+          <form class="kit-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="kit-form__row kit-form__row--2">
+              <lib-field
+                label="Display name"
+                hint="This is what your team sees."
+                required
+                [error]="nameError()"
+              >
+                <input
+                  libFieldControl
+                  formControlName="name"
+                  autocomplete="name"
+                  placeholder="Maya Quispe"
+                />
+              </lib-field>
+
+              <lib-field
+                label="Email"
+                hint="Only for the good stuff."
+                required
+                [error]="emailError()"
+              >
+                <input
+                  libFieldControl
+                  formControlName="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  placeholder="maya@example.com"
+                />
+              </lib-field>
+            </div>
+
+            <lib-field label="Main platform" optionalText="(optional)">
+              <select libFieldControl formControlName="platform">
+                <option value="instagram">Instagram</option>
+                <option value="tiktok">TikTok</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="youtube">YouTube</option>
+              </select>
+            </lib-field>
+
+            <lib-field label="Bio" hint="160 characters max. Keep it human." [error]="bioError()">
+              <textarea
+                libFieldControl
+                formControlName="bio"
+                rows="4"
+                placeholder="Planner, maker, chronic over-thinker."
+              ></textarea>
+            </lib-field>
+
+            <div class="kit-form__checks">
+              <lib-checkbox formControlName="reminders">
+                Email me reminders before posts go live
+              </lib-checkbox>
+
+              <lib-switch formControlName="weekly"> Send a weekly digest on Mondays </lib-switch>
+            </div>
+
+            <div class="kit-form__actions">
+              <button libButton type="submit" size="lg" [loading]="saving()" [disabled]="saving()">
+                {{ saving() ? 'Saving…' : 'Save profile' }}
+              </button>
+              <span class="kit-form__status">Always validate on the server too.</span>
+            </div>
+
+            @if (submitted()) {
+              <lib-alert tone="success" title="You're on the list">
+                This is a demo, so nothing was actually saved. The form wiring is real though.
+              </lib-alert>
+            }
+
+            @if (showErrors() && form.invalid) {
+              <lib-alert tone="error" title="Check the fields">
+                Fix the highlighted fields and try again.
+              </lib-alert>
+            }
+          </form>
+        </lib-card>
+
+        <aside class="kit-aside" aria-label="Form extras">
+          <lib-card libReveal [libReveal]="100" tone="highlight">
+            <div class="kit-panel">
+              <p class="kit-panel__title">Dialog</p>
+              <p class="kit-panel__text">
+                Built on the native dialog element, so focus trapping, Escape and the top layer come
+                for free.
+              </p>
+              <button libButton variant="dark" (click)="dialogOpen.set(true)">Open dialog</button>
+            </div>
+          </lib-card>
+
+          <lib-card libReveal [libReveal]="160">
+            <div class="kit-panel">
+              <p class="kit-panel__title">Error state</p>
+              <lib-field
+                label="Handle"
+                hint="Lowercase letters, numbers and dots."
+                error="That handle is already taken."
+                required
+              >
+                <input libFieldControl value="theplanner" />
+              </lib-field>
+            </div>
+          </lib-card>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="kit-wave kit-wave--surface">
+    <lib-wavy-edge color="var(--primary)"></lib-wavy-edge>
+  </div>
+
+  <section id="feedback" class="section kit-surface" aria-labelledby="feedback-title">
+    <div class="container">
+      <lib-section-heading
+        headingId="feedback-title"
+        eyebrow="Feedback"
+        title="Alerts, loading &amp; empty states"
+        intro="Clear status without losing the hand-made look. Errors and warnings use role=alert; calmer states use role=status."
+        surface="light"
+      >
+        <svg
+          libHeadingIcon
+          class="kit-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M12 3 21 20H3z" stroke-linejoin="round" />
+          <path d="M12 9v5M12 17v.5" stroke-linecap="round" />
+        </svg>
+      </lib-section-heading>
+
+      <div class="kit-feedback-grid">
+        <div class="kit-alert-stack" libReveal>
+          <lib-alert tone="info" title="Fresh start">
+            Your calendar is clear. Add a post to get the week moving.
+          </lib-alert>
+
+          <lib-alert tone="success" title="Saved">
+            The draft is safe. You can keep editing or schedule it for later.
+          </lib-alert>
+
+          <lib-alert tone="warning" title="Almost there">
+            Two posts still need captions before the queue can publish.
+          </lib-alert>
+
+          <lib-alert tone="error" title="Could not publish">
+            The network dropped. Your work is still here — try again.
+          </lib-alert>
+        </div>
+
+        <lib-card libReveal [libReveal]="100">
+          <div class="kit-panel kit-loading">
+            <p class="kit-panel__title">Loading states</p>
+
+            <div class="kit-spinner-row">
+              <lib-spinner size="sm" label="Loading small"></lib-spinner>
+              <lib-spinner label="Loading"></lib-spinner>
+              <lib-spinner size="lg" label="Loading large"></lib-spinner>
+              <span class="kit-spinner-caption">Spinners keep a status role.</span>
+            </div>
+
+            <div class="kit-skeleton-card" aria-hidden="true">
+              <div class="kit-skeleton-head">
+                <lib-skeleton variant="circle" width="3rem" height="3rem"></lib-skeleton>
+                <div class="kit-skeleton-lines">
+                  <lib-skeleton variant="text" width="55%"></lib-skeleton>
+                  <lib-skeleton variant="text" width="35%"></lib-skeleton>
+                </div>
+              </div>
+              <lib-skeleton variant="block" height="10rem"></lib-skeleton>
+              <lib-skeleton variant="text" width="100%"></lib-skeleton>
+              <lib-skeleton variant="text" width="82%"></lib-skeleton>
+              <lib-skeleton variant="text" width="60%"></lib-skeleton>
+            </div>
+
+            <p class="kit-type-meta">
+              Skeletons are decorative; pair them with a live loading message.
+            </p>
+          </div>
+        </lib-card>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="kit-wave kit-wave--page">
+  <lib-wavy-edge color="var(--background)"></lib-wavy-edge>
+</div>
+
+<footer class="kit-footer surface-dark">
+  <div class="container kit-footer__inner">
+    <div class="kit-footer__brand">
+      <span class="kit-brand__mark" aria-hidden="true">TP</span>
+      <div>
+        <p class="kit-footer__title">The Planner UI kit</p>
+        <p class="kit-footer__note">
+          Built from the Calucha visual language. Cream paper, dark ink, loud corners.
+        </p>
+      </div>
+    </div>
+
+    <nav class="kit-footer__nav" aria-label="Footer">
+      <a href="#foundations">Foundations</a>
+      <a href="#buttons">Buttons</a>
+      <a href="#surfaces">Surfaces</a>
+      <a href="#forms">Forms</a>
+      <a href="#feedback">Feedback</a>
+    </nav>
+
+    <a class="kit-footer__top" href="#kit-top">Back to top ↑</a>
+  </div>
+</footer>
+
+<lib-dialog [(open)]="dialogOpen" heading="Add a post" closeLabel="Close dialog">
+  <p class="kit-dialog-copy">
+    A quick idea is enough. The dialog uses the native top layer, so focus stays inside and Escape
+    closes it without extra JavaScript.
+  </p>
+
+  <div class="kit-dialog-field">
+    <lib-field label="Post idea" hint="A rough note is enough." required>
+      <input libFieldControl placeholder="Behind the scenes of the spring drop" />
+    </lib-field>
+  </div>
+
+  <button libButton libDialogActions variant="ghost" (click)="dialogOpen.set(false)">Cancel</button>
+  <button libButton libDialogActions (click)="dialogOpen.set(false)">Save draft</button>
+</lib-dialog>

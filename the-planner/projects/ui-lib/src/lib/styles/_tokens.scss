@@ -1,0 +1,97 @@
+/*
+ * Design tokens for the planner UI library.
+ *
+ * The palette and contrast pairs are carried over from the Calucha visual
+ * language: cream paper, deep green, mustard, clay red and a hand-drawn look.
+ */
+:root {
+  /* Brand palette */
+  --primary: #124e43;
+  --secondary: #167c91;
+  --highlight: #f2a72e;
+  --accent: #8c9d59;
+  --background: #f1e7d1;
+  --text: #202b29;
+  --natural1: #d96b9b;
+  --natural2: #bd5238;
+
+  /*
+   * Contrast-checked pairs (WCAG 2.2):
+   *   text on background 11.9 · text on highlight 7.2 · text on accent 4.9
+   *   text on natural1 4.5 · background on primary 7.8 · highlight on primary 4.7
+   *   white on secondary 4.9 · white on natural2 4.7
+   * secondary / natural2 on background are ~3.9 -> large text (>=24px) only.
+   */
+
+  /* Semantic tokens */
+  --color-page: var(--primary);
+  --color-surface: var(--background);
+  --color-ink: var(--text);
+  --color-on-dark: var(--background);
+  --color-white: #ffffff;
+  --natural2-ink: #9e3f28; /* 5.3:1 on background */
+  --field-bg: #fffbf2;
+  --muted-ink: #5a625f; /* 6:1 on field-bg */
+  --highlight-hover: #f7b54a;
+  --natural2-hover: #a9472f;
+  --primary-hover: #0d3d34;
+  --background-hover: #fff6e3;
+  --highlight-deep: #8a6a1f;
+  --focus-ring: var(--text);
+
+  /* Typography */
+  --font-display: 'Spicy Rice', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Abril Fatface', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-md: 1.25rem;
+  --fs-lg: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --fs-xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --fs-2xl: clamp(2.6rem, 1.6rem + 4.4vw, 5rem);
+
+  /* Spacing (8-pt rhythm) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* Cartoon outline system */
+  --line: 3px;
+  --line-thick: 4px;
+  --outline: var(--line) solid var(--text);
+  --shadow-sm: 3px 3px 0 var(--text);
+  --shadow-md: 6px 6px 0 var(--text);
+  --shadow-lg: 10px 10px 0 var(--text);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+  /* Hand-drawn, slightly uneven corners */
+  --radius-wobble: 18px 6px 22px 8px / 8px 22px 6px 18px;
+  --radius-wobble-lg: 32px 10px 40px 12px / 12px 36px 10px 32px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 600ms;
+
+  --container: 72rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+
+  color-scheme: light;
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --shadow-md: 4px 4px 0 var(--text);
+    --shadow-lg: 6px 6px 0 var(--text);
+  }
+}

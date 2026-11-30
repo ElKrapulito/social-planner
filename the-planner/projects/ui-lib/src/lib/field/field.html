@@ -1,0 +1,31 @@
+<div class="field">
+  <label class="field__label" [class.field__label--hidden]="labelHidden()" [for]="id()">
+    {{ label() }}
+    @if (required()) {
+      <span class="field__required" aria-hidden="true">*</span>
+    } @else if (optionalText(); as optionalText) {
+      <span class="field__optional"> {{ optionalText }}</span>
+    }
+  </label>
+
+  @if (hint(); as hint) {
+    <p class="field__hint" [id]="hintId()">{{ hint }}</p>
+  }
+
+  <ng-content />
+
+  @if (error(); as error) {
+    <p class="field__error" [id]="errorId()" role="alert">
+      <svg class="field__error-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <circle cx="10" cy="10" r="9" fill="currentColor" />
+        <path
+          d="M10 5v6M10 14v.5"
+          stroke="var(--color-white)"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+      </svg>
+      {{ error }}
+    </p>
+  }
+</div>

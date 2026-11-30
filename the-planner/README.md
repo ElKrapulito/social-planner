@@ -2,6 +2,27 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
+## UI library
+
+The shared design system lives in `projects/ui-lib`. It contains the tokens,
+global theme and reusable components (buttons, cards, form controls, dialog,
+alerts, skeletons, reveal animations and more). See
+[`projects/ui-lib/README.md`](projects/ui-lib/README.md) for the full API and
+usage examples.
+
+The app currently renders a style-guide/demo page for the library. Run the dev
+server and open `http://localhost:4200/` to explore it:
+
+```bash
+npm start
+```
+
+Build the library package with:
+
+```bash
+ng build ui-lib
+```
+
 ## Development server
 
 To start a local development server, run:

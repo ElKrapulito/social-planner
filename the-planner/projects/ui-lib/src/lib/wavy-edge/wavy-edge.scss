@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: clamp(18px, 3vw, 36px);
+  margin-top: -1px;
+}
+
+.wavy-edge__outline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+:host(.wavy-edge--flip) svg {
+  transform: scaleY(-1);
+  margin-top: 0;
+  margin-bottom: -1px;
+}
