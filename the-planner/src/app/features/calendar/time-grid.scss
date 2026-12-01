@@ -175,6 +175,14 @@
   box-shadow: 2px 2px 0 var(--text);
 }
 
+.tg-event__inner {
+  position: absolute;
+  inset: 0.3rem;
+  overflow: hidden;
+  background: var(--text);
+  border-radius: 3px;
+}
+
 .tg-event__media {
   position: absolute;
   inset: 0;

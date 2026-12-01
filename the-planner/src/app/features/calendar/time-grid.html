@@ -50,35 +50,37 @@
             [attr.title]="eventLabel(post)"
             (click)="postSelected.emit(post); $event.stopPropagation()"
           >
-            <span class="tg-event__media">
-              @if (post.media[0]; as media) {
-                @if (media.mimeType.startsWith('video/')) {
-                  <i class="bi bi-play-fill tg-event__play" aria-hidden="true"></i>
+            <span class="tg-event__inner">
+              <span class="tg-event__media">
+                @if (post.media[0]; as media) {
+                  @if (media.mimeType.startsWith('video/')) {
+                    <i class="bi bi-play-fill tg-event__play" aria-hidden="true"></i>
+                  } @else {
+                    <img
+                      [src]="media.url"
+                      [alt]="mediaAlt(media.altText)"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  }
                 } @else {
-                  <img
-                    [src]="media.url"
-                    [alt]="mediaAlt(media.altText)"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <i class="bi bi-image tg-event__fallback" aria-hidden="true"></i>
                 }
+              </span>
+
+              @if (days().length === 1) {
+                <span class="tg-event__scrim" aria-hidden="true"></span>
+                <span class="tg-event__content">
+                  <span class="tg-event__meta">
+                    <span class="tg-event__time">{{ timeOf(post) }}</span>
+                    <span class="tg-event__platform">{{ platformShort(post) }}</span>
+                  </span>
+                  <span class="tg-event__caption">{{ caption(post.caption) }}</span>
+                </span>
               } @else {
-                <i class="bi bi-image tg-event__fallback" aria-hidden="true"></i>
+                <span class="visually-hidden">{{ eventLabel(post) }}</span>
               }
             </span>
-
-            @if (days().length === 1) {
-              <span class="tg-event__scrim" aria-hidden="true"></span>
-              <span class="tg-event__content">
-                <span class="tg-event__meta">
-                  <span class="tg-event__time">{{ timeOf(post) }}</span>
-                  <span class="tg-event__platform">{{ platformShort(post) }}</span>
-                </span>
-                <span class="tg-event__caption">{{ caption(post.caption) }}</span>
-              </span>
-            } @else {
-              <span class="visually-hidden">{{ eventLabel(post) }}</span>
-            }
           </button>
         }
       </div>
