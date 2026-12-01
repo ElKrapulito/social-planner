@@ -1,0 +1,169 @@
+<header class="page-head">
+  <div>
+    <p class="tui-kicker">// identity & access</p>
+    <h1>Users</h1>
+    <p class="page-head__lead">
+      Create accounts, promote super admins and disable access. Workspace-level permissions are
+      managed inside each workspace from the core planner.
+    </p>
+  </div>
+  <button type="button" class="tui-btn tui-btn--primary" (click)="openCreate()">[ + new user ]</button>
+</header>
+
+<div class="toolbar">
+  <form class="search" [formGroup]="searchForm" (ngSubmit)="applySearch()">
+    <span class="search__prompt" aria-hidden="true">&gt;</span>
+    <input
+      class="tui-input"
+      type="search"
+      formControlName="search"
+      placeholder="search email or display name"
+      aria-label="Search users"
+    />
+    <button type="submit" class="tui-btn">[ find ]</button>
+    @if (appliedSearch()) {
+      <button type="button" class="tui-btn tui-btn--ghost" (click)="clearSearch()">[ clear ]</button>
+    }
+  </form>
+  <div class="toolbar__meta">
+    <span>{{ users().length }} records</span>
+    <span>{{ superadminCount() }} superadmin</span>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="tui-inline-error" role="alert">[!] {{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loader">&gt; querying users ...</div>
+} @else {
+  <section class="tui-panel users-panel" aria-label="Users">
+    <div class="tui-panel__head">
+      <span class="tui-panel__title">user registry</span>
+      <span class="tui-badge">{{ appliedSearch() ? 'filtered' : 'all users' }}</span>
+    </div>
+
+    @if (users().length === 0) {
+      <div class="tui-empty">No users match this query.</div>
+    } @else {
+      <div class="tui-table-wrap">
+        <table class="tui-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Email</th>
+              <th>Display name</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Workspaces</th>
+              <th>Created</th>
+              <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td class="mono">{{ shortId(user.id) }}</td>
+                <td>
+                  {{ user.email }}
+                  @if (isSelf(user)) {
+                    <span class="tui-badge tui-badge--sand user-tag">you</span>
+                  }
+                </td>
+                <td>{{ user.displayName }}</td>
+                <td>
+                  @if (user.globalRole === 'superadmin') {
+                    <span class="tui-badge tui-badge--sand">superadmin</span>
+                  } @else {
+                    <span class="tui-badge">user</span>
+                  }
+                </td>
+                <td>
+                  @if (user.active) {
+                    <span class="tui-badge tui-badge--success"><span class="tui-dot"></span> active</span>
+                  } @else {
+                    <span class="tui-badge tui-badge--danger"><span class="tui-dot"></span> disabled</span>
+                  }
+                </td>
+                <td class="mono">{{ user.workspaceCount }}</td>
+                <td class="mono">{{ formatDate(user.createdAt) }}</td>
+                <td class="actions">
+                  <button type="button" class="tui-btn tui-btn--ghost" (click)="openEdit(user)">
+                    [ edit ]
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
+
+<app-tui-modal [(open)]="dialogOpen" [heading]="dialogHeading()">
+  <form class="user-form" [formGroup]="userForm" (ngSubmit)="save()">
+    <div class="user-form__grid">
+      <label class="field">
+        <span class="tui-label">Email</span>
+        <input
+          class="tui-input"
+          type="email"
+          formControlName="email"
+          [disabled]="isEditing()"
+          autocomplete="off"
+        />
+        @if (isEditing()) {
+          <span class="field__hint">Email is the account key and cannot be changed.</span>
+        }
+      </label>
+
+      <label class="field">
+        <span class="tui-label">Display name</span>
+        <input class="tui-input" type="text" formControlName="displayName" />
+      </label>
+
+      <label class="field">
+        <span class="tui-label">{{ isEditing() ? 'New password (optional)' : 'Password' }}</span>
+        <input
+          class="tui-input"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [placeholder]="isEditing() ? 'leave empty to keep current' : 'minimum 8 characters'"
+        />
+      </label>
+
+      <label class="field">
+        <span class="tui-label">Global role</span>
+        <select class="tui-select" formControlName="globalRole">
+          <option value="user">user</option>
+          <option value="superadmin">superadmin</option>
+        </select>
+      </label>
+    </div>
+
+    @if (isEditing()) {
+      <label class="tui-check">
+        <input type="checkbox" formControlName="active" />
+        <span>Account active</span>
+      </label>
+    }
+
+    <p class="user-form__note">
+      Superadmins can access this console and every workspace. Use sparingly.
+    </p>
+
+    @if (formError()) {
+      <div class="tui-inline-error" role="alert">[!] {{ formError() }}</div>
+    }
+  </form>
+
+  <button dialogFooter type="button" class="tui-btn tui-btn--ghost" (click)="dialogOpen.set(false)">
+    [ cancel ]
+  </button>
+  <button dialogFooter type="button" class="tui-btn tui-btn--primary" [disabled]="saving()" (click)="save()">
+    {{ saving() ? '> saving…' : isEditing() ? '[ save changes ]' : '[ create user ]' }}
+  </button>
+</app-tui-modal>

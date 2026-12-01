@@ -1,0 +1,84 @@
+:host {
+  display: contents;
+}
+
+.tui-modal {
+  width: min(92vw, 34rem);
+  max-width: 34rem;
+  max-height: 88dvh;
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  margin: auto;
+}
+
+.tui-modal--wide {
+  width: min(94vw, 58rem);
+  max-width: 58rem;
+}
+
+.tui-modal::backdrop {
+  background: rgb(3 7 7 / 0.88);
+}
+
+.tui-modal__frame {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+}
+
+.tui-modal__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.tui-modal__prompt {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.tui-modal__title {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tui-modal__close {
+  padding: 0 2px;
+  font-size: 10px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+
+.tui-modal__close:hover {
+  color: var(--danger);
+}
+
+.tui-modal__body {
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.tui-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 9px 10px;
+  background: var(--bg-deep);
+  border-top: 1px solid var(--border);
+}
+
+.tui-modal__footer:empty {
+  display: none;
+}

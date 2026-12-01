@@ -1,1 +1,424 @@
-/* You can add global styles to this file, and also import other style files */
+@font-face {
+  font-family: 'Monaspace Krypton';
+  src: url('/fonts/MonaspaceKrypton.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #121a19;
+  --bg-deep: #0d1413;
+  --panel: #16201f;
+  --panel-2: #1b2625;
+  --border: #2b413d;
+  --border-strong: #45665f;
+  --text: #e4eceb;
+  --muted: #7f9793;
+  --accent: #7ebab5;
+  --highlight: #a3d0c9;
+  --sand: #d9b48b;
+  --danger: #e07166;
+  --success: #83c9a0;
+  --warning: #e0bf7a;
+  --font: 'Monaspace Krypton', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  color: var(--bg);
+  background: var(--highlight);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- Shared TUI primitives ---------- */
+.tui-kicker {
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tui-muted {
+  color: var(--muted);
+}
+
+.tui-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    color 100ms linear,
+    border-color 100ms linear,
+    background-color 100ms linear;
+}
+
+.tui-btn:hover:not(:disabled) {
+  color: var(--highlight);
+  border-color: var(--accent);
+  background: rgb(126 186 181 / 0.08);
+}
+
+.tui-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tui-btn--primary {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tui-btn--primary:hover:not(:disabled) {
+  color: var(--bg);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+.tui-btn--danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.tui-btn--danger:hover:not(:disabled) {
+  color: var(--bg);
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.tui-btn--ghost {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.tui-btn--ghost:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--border);
+  background: transparent;
+}
+
+.tui-btn--block {
+  width: 100%;
+}
+
+.tui-input,
+.tui-select,
+.tui-textarea {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  font-family: var(--font);
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  outline: none;
+}
+
+.tui-input::placeholder,
+.tui-textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.tui-input:focus,
+.tui-select:focus,
+.tui-textarea:focus {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+}
+
+.tui-input:disabled,
+.tui-select:disabled,
+.tui-textarea:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tui-select {
+  appearance: none;
+  padding-right: 24px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+    linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-position:
+    calc(100% - 12px) 52%,
+    calc(100% - 8px) 52%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.tui-textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.tui-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tui-check input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+
+.tui-check input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--bg-deep);
+}
+
+.tui-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.tui-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
+}
+
+.tui-panel__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tui-panel__body {
+  padding: 12px;
+}
+
+.tui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  white-space: nowrap;
+}
+
+.tui-badge--accent {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.tui-badge--sand {
+  color: var(--sand);
+  border-color: var(--sand);
+}
+
+.tui-badge--success {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.tui-badge--danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.tui-badge--warning {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.tui-dot {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+
+.tui-table-wrap {
+  overflow-x: auto;
+}
+
+.tui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.tui-table th {
+  padding: 6px 10px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tui-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.tui-table tbody tr:hover {
+  background: rgb(126 186 181 / 0.04);
+}
+
+.tui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tui-table .mono {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.tui-inline-error {
+  padding: 7px 10px;
+  font-size: 11px;
+  color: var(--danger);
+  background: rgb(224 113 102 / 0.08);
+  border: 1px solid var(--danger);
+}
+
+.tui-empty {
+  padding: 24px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+}
+
+.tui-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 800px) {
+  .tui-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

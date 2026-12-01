@@ -1,0 +1,92 @@
+<a class="skip" href="#admin-main">Skip to content</a>
+
+<div class="admin" [class.admin--nav]="mobileOpen()">
+  <aside class="side">
+    <div class="side__brand">
+      <span class="side__mark" aria-hidden="true">TP</span>
+      <div class="side__brand-copy">
+        <p class="side__name">THE PLANNER</p>
+        <p class="side__sub">ADMIN CONSOLE</p>
+      </div>
+      <button
+        type="button"
+        class="side__toggle"
+        [attr.aria-expanded]="mobileOpen()"
+        aria-label="Toggle navigation"
+        (click)="mobileOpen.set(!mobileOpen())"
+      >
+        {{ mobileOpen() ? '[x]' : '[=]' }}
+      </button>
+    </div>
+
+    <div class="side__mode">
+      <span class="tui-kicker">MODE</span>
+      <span class="side__mode-value">SUPER ADMIN</span>
+      <span class="side__mode-sub">unrestricted access</span>
+    </div>
+
+    <nav class="side__nav" aria-label="Admin sections">
+      @for (item of navItems; track item.path) {
+        <a
+          class="side__link"
+          [routerLink]="item.path"
+          routerLinkActive="side__link--active"
+          ariaCurrentWhenActive="page"
+        >
+          <span class="side__index">{{ item.index }}</span>
+          <span class="side__link-label">{{ item.label }}</span>
+          <span class="side__arrow" aria-hidden="true">></span>
+        </a>
+      }
+    </nav>
+
+    <div class="side__stat">
+      <p class="side__stat-row"><span>API</span><span class="side__online">ONLINE</span></p>
+      <p class="side__stat-row"><span>DB</span><span>MONGO</span></p>
+      <p class="side__stat-row"><span>BUILD</span><span>v0.1.0</span></p>
+    </div>
+
+    <div class="side__footer">
+      @if (auth.user(); as user) {
+        <p class="side__user-name">{{ user.displayName }}</p>
+        <p class="side__user-email">{{ user.email }}</p>
+        <p class="side__user-role">ROLE: {{ user.globalRole }}</p>
+      }
+      <button type="button" class="tui-btn tui-btn--ghost side__logout" (click)="logout()">
+        [ sign out ]
+      </button>
+    </div>
+  </aside>
+
+  <div class="admin__body">
+    <header class="topbar">
+      <span class="topbar__path">
+        root&#64;the-planner:/admin/{{ currentLabel().toLowerCase() }}
+      </span>
+      <span class="topbar__right">
+        <span class="topbar__live"><span class="topbar__dot"></span> CONNECTED</span>
+        <span class="topbar__date">{{ today }}</span>
+      </span>
+    </header>
+
+    <main id="admin-main" class="admin__main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<div class="admin-toasts" aria-live="polite">
+  @for (toast of toasts.toasts(); track toast.id) {
+    <div
+      class="admin-toast"
+      [class.admin-toast--error]="toast.tone === 'error'"
+      [class.admin-toast--success]="toast.tone === 'success'"
+    >
+      <span class="admin-toast__mark" aria-hidden="true">[!]</span>
+      <span class="admin-toast__message">{{ toast.message }}</span>
+      <button type="button" aria-label="Dismiss" class="admin-toast__close" (click)="toasts.dismiss(toast.id)">
+        [x]
+      </button>
+    </div>
+  }
+</div>
