@@ -23,6 +23,7 @@ import {
   formatDateTime,
   formatTime,
   isEditable,
+  postMediaAlt,
   relativeTime,
   statusMeta,
   toDateTimeLocal,
@@ -76,6 +77,36 @@ export class PostDetailDialog {
   protected readonly formatTime = formatTime;
   protected readonly relativeTime = relativeTime;
   protected readonly actionLabel = actionLabel;
+  protected readonly mediaAlt = postMediaAlt;
+  protected readonly noCaptionLabel = $localize`:@@detail.noCaption:No caption yet.`;
+
+  protected dialogTitle(): string {
+    return this.localPost()
+      ? $localize`:@@detail.reviewTitle:Post review`
+      : $localize`:@@detail.postTitle:Post`;
+  }
+
+  protected submitActionLabel(): string {
+    return this.localPost()?.status === 'changes_requested'
+      ? $localize`:@@detail.resubmit:Resubmit`
+      : $localize`:@@detail.submit:Submit for approval`;
+  }
+
+  protected openCount(count: number): string {
+    return $localize`:@@detail.openCount:${count} open`;
+  }
+
+  protected eventsCount(count: number): string {
+    return $localize`:@@detail.eventsCount:${count} events`;
+  }
+
+  protected requestedBy(name: string): string {
+    return $localize`:@@detail.requestedBy:Requested by ${name}`;
+  }
+
+  protected resolvedBy(name: string): string {
+    return $localize`:@@detail.resolvedBy:Resolved by ${name}`;
+  }
 
   readonly canEdit = computed(() => {
     const post = this.localPost();
@@ -184,10 +215,9 @@ export class PostDetailDialog {
         const post = this.requirePost();
         return firstValueFrom(this.api.submitPost(this.requireWorkspace(), post.id));
       },
-      'Sent for approval.',
+      $localize`:@@detail.sentForApproval:Sent for approval.`,
     );
   }
-
   protected async approve(): Promise<void> {
     await this.run(
       'approve',
@@ -197,13 +227,13 @@ export class PostDetailDialog {
           this.api.approvePost(this.requireWorkspace(), post.id, this.approveComment()),
         );
       },
-      'Post approved.',
+      $localize`:@@detail.approved:Post approved.`,
     );
   }
 
   protected async requestChanges(): Promise<void> {
     if (!this.changeComment().trim()) {
-      this.error.set('Tell the author what needs to change.');
+      this.error.set($localize`:@@detail.changesRequired:Tell the author what needs to change.`);
       return;
     }
     await this.run(
@@ -217,7 +247,7 @@ export class PostDetailDialog {
           }),
         );
       },
-      'Changes requested.',
+      $localize`:@@detail.changesRequested:Changes requested.`,
     );
     this.changeComment.set('');
     this.showChanges.set(false);
@@ -225,12 +255,12 @@ export class PostDetailDialog {
 
   protected async schedule(): Promise<void> {
     if (!this.scheduleValue()) {
-      this.error.set('Pick a date and time first.');
+      this.error.set($localize`:@@detail.pickDateTime:Pick a date and time first.`);
       return;
     }
     const date = new Date(this.scheduleValue());
     if (Number.isNaN(date.getTime())) {
-      this.error.set('That date is not valid.');
+      this.error.set($localize`:@@detail.invalidDate:That date is not valid.`);
       return;
     }
     await this.run(
@@ -241,7 +271,7 @@ export class PostDetailDialog {
           this.api.schedulePost(this.requireWorkspace(), post.id, date.toISOString()),
         );
       },
-      'Post scheduled.',
+      $localize`:@@detail.scheduled:Post scheduled.`,
     );
   }
 
@@ -250,9 +280,10 @@ export class PostDetailDialog {
     if (!post) {
       return;
     }
+    const caption = post.caption.slice(0, 60) || $localize`:@@common.thisPost:this post`;
     if (
       !window.confirm(
-        `Publish “${post.caption.slice(0, 60) || 'this post'}” to ${post.targets.length} account(s) now?`,
+        $localize`:@@detail.publishConfirm:Publish “${caption}” to ${post.targets.length} account(s) now?`,
       )
     ) {
       return;
@@ -262,13 +293,13 @@ export class PostDetailDialog {
       async () => {
         return firstValueFrom(this.api.publishPost(this.requireWorkspace(), this.requirePost().id));
       },
-      'Publishing finished.',
+      $localize`:@@detail.published:Publishing finished.`,
     );
   }
 
   protected async addFeedback(): Promise<void> {
     if (!this.feedbackMessage().trim()) {
-      this.error.set('Write a feedback note first.');
+      this.error.set($localize`:@@detail.feedbackRequired:Write a feedback note first.`);
       return;
     }
     await this.run(
@@ -282,7 +313,7 @@ export class PostDetailDialog {
           }),
         );
       },
-      'Feedback added.',
+      $localize`:@@detail.feedbackAdded:Feedback added.`,
     );
     this.feedbackMessage.set('');
   }
@@ -296,7 +327,7 @@ export class PostDetailDialog {
           this.api.resolveFeedback(this.requireWorkspace(), post.id, feedbackId),
         );
       },
-      'Feedback resolved.',
+      $localize`:@@detail.feedbackResolved:Feedback resolved.`,
     );
   }
 
@@ -391,6 +422,6 @@ export class PostDetailDialog {
         return message;
       }
     }
-    return 'The action could not be completed. Try again.';
+    return $localize`:@@detail.actionError:The action could not be completed. Try again.`;
   }
 }

@@ -7,6 +7,7 @@ import {
   STATUS_META,
   STATUS_ORDER,
   formatDateTime,
+  postCaption,
   statusMeta,
 } from '../posts/post-utils';
 
@@ -24,6 +25,7 @@ export class AnalyticsPage {
   protected readonly platformShort = PLATFORM_SHORT;
   protected readonly formatDateTime = formatDateTime;
   protected readonly statusOrder = STATUS_ORDER;
+  protected readonly caption = postCaption;
 
   protected readonly metrics = computed(() => this.store.metrics());
 
@@ -59,11 +61,11 @@ export class AnalyticsPage {
   protected accountHealth(): string {
     const metrics = this.metrics();
     if (!metrics) {
-      return 'No data';
+      return $localize`:@@metrics.noData:No data`;
     }
     if (metrics.totalAccounts === 0) {
-      return 'No accounts linked';
+      return $localize`:@@metrics.noAccounts:No accounts linked`;
     }
-    return `${metrics.connectedAccounts} of ${metrics.totalAccounts} connected`;
+    return $localize`:@@metrics.connected:${metrics.connectedAccounts} of ${metrics.totalAccounts} connected`;
   }
 }

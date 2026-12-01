@@ -1,31 +1,31 @@
 <header class="settings-head">
   <div>
-    <p class="settings-head__kicker">Workspace configuration</p>
-    <h1>Settings</h1>
-    <p class="settings-head__lead">
+    <p class="settings-head__kicker" i18n="@@settings.kicker">Workspace configuration</p>
+    <h1 i18n="@@settings.title">Settings</h1>
+    <p class="settings-head__lead" i18n="@@settings.lead">
       The organization profile and the Instagram and TikTok accounts this calendar publishes to.
     </p>
   </div>
 </header>
 
 @if (!store.current()) {
-  <div class="settings-empty">Select a workspace to configure it.</div>
+  <div class="settings-empty" i18n="@@settings.empty">Select a workspace to configure it.</div>
 } @else if (store.current(); as current) {
   <div class="settings-grid">
     <section class="panel" aria-labelledby="workspace-settings">
       <div class="panel__head">
         <div>
-          <p class="settings-head__kicker">01 / profile</p>
-          <h2 id="workspace-settings">Workspace</h2>
+          <p class="settings-head__kicker" i18n="@@settings.profileStep">01 / profile</p>
+          <h2 id="workspace-settings" i18n="@@settings.workspace">Workspace</h2>
         </div>
         <lib-badge tone="surface" size="sm">{{ current.workspace.slug }}</lib-badge>
       </div>
 
       <form class="settings-form" [formGroup]="workspaceForm" (ngSubmit)="saveWorkspace()">
-        <lib-field label="Display name" required>
+        <lib-field label="Display name" i18n-label="@@settings.displayName" required>
           <input libFieldControl formControlName="name" [disabled]="!canManageWorkspace" />
         </lib-field>
-        <lib-field label="Description">
+        <lib-field label="Description" i18n-label="@@common.description">
           <textarea
             libFieldControl
             formControlName="description"
@@ -36,21 +36,23 @@
 
         <dl class="settings-facts">
           <div>
-            <dt>Workspace id</dt>
+            <dt i18n="@@settings.workspaceId">Workspace id</dt>
             <dd>{{ current.workspace.id }}</dd>
           </div>
           <div>
-            <dt>Owner</dt>
+            <dt i18n="@@settings.owner">Owner</dt>
             <dd>{{ current.workspace.ownerId }}</dd>
           </div>
           <div>
-            <dt>Your group</dt>
-            <dd>{{ current.group?.name ?? 'Super admin' }}</dd>
+            <dt i18n="@@settings.yourGroup">Your group</dt>
+            <dd>{{ current.group ? groupNameLabel(current.group.name) : superAdminLabel }}</dd>
           </div>
         </dl>
 
         @if (workspaceError()) {
-          <lib-alert tone="error" title="Could not save">{{ workspaceError() }}</lib-alert>
+          <lib-alert tone="error" title="Could not save" i18n-title="@@settings.saveError">{{
+            workspaceError()
+          }}</lib-alert>
         }
 
         @if (canManageWorkspace) {
@@ -62,11 +64,13 @@
               [disabled]="savingWorkspace()"
             >
               <i class="bi bi-check2" aria-hidden="true"></i>
-              Save workspace
+              <ng-container i18n="@@settings.saveWorkspace">Save workspace</ng-container>
             </button>
           </div>
         } @else {
-          <p class="panel__note">Your permission group cannot edit workspace settings.</p>
+          <p class="panel__note" i18n="@@settings.cannotEdit">
+            Your permission group cannot edit workspace settings.
+          </p>
         }
       </form>
     </section>
@@ -74,16 +78,20 @@
     <section class="panel" aria-labelledby="social-settings">
       <div class="panel__head">
         <div>
-          <p class="settings-head__kicker">02 / channels</p>
-          <h2 id="social-settings">Social accounts</h2>
+          <p class="settings-head__kicker" i18n="@@settings.channelsStep">02 / channels</p>
+          <h2 id="social-settings" i18n="@@settings.socialAccounts">Social accounts</h2>
         </div>
-        <lib-badge tone="accent" size="sm">{{ store.accounts().length }} linked</lib-badge>
+        <lib-badge tone="accent" size="sm" i18n="@@settings.linkedCount"
+          >{{ store.accounts().length }} linked</lib-badge
+        >
       </div>
 
       @if (store.accounts().length === 0) {
         <div class="account-empty">
           <i class="bi bi-plug account-empty__icon" aria-hidden="true"></i>
-          <p>Link an Instagram or TikTok account to start scheduling posts.</p>
+          <p i18n="@@settings.noAccounts">
+            Link an Instagram or TikTok account to start scheduling posts.
+          </p>
         </div>
       } @else {
         <ul class="account-list" role="list">
@@ -99,7 +107,7 @@
                   [class.bi-tiktok]="account.platform === 'tiktok'"
                   aria-hidden="true"
                 ></i>
-                <span class="visually-hidden">{{ account.platform }}</span>
+                <span class="visually-hidden">{{ platformLabels[account.platform] }}</span>
               </span>
               <span class="account-row__identity">
                 <span class="account-row__name">{{ account.displayName }}</span>
@@ -107,9 +115,11 @@
               </span>
               <span class="account-row__meta">
                 <lib-badge [tone]="statusTone(account)" size="sm" dot>{{
-                  account.status
+                  accountStatusLabel(account)
                 }}</lib-badge>
-                <span>linked {{ formatDateTime(account.createdAt) }}</span>
+                <span i18n="@@settings.linkedAt"
+                  >linked {{ formatDateTime(account.createdAt) }}</span
+                >
               </span>
               @if (canManageSocial) {
                 <button
@@ -119,7 +129,7 @@
                   (click)="disconnectAccount(account)"
                 >
                   <i class="bi bi-x-circle" aria-hidden="true"></i>
-                  Disconnect
+                  <ng-container i18n="@@settings.disconnect">Disconnect</ng-container>
                 </button>
               }
             </li>
@@ -129,51 +139,71 @@
 
       @if (canManageSocial) {
         <div class="connect">
-          <h3 class="connect__title">Link a new account</h3>
-          <p class="connect__hint">
+          <h3 class="connect__title" i18n="@@settings.linkNew">Link a new account</h3>
+          <p class="connect__hint" i18n="@@settings.linkHint">
             The access token is stored server-side and never returned by the API. For the demo,
             accounts can be linked without a token; publishing then runs in mock mode.
           </p>
 
           <form class="connect__form" [formGroup]="accountForm" (ngSubmit)="connectAccount()">
             <div class="connect__row">
-              <lib-field label="Platform" required>
+              <lib-field label="Platform" i18n-label="@@settings.platform" required>
                 <lib-select formControlName="platform" [options]="platformOptions" />
               </lib-field>
-              <lib-field label="Handle" required>
+              <lib-field label="Handle" i18n-label="@@settings.handle" required>
                 <input libFieldControl formControlName="handle" placeholder="northlight.studio" />
               </lib-field>
             </div>
             <div class="connect__row">
-              <lib-field label="Display name" optionalText="(optional)">
+              <lib-field
+                label="Display name"
+                i18n-label="@@settings.displayName"
+                optionalText="(optional)"
+                i18n-optionalText="@@common.optional"
+              >
                 <input
                   libFieldControl
                   formControlName="displayName"
                   placeholder="Northlight Studio"
                 />
               </lib-field>
-              <lib-field label="External account id" optionalText="(optional)">
+              <lib-field
+                label="External account id"
+                i18n-label="@@settings.externalId"
+                optionalText="(optional)"
+                i18n-optionalText="@@common.optional"
+              >
                 <input
                   libFieldControl
                   formControlName="externalAccountId"
                   placeholder="Instagram business id / TikTok open id"
+                  i18n-placeholder="@@settings.externalIdPlaceholder"
                 />
               </lib-field>
             </div>
-            <lib-field label="Access token" optionalText="(optional)">
+            <lib-field
+              label="Access token"
+              i18n-label="@@settings.accessToken"
+              optionalText="(optional)"
+              i18n-optionalText="@@common.optional"
+            >
               <input
                 libFieldControl
                 type="password"
                 autocomplete="off"
                 formControlName="accessToken"
                 placeholder="Long-lived API token"
+                i18n-placeholder="@@settings.accessTokenPlaceholder"
               />
             </lib-field>
 
             @if (accountError()) {
-              <lib-alert tone="error" title="Could not link account">{{
-                accountError()
-              }}</lib-alert>
+              <lib-alert
+                tone="error"
+                title="Could not link account"
+                i18n-title="@@settings.linkError"
+                >{{ accountError() }}</lib-alert
+              >
             }
 
             <button
@@ -183,12 +213,14 @@
               [disabled]="savingAccount()"
             >
               <i class="bi bi-link-45deg" aria-hidden="true"></i>
-              Link account
+              <ng-container i18n="@@settings.linkAccount">Link account</ng-container>
             </button>
           </form>
         </div>
       } @else {
-        <p class="panel__note">Your permission group cannot link social accounts.</p>
+        <p class="panel__note" i18n="@@settings.cannotLink">
+          Your permission group cannot link social accounts.
+        </p>
       }
     </section>
   </div>

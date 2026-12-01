@@ -26,8 +26,11 @@ import {
   formatRange,
   formatTime,
   isSameDay,
+  postCaption,
+  postMediaAlt,
   startOfDay,
   startOfWeek,
+  weekdayLabels,
 } from '../posts/post-utils';
 import { TimeGrid } from './time-grid';
 
@@ -74,10 +77,12 @@ export class CalendarPage {
   protected readonly platformShort = PLATFORM_SHORT;
   protected readonly statusMeta = STATUS_META;
   protected readonly statusOptions = [
-    { value: 'all', label: 'All statuses' },
+    { value: 'all', label: $localize`:@@calendar.allStatuses:All statuses` },
     ...STATUS_ORDER.map((status) => ({ value: status, label: STATUS_META[status].label })),
   ];
-  protected readonly weekdayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  protected readonly weekdayLabels = weekdayLabels();
+  protected readonly caption = postCaption;
+  protected readonly mediaAlt = postMediaAlt;
 
   protected readonly weekDays = computed(() => {
     const start = startOfWeek(this.cursor());
@@ -151,11 +156,11 @@ export class CalendarPage {
   protected readonly rangeLabel = computed(() => {
     switch (this.view()) {
       case 'week':
-        return 'Monday start · 06:00–22:00 · local time';
+        return $localize`:@@calendar.weekRange:Monday start · 06:00–22:00 · local time`;
       case 'day':
-        return 'Single day · 06:00–22:00 · local time';
+        return $localize`:@@calendar.dayRange:Single day · 06:00–22:00 · local time`;
       default:
-        return 'Month grid · Monday start · local time';
+        return $localize`:@@calendar.monthRange:Month grid · Monday start · local time`;
     }
   });
 
@@ -299,6 +304,25 @@ export class CalendarPage {
     return this.statusMeta[status].label;
   }
 
+  protected viewLabel(): string {
+    switch (this.view()) {
+      case 'day':
+        return $localize`:@@calendar.dayView:day`;
+      case 'week':
+        return $localize`:@@calendar.weekView:week`;
+      default:
+        return $localize`:@@calendar.monthView:month`;
+    }
+  }
+
+  protected openDayLabel(date: Date): string {
+    return $localize`:@@calendar.openDay:Open ${formatDayLong(date)}`;
+  }
+
+  protected addPostLabel(date: Date): string {
+    return $localize`:@@calendar.addPost:Add a post on ${formatDayLong(date)}`;
+  }
+
   protected resetFilters(): void {
     this.platformFilter.set('all');
     this.statusFilter.set('all');
@@ -322,6 +346,6 @@ export class CalendarPage {
         return message;
       }
     }
-    return 'Could not load the calendar. Check the API connection.';
+    return $localize`:@@calendar.loadError:Could not load the calendar. Check the API connection.`;
   }
 }

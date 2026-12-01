@@ -13,24 +13,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import {
-  Alert,
-  Badge,
-  Button,
-  Dialog,
-  Field,
-  FieldControl,
-  Spinner,
-} from 'ui-lib';
+import { Alert, Badge, Button, Dialog, Field, FieldControl, Spinner } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
 import type { MediaAsset, Post, StoredMedia } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { WorkspaceStore } from '../../core/workspace.store';
-import {
-  PLATFORM_LABELS,
-  isEditable,
-  toDateTimeLocal,
-} from '../posts/post-utils';
+import { PLATFORM_LABELS, isEditable, postMediaAlt, toDateTimeLocal } from '../posts/post-utils';
 
 @Component({
   selector: 'app-composer-dialog',
@@ -67,6 +55,7 @@ export class ComposerDialog {
   protected readonly selectedAccounts = signal<string[]>([]);
 
   protected readonly platformLabels = PLATFORM_LABELS;
+  protected readonly mediaAlt = postMediaAlt;
 
   protected readonly form = new FormGroup({
     caption: new FormControl('', { nonNullable: true }),
@@ -79,7 +68,23 @@ export class ComposerDialog {
   protected readonly canSubmit = computed(() => this.store.has('posts:submit'));
   protected readonly accounts = computed(() => this.store.accounts());
   protected readonly hasAccounts = computed(() => this.accounts().length > 0);
-  protected readonly title = computed(() => (this.editing() ? 'Edit post' : 'New post'));
+  protected readonly title = computed(() =>
+    this.editing()
+      ? $localize`:@@composer.editTitle:Edit post`
+      : $localize`:@@composer.newTitle:New post`,
+  );
+
+  protected saveDraftLabel(): string {
+    return this.editing()
+      ? $localize`:@@composer.saveChanges:Save changes`
+      : $localize`:@@composer.saveDraft:Save draft`;
+  }
+
+  protected submitLabel(): string {
+    return this.editing()
+      ? $localize`:@@composer.saveSubmit:Save & submit`
+      : $localize`:@@composer.saveSubmitApproval:Save & submit for approval`;
+  }
 
   constructor() {
     effect(() => {
@@ -124,13 +129,13 @@ export class ComposerDialog {
       return;
     }
     if (file.size > 15 * 1024 * 1024) {
-      this.error.set('That file is larger than 15 MB.');
+      this.error.set($localize`:@@composer.fileTooLarge:That file is larger than 15 MB.`);
       input.value = '';
       return;
     }
     const workspaceId = this.store.currentId();
     if (!workspaceId) {
-      this.error.set('Select a workspace first.');
+      this.error.set($localize`:@@composer.selectWorkspace:Select a workspace first.`);
       return;
     }
 
@@ -140,13 +145,14 @@ export class ComposerDialog {
       const stored: StoredMedia = await firstValueFrom(this.api.uploadMedia(workspaceId, file));
       this.media.set({
         ...stored,
-        altText: this.altText() || 'Post media',
+        altText: this.altText() || $localize`:@@common.postMedia:Post media`,
       });
       if (!this.altText()) {
-        this.altText.set('Post media');
-        this.form.controls.altText.setValue('Post media');
+        const fallback = $localize`:@@common.postMedia:Post media`;
+        this.altText.set(fallback);
+        this.form.controls.altText.setValue(fallback);
       }
-      this.toasts.show('Media uploaded.', 'success');
+      this.toasts.show($localize`:@@composer.mediaUploaded:Media uploaded.`, 'success');
     } catch (error) {
       this.error.set(this.describeError(error));
     } finally {
@@ -167,27 +173,33 @@ export class ComposerDialog {
 
     const post = this.post();
     if (post && !isEditable(post)) {
-      this.error.set('Only draft or changes-requested posts can be edited.');
+      this.error.set(
+        $localize`:@@composer.onlyEditable:Only draft or changes-requested posts can be edited.`,
+      );
       return;
     }
     if (this.selectedAccounts().length === 0) {
-      this.error.set('Select at least one social account.');
+      this.error.set($localize`:@@composer.selectAccount:Select at least one social account.`);
       return;
     }
     const values = this.form.getRawValue();
     if (andSubmit && !values.caption.trim()) {
-      this.error.set('Add a caption before submitting for approval.');
+      this.error.set(
+        $localize`:@@composer.captionRequired:Add a caption before submitting for approval.`,
+      );
       return;
     }
     const media = this.media();
     if (andSubmit && !media) {
-      this.error.set('Upload an image or video before submitting for approval.');
+      this.error.set(
+        $localize`:@@composer.mediaRequired:Upload an image or video before submitting for approval.`,
+      );
       return;
     }
 
     const workspaceId = this.store.currentId();
     if (!workspaceId) {
-      this.error.set('Select a workspace first.');
+      this.error.set($localize`:@@composer.selectWorkspace:Select a workspace first.`);
       return;
     }
 
@@ -200,7 +212,13 @@ export class ComposerDialog {
       caption: values.caption.trim(),
       hashtags,
       media: media
-        ? [{ ...media, altText: values.altText.trim() || media.altText || 'Post media' }]
+        ? [
+            {
+              ...media,
+              altText:
+                values.altText.trim() || media.altText || $localize`:@@common.postMedia:Post media`,
+            },
+          ]
         : [],
       targetAccountIds: this.selectedAccounts(),
       scheduledAt: scheduled && !Number.isNaN(scheduled.getTime()) ? scheduled.toISOString() : null,
@@ -223,10 +241,10 @@ export class ComposerDialog {
       this.open.set(false);
       this.toasts.show(
         andSubmit
-          ? 'Post submitted for approval.'
+          ? $localize`:@@composer.submitted:Post submitted for approval.`
           : post
-            ? 'Post updated.'
-            : 'Draft saved.',
+            ? $localize`:@@composer.updated:Post updated.`
+            : $localize`:@@composer.draftSaved:Draft saved.`,
         'success',
       );
     } catch (error) {
@@ -252,6 +270,6 @@ export class ComposerDialog {
         return message;
       }
     }
-    return 'Could not save the post. Try again.';
+    return $localize`:@@composer.saveError:Could not save the post. Try again.`;
   }
 }

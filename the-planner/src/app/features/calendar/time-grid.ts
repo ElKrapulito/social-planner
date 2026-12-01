@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Post } from '../../core/models';
 import {
+  APP_LOCALE,
   PLATFORM_SHORT,
   dateKey,
+  formatDayLong,
   formatTime,
   isSameDay,
+  postCaption,
 } from '../posts/post-utils';
 
 const START_HOUR = 6;
@@ -31,6 +34,7 @@ export class TimeGrid {
     (_, index) => START_HOUR + index,
   );
   protected readonly gridHeight = (END_HOUR - START_HOUR) * HOUR_HEIGHT;
+  protected readonly caption = postCaption;
   protected readonly gridColumns = computed(
     () => `3.25rem repeat(${this.days().length}, minmax(7rem, 1fr))`,
   );
@@ -61,6 +65,14 @@ export class TimeGrid {
     return post.targets.map((target) => PLATFORM_SHORT[target.platform]).join('·');
   }
 
+  protected weekday(day: Date): string {
+    return new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'short' }).format(day);
+  }
+
+  protected addLabel(day: Date): string {
+    return $localize`:@@calendar.addPost:Add a post on ${formatDayLong(day)}`;
+  }
+
   protected isToday(day: Date): boolean {
     return isSameDay(day, this.today());
   }
@@ -71,7 +83,10 @@ export class TimeGrid {
     }
     const element = event.currentTarget as HTMLElement;
     const offset = event.clientY - element.getBoundingClientRect().top;
-    const hour = Math.min(END_HOUR - 1, Math.max(START_HOUR, START_HOUR + Math.floor(offset / HOUR_HEIGHT)));
+    const hour = Math.min(
+      END_HOUR - 1,
+      Math.max(START_HOUR, START_HOUR + Math.floor(offset / HOUR_HEIGHT)),
+    );
     const date = new Date(day);
     date.setHours(hour, 0, 0, 0);
     this.addRequested.emit(date);

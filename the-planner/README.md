@@ -15,6 +15,30 @@ stylesheet is loaded in `angular.json`; use `<i class="bi bi-calendar3"
 aria-hidden="true"></i>` next to a visible label, or add a visually hidden
 label when the icon stands alone.
 
+## Languages
+
+The planner ships in English and Spanish using Angular's built-in runtime i18n
+(`@angular/localize`).
+
+- Mark template text with `i18n="@@message.id"` and TypeScript strings with
+  `$localize\`:@@message.id:Source text\``.
+- Spanish translations live in [`src/locale/messages.es.ts`](src/locale/messages.es.ts).
+- `src/main.ts` loads the locale's translations before bootstrapping, and
+  `angular.json` includes `@angular/localize/init` as a polyfill.
+- The chosen locale is stored under `the-planner.locale`; first visits fall back
+  to the browser language. Switching language reloads the app so Angular can
+  evaluate the new translations.
+- `LOCALE_ID` and `Intl` formatting follow the selected locale, including dates,
+  relative times and weekdays.
+- Extract the current source messages with:
+
+  ```bash
+  npx ng extract-i18n --output-path=src/locale
+  ```
+
+The app currently exposes the language switcher on the login screen and in the
+sidebar; it is also available anywhere by changing the stored locale.
+
 The app currently renders a style-guide/demo page for the library. Run the dev
 server and open `http://localhost:4200/` to explore it:
 

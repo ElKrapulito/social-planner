@@ -199,6 +199,27 @@
   border-top: var(--line) solid var(--accent);
 }
 
+.sidebar__language {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: var(--space-2);
+  border-bottom: var(--line-soft) dashed var(--accent);
+}
+
+.sidebar__language-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--highlight);
+}
+
+.sidebar__language-label .bi {
+  font-size: 0.72rem;
+}
+
 .sidebar__user {
   display: flex;
   align-items: center;

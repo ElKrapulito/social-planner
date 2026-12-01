@@ -3,13 +3,14 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Alert, Badge, Button, Card, Field, FieldControl } from 'ui-lib';
+import { Alert, Badge, Button, Card, Field, FieldControl, Select } from 'ui-lib';
 import { AuthService } from '../../core/auth.service';
+import { SUPPORTED_LOCALES, readLocale, setLocale, type AppLocale } from '../../core/locale';
 import { WorkspaceStore } from '../../core/workspace.store';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, Alert, Badge, Button, Card, Field, FieldControl],
+  imports: [ReactiveFormsModule, Alert, Badge, Button, Card, Field, FieldControl, Select],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,6 +20,8 @@ export class LoginPage {
   private readonly workspaces = inject(WorkspaceStore);
   private readonly router = inject(Router);
 
+  protected readonly languages = SUPPORTED_LOCALES;
+  protected readonly locale = readLocale();
   protected readonly submitting = signal(false);
   protected readonly error = signal('');
   protected readonly showErrors = signal(false);
@@ -33,6 +36,28 @@ export class LoginPage {
       validators: [Validators.required],
     }),
   });
+
+  protected changeLocale(locale: string): void {
+    setLocale(locale as AppLocale);
+  }
+
+  protected emailError(): string {
+    return this.showErrors() && this.form.controls.email.invalid
+      ? $localize`:@@login.emailError:Enter a valid email address.`
+      : '';
+  }
+
+  protected passwordError(): string {
+    return this.showErrors() && this.form.controls.password.invalid
+      ? $localize`:@@login.passwordError:Enter your password.`
+      : '';
+  }
+
+  protected submitLabel(): string {
+    return this.submitting()
+      ? $localize`:@@login.opening:Opening desk…`
+      : $localize`:@@login.open:Open the planner`;
+  }
 
   protected demoLogin(email: string, password: string): void {
     this.form.setValue({ email, password });
@@ -70,9 +95,9 @@ export class LoginPage {
         return message;
       }
       if (error.status === 0) {
-        return 'The API is not reachable. Is the Docker stack running?';
+        return $localize`:@@login.apiUnavailable:The API is not reachable. Is the Docker stack running?`;
       }
     }
-    return 'Could not sign in. Try again.';
+    return $localize`:@@login.genericError:Could not sign in. Try again.`;
   }
 }

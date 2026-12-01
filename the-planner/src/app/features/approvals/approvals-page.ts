@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Alert, Badge, Button, Spinner } from 'ui-lib';
@@ -9,8 +16,11 @@ import { WorkspaceStore } from '../../core/workspace.store';
 import { ComposerDialog } from '../posts/composer-dialog';
 import { PostDetailDialog } from '../posts/post-detail-dialog';
 import {
+  PLATFORM_LABELS,
   STATUS_META,
   formatDateTime,
+  postCaption,
+  postMediaAlt,
   relativeTime,
   statusMeta,
 } from '../posts/post-utils';
@@ -37,14 +47,15 @@ export class ApprovalsPage {
   protected readonly editingPost = signal<Post | null>(null);
 
   protected readonly statusMeta = STATUS_META;
+  protected readonly platformLabels = PLATFORM_LABELS;
+  protected readonly caption = postCaption;
+  protected readonly mediaAlt = postMediaAlt;
   protected readonly formatDateTime = formatDateTime;
   protected readonly relativeTime = relativeTime;
 
   protected readonly reviewPosts = computed(() =>
     this.posts()
-      .filter(
-        (post) => post.status === 'pending_approval' || post.status === 'changes_requested',
-      )
+      .filter((post) => post.status === 'pending_approval' || post.status === 'changes_requested')
       .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()),
   );
 
@@ -108,7 +119,7 @@ export class ApprovalsPage {
     this.upsert(post);
     this.selectedPost.set(post);
     if (post.status !== 'pending_approval' && post.status !== 'changes_requested') {
-      this.toasts.show('Post left the review queue.', 'success');
+      this.toasts.show($localize`:@@approvals.leftQueue:Post left the review queue.`, 'success');
     }
     await this.store.loadWorkspaceData();
   }
@@ -132,6 +143,6 @@ export class ApprovalsPage {
         return message;
       }
     }
-    return 'Could not load the approval queue.';
+    return $localize`:@@approvals.loadError:Could not load the approval queue.`;
   }
 }

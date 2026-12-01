@@ -1,53 +1,73 @@
 <header class="metrics-head">
   <div>
-    <p class="metrics-head__kicker">Workspace pulse</p>
-    <h1>Metrics</h1>
-    <p class="metrics-head__lead">
+    <p class="metrics-head__kicker" i18n="@@metrics.kicker">Workspace pulse</p>
+    <h1 i18n="@@metrics.title">Metrics</h1>
+    <p class="metrics-head__lead" i18n="@@metrics.lead">
       Publishing throughput and the state of the approval desk. Instagram and TikTok insight
       endpoints can plug into the same workspace later.
     </p>
   </div>
   <button libButton variant="ghost" (click)="refresh()" [loading]="refreshing()">
     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-    Refresh data
+    <ng-container i18n="@@metrics.refresh">Refresh data</ng-container>
   </button>
 </header>
 
 @if (store.loading() || (!metrics() && refreshing())) {
   <div class="metrics-loading">
-    <lib-spinner label="Loading metrics"></lib-spinner>
-    <span>Counting the work…</span>
+    <lib-spinner label="Loading metrics" i18n-label="@@metrics.loading"></lib-spinner>
+    <span i18n="@@metrics.loadingText">Counting the work…</span>
   </div>
 } @else if (!metrics()) {
-  <div class="metrics-empty">Metrics are not available for this workspace yet.</div>
+  <div class="metrics-empty" i18n="@@metrics.empty">
+    Metrics are not available for this workspace yet.
+  </div>
 } @else if (metrics(); as m) {
-  <section class="kpis" aria-label="Key figures">
+  <section class="kpis" i18n-aria-label="@@metrics.figures" aria-label="Key figures">
     <lib-card class="kpi kpi--primary">
       <div class="kpi__inner">
-        <p class="kpi__label"><i class="bi bi-collection" aria-hidden="true"></i> Total posts</p>
+        <p class="kpi__label">
+          <i class="bi bi-collection" aria-hidden="true"></i>
+          <ng-container i18n="@@metrics.totalPosts">Total posts</ng-container>
+        </p>
         <p class="kpi__value">{{ m.total }}</p>
-        <p class="kpi__note">across every status</p>
+        <p class="kpi__note" i18n="@@metrics.acrossStatus">across every status</p>
       </div>
     </lib-card>
     <lib-card class="kpi kpi--highlight">
       <div class="kpi__inner">
-        <p class="kpi__label"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Waiting for approval</p>
+        <p class="kpi__label">
+          <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+          <ng-container i18n="@@metrics.waitingApproval">Waiting for approval</ng-container>
+        </p>
         <p class="kpi__value">{{ m.pendingApprovals }}</p>
-        <p class="kpi__note">{{ m.changesRequested }} sent back for changes</p>
+        <p class="kpi__note" i18n="@@metrics.sentBack">
+          {{ m.changesRequested }} sent back for changes
+        </p>
       </div>
     </lib-card>
     <lib-card class="kpi kpi--accent">
       <div class="kpi__inner">
-        <p class="kpi__label"><i class="bi bi-send-check" aria-hidden="true"></i> Published · 30 days</p>
+        <p class="kpi__label">
+          <i class="bi bi-send-check" aria-hidden="true"></i>
+          <ng-container i18n="@@metrics.published30">Published · 30 days</ng-container>
+        </p>
         <p class="kpi__value">{{ m.publishedLast30Days }}</p>
-        <p class="kpi__note">{{ m.byStatus.published }} published all time</p>
+        <p class="kpi__note" i18n="@@metrics.publishedAllTime">
+          {{ m.byStatus.published }} published all time
+        </p>
       </div>
     </lib-card>
     <lib-card class="kpi">
       <div class="kpi__inner">
-        <p class="kpi__label"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Open feedback</p>
+        <p class="kpi__label">
+          <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+          <ng-container i18n="@@metrics.openFeedback">Open feedback</ng-container>
+        </p>
         <p class="kpi__value">{{ m.unresolvedFeedback }}</p>
-        <p class="kpi__note">{{ m.byStatus.scheduled }} posts in the queue</p>
+        <p class="kpi__note" i18n="@@metrics.inQueue">
+          {{ m.byStatus.scheduled }} posts in the queue
+        </p>
       </div>
     </lib-card>
   </section>
@@ -57,10 +77,12 @@
       <div class="metrics-panel__inner">
         <div class="metrics-panel__head">
           <div>
-            <p class="metrics-head__kicker">Pipeline</p>
-            <h2>Posts by status</h2>
+            <p class="metrics-head__kicker" i18n="@@metrics.pipeline">Pipeline</p>
+            <h2 i18n="@@metrics.byStatus">Posts by status</h2>
           </div>
-          <lib-badge tone="surface" size="sm">{{ totalPosts() }} total</lib-badge>
+          <lib-badge tone="surface" size="sm" i18n="@@metrics.total"
+            >{{ totalPosts() }} total</lib-badge
+          >
         </div>
 
         <ul class="status-bars" role="list">
@@ -85,13 +107,15 @@
       <div class="metrics-panel__inner">
         <div class="metrics-panel__head">
           <div>
-            <p class="metrics-head__kicker">Next up</p>
-            <h2>Upcoming queue</h2>
+            <p class="metrics-head__kicker" i18n="@@metrics.nextUp">Next up</p>
+            <h2 i18n="@@metrics.upcoming">Upcoming queue</h2>
           </div>
         </div>
 
         @if (m.upcoming.length === 0) {
-          <p class="metrics-empty metrics-empty--small">Nothing scheduled in the future.</p>
+          <p class="metrics-empty metrics-empty--small" i18n="@@metrics.nothingScheduled">
+            Nothing scheduled in the future.
+          </p>
         } @else {
           <ol class="upcoming" role="list">
             @for (item of m.upcoming; track item.id) {
@@ -106,7 +130,7 @@
                     }
                   </span>
                 </div>
-                <p class="upcoming__caption">{{ item.caption || 'Untitled post' }}</p>
+                <p class="upcoming__caption">{{ caption(item.caption) }}</p>
                 <p class="upcoming__date">{{ formatDateTime(item.scheduledAt) }}</p>
               </li>
             }
@@ -117,18 +141,16 @@
 
     <lib-card class="metrics-panel">
       <div class="metrics-panel__inner">
-        <p class="metrics-head__kicker">Accounts</p>
-        <h2 class="metrics-panel__title">Linked platforms</h2>
+        <p class="metrics-head__kicker" i18n="@@metrics.accounts">Accounts</p>
+        <h2 class="metrics-panel__title" i18n="@@metrics.linkedPlatforms">Linked platforms</h2>
         <p class="account-health">{{ accountHealth() }}</p>
         <div class="account-meter">
           <span
             class="account-meter__fill"
-            [style.width.%]="
-              m.totalAccounts ? (m.connectedAccounts / m.totalAccounts) * 100 : 0
-            "
+            [style.width.%]="m.totalAccounts ? (m.connectedAccounts / m.totalAccounts) * 100 : 0"
           ></span>
         </div>
-        <p class="metrics-panel__note">
+        <p class="metrics-panel__note" i18n="@@metrics.mockMode">
           Instagram and TikTok publish adapters run in mock mode until live app credentials are
           configured.
         </p>
@@ -137,14 +159,16 @@
 
     <lib-card class="metrics-panel metrics-panel--dark">
       <div class="metrics-panel__inner">
-        <p class="metrics-head__kicker">Next integration</p>
-        <h2 class="metrics-panel__title">Platform insights</h2>
-        <p class="metrics-panel__note">
+        <p class="metrics-head__kicker" i18n="@@metrics.nextIntegration">Next integration</p>
+        <h2 class="metrics-panel__title" i18n="@@metrics.platformInsights">Platform insights</h2>
+        <p class="metrics-panel__note" i18n="@@metrics.integrationBody">
           The publishing pipeline is already account-aware. Add reach, engagement and follower
           snapshots from the Instagram Graph API and TikTok Display API to turn this page into a
           full performance desk.
         </p>
-        <p class="tui-label" style="color: var(--highlight)">Next milestone: insight adapters</p>
+        <p class="tui-label" style="color: var(--highlight)" i18n="@@metrics.nextMilestone">
+          Next milestone: insight adapters
+        </p>
       </div>
     </lib-card>
   </div>

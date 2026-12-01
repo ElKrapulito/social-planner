@@ -1,6 +1,28 @@
+import { registerLocaleData } from '@angular/common';
+import localeEn from '@angular/common/locales/en';
+import localeEs from '@angular/common/locales/es';
+import { loadTranslations } from '@angular/localize';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { applyDocumentLocale, readLocale } from './app/core/locale';
 
-bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
+registerLocaleData(localeEn);
+registerLocaleData(localeEs);
+
+async function bootstrap(): Promise<void> {
+  const locale = readLocale();
+  applyDocumentLocale(locale);
+
+  if (locale === 'es') {
+    const { ES_TRANSLATIONS } = await import('./locale/messages.es');
+    loadTranslations(ES_TRANSLATIONS);
+  }
+
+  const [{ appConfig }, { App }] = await Promise.all([
+    import('./app/app.config'),
+    import('./app/app'),
+  ]);
+
+  await bootstrapApplication(App, appConfig);
+}
+
+bootstrap().catch((error) => console.error(error));

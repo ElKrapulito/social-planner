@@ -12,6 +12,8 @@ import { filter, firstValueFrom } from 'rxjs';
 import { Avatar, Badge, Button, Dialog, Field, FieldControl, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
+import { groupNameLabel } from '../core/group-labels';
+import { SUPPORTED_LOCALES, readLocale, setLocale, type AppLocale } from '../core/locale';
 import { ToastService } from '../core/toast.service';
 import { WorkspaceStore } from '../core/workspace.store';
 
@@ -49,11 +51,11 @@ export class Shell implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly navItems: NavItem[] = [
-    { path: '/calendar', label: 'Calendar', icon: 'bi-calendar3' },
-    { path: '/approvals', label: 'Approvals', icon: 'bi-check2-square' },
-    { path: '/analytics', label: 'Metrics', icon: 'bi-graph-up-arrow' },
-    { path: '/people', label: 'People', icon: 'bi-people' },
-    { path: '/settings', label: 'Settings', icon: 'bi-gear' },
+    { path: '/calendar', label: $localize`:@@nav.calendar:Calendar`, icon: 'bi-calendar3' },
+    { path: '/approvals', label: $localize`:@@nav.approvals:Approvals`, icon: 'bi-check2-square' },
+    { path: '/analytics', label: $localize`:@@nav.metrics:Metrics`, icon: 'bi-graph-up-arrow' },
+    { path: '/people', label: $localize`:@@nav.people:People`, icon: 'bi-people' },
+    { path: '/settings', label: $localize`:@@nav.settings:Settings`, icon: 'bi-gear' },
   ];
 
   protected readonly workspaceOptions = computed(() =>
@@ -67,6 +69,8 @@ export class Shell implements OnInit {
   protected readonly creating = signal(false);
   protected readonly workspaceError = signal('');
   protected readonly mobileNavOpen = signal(false);
+  protected readonly languages = SUPPORTED_LOCALES;
+  protected readonly locale = readLocale();
 
   protected readonly workspaceForm = new FormGroup({
     name: new FormControl('', {
@@ -87,7 +91,10 @@ export class Shell implements OnInit {
       try {
         await this.store.load();
       } catch {
-        this.toasts.show('Could not load your workspaces. Check the API connection.', 'error');
+        this.toasts.show(
+          $localize`:@@shell.workspacesError:Could not load your workspaces. Check the API connection.`,
+          'error',
+        );
       }
     }
   }
@@ -98,9 +105,14 @@ export class Shell implements OnInit {
     }
     try {
       await this.store.select(id);
-      this.toasts.show(`Switched to ${this.store.current()?.workspace.name ?? 'workspace'}.`);
+      const name =
+        this.store.current()?.workspace.name ?? $localize`:@@shell.workspaceFallback:workspace`;
+      this.toasts.show($localize`:@@shell.workspaceSwitched:Switched to ${name}.`);
     } catch {
-      this.toasts.show('Could not switch workspace.', 'error');
+      this.toasts.show(
+        $localize`:@@shell.switchWorkspaceError:Could not switch workspace.`,
+        'error',
+      );
     }
   }
 
@@ -119,10 +131,15 @@ export class Shell implements OnInit {
       await this.store.select(created.workspace.id);
       this.workspaceOpen.set(false);
       this.workspaceForm.reset({ name: '', description: '' });
-      this.toasts.show(`Workspace “${created.workspace.name}” created.`, 'success');
+      this.toasts.show(
+        $localize`:@@shell.workspaceCreated:Workspace “${created.workspace.name}” created.`,
+        'success',
+      );
       await this.router.navigate(['/calendar']);
     } catch {
-      this.workspaceError.set('Could not create the workspace. Try a different name.');
+      this.workspaceError.set(
+        $localize`:@@shell.workspaceCreateError:Could not create the workspace. Try a different name.`,
+      );
     } finally {
       this.creating.set(false);
     }
@@ -138,10 +155,20 @@ export class Shell implements OnInit {
     await this.auth.logout();
   }
 
+  protected changeLocale(locale: string): void {
+    setLocale(locale as AppLocale);
+  }
+
   protected roleLabel(): string {
     if (this.store.current()?.isSuperadmin) {
-      return 'Super admin';
+      return $localize`:@@shell.superAdmin:Super admin`;
     }
-    return this.store.current()?.group?.name ?? 'No group';
+    return groupNameLabel(this.store.current()?.group?.name);
+  }
+
+  protected workspaceNameError(): string {
+    return this.workspaceForm.controls.name.invalid && this.workspaceForm.controls.name.touched
+      ? $localize`:@@shell.workspaceNameError:Give the workspace a name.`
+      : '';
   }
 }

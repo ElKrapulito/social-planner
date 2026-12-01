@@ -18,10 +18,28 @@
 
 .login__brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-bottom: clamp(1.5rem, 4vw, 3.5rem);
   color: var(--background);
+}
+
+.login__locale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 8.5rem;
+  margin-left: auto;
+}
+
+.login__locale .bi {
+  font-size: 0.9rem;
+  color: var(--highlight);
+}
+
+.login__locale lib-select {
+  flex: 1;
 }
 
 .login__mark {

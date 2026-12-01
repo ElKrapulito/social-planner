@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" i18n="@@common.skipToContent">Skip to content</a>
 
 <div class="shell" [class.shell--nav-open]="mobileNavOpen()">
   <aside class="sidebar">
@@ -6,12 +6,13 @@
       <span class="sidebar__mark" aria-hidden="true">TP</span>
       <div class="sidebar__brand-text">
         <p class="sidebar__name">The Planner</p>
-        <p class="sidebar__tag">social desk</p>
+        <p class="sidebar__tag" i18n="@@shell.tagline">social desk</p>
       </div>
       <button
         type="button"
         class="sidebar__toggle"
         [attr.aria-expanded]="mobileNavOpen()"
+        i18n-aria-label="@@shell.toggleNav"
         aria-label="Toggle navigation"
         (click)="mobileNavOpen.set(!mobileNavOpen())"
       >
@@ -25,11 +26,12 @@
     </div>
 
     <div class="sidebar__workspace">
-      <p class="sidebar__label">Workspace</p>
+      <p class="sidebar__label" i18n="@@shell.workspace">Workspace</p>
       @if (store.current(); as current) {
         <lib-select
           class="workspace-select"
           size="sm"
+          i18n-ariaLabel="@@shell.switchWorkspace"
           ariaLabel="Switch workspace"
           [options]="workspaceOptions()"
           [value]="current.workspace.id"
@@ -38,19 +40,19 @@
         <div class="sidebar__workspace-meta">
           <lib-badge tone="highlight" size="sm">{{ roleLabel() }}</lib-badge>
           @if (current.isSuperadmin) {
-            <lib-badge tone="natural1" size="sm" dot>global</lib-badge>
+            <lib-badge tone="natural1" size="sm" dot i18n="@@shell.global">global</lib-badge>
           }
         </div>
       } @else {
-        <p class="sidebar__muted">No workspace yet.</p>
+        <p class="sidebar__muted" i18n="@@shell.noWorkspace">No workspace yet.</p>
       }
       <button type="button" class="sidebar__new-ws" (click)="openWorkspaceDialog()">
         <i class="bi bi-plus-lg" aria-hidden="true"></i>
-        New workspace
+        <ng-container i18n="@@shell.newWorkspace">New workspace</ng-container>
       </button>
     </div>
 
-    <nav class="sidebar__nav" aria-label="Main">
+    <nav class="sidebar__nav" i18n-aria-label="@@shell.mainNav" aria-label="Main">
       @for (item of navItems; track item.path) {
         <a
           class="nav-link"
@@ -68,6 +70,20 @@
     </nav>
 
     <div class="sidebar__footer">
+      <div class="sidebar__language">
+        <span class="sidebar__language-label">
+          <i class="bi bi-globe2" aria-hidden="true"></i>
+          <ng-container i18n="@@shell.language">Language</ng-container>
+        </span>
+        <lib-select
+          size="sm"
+          i18n-ariaLabel="@@shell.language"
+          ariaLabel="Language"
+          [options]="languages"
+          [value]="locale"
+          (valueChange)="changeLocale($event)"
+        />
+      </div>
       @if (auth.user(); as user) {
         <div class="sidebar__user">
           <lib-avatar [name]="user.displayName" size="sm" tone="highlight"></lib-avatar>
@@ -78,7 +94,7 @@
         </div>
         <button type="button" class="sidebar__logout" (click)="logout()">
           <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-          Sign out
+          <ng-container i18n="@@shell.signOut">Sign out</ng-container>
         </button>
       }
       <p class="sidebar__build">v0.1 · instagram + tiktok</p>
@@ -96,18 +112,25 @@
     <main id="main" class="shell__main" tabindex="-1">
       @if (store.loading()) {
         <div class="shell__loading">
-          <lib-spinner label="Loading workspace"></lib-spinner>
-          <p class="tui-label">Opening the desk…</p>
+          <lib-spinner label="Loading workspace" i18n-label="@@shell.loading"></lib-spinner>
+          <p class="tui-label" i18n="@@shell.opening">Opening the desk…</p>
         </div>
       } @else if (store.workspaces().length === 0) {
         <section class="no-workspace">
-          <p class="no-workspace__kicker">empty desk</p>
-          <h1>Create your first workspace.</h1>
-          <p>
+          <p class="no-workspace__kicker" i18n="@@shell.emptyKicker">empty desk</p>
+          <h1 i18n="@@shell.emptyTitle">Create your first workspace.</h1>
+          <p i18n="@@shell.emptyBody">
             A workspace keeps a team, its social accounts, permission groups and calendar in one
             place.
           </p>
-          <button libButton size="lg" (click)="openWorkspaceDialog()">New workspace</button>
+          <button
+            libButton
+            size="lg"
+            (click)="openWorkspaceDialog()"
+            i18n="@@shell.newWorkspaceAction"
+          >
+            New workspace
+          </button>
         </section>
       } @else {
         <router-outlet />
@@ -116,30 +139,40 @@
   </div>
 </div>
 
-<lib-dialog [(open)]="workspaceOpen" heading="New workspace" closeLabel="Close workspace dialog">
+<lib-dialog
+  [(open)]="workspaceOpen"
+  heading="New workspace"
+  i18n-heading="@@shell.newWorkspaceTitle"
+  closeLabel="Close workspace dialog"
+  i18n-closeLabel="@@shell.closeWorkspaceDialog"
+>
   <form class="workspace-form" [formGroup]="workspaceForm" (ngSubmit)="createWorkspace()">
-    <p class="workspace-form__intro">
+    <p class="workspace-form__intro" i18n="@@shell.dialogIntro">
       You will be the owner and land in the Managers group. Default groups for creators, approvers
       and viewers are created automatically.
     </p>
     <lib-field
       label="Workspace name"
+      i18n-label="@@shell.nameLabel"
       hint="An organization, a client, or a brand."
+      i18n-hint="@@shell.nameHint"
       required
-      [error]="
-        workspaceForm.controls.name.invalid && workspaceForm.controls.name.touched
-          ? 'Give the workspace a name.'
-          : ''
-      "
+      [error]="workspaceNameError()"
     >
       <input libFieldControl formControlName="name" placeholder="Northlight Studio" />
     </lib-field>
-    <lib-field label="Description" optionalText="(optional)">
+    <lib-field
+      label="Description"
+      i18n-label="@@common.description"
+      optionalText="(optional)"
+      i18n-optionalText="@@common.optional"
+    >
       <textarea
         libFieldControl
         formControlName="description"
         rows="3"
         placeholder="What does this team publish?"
+        i18n-placeholder="@@shell.descriptionPlaceholder"
       ></textarea>
     </lib-field>
     @if (workspaceError()) {
@@ -148,7 +181,7 @@
   </form>
 
   <button libButton libDialogActions variant="ghost" (click)="workspaceOpen.set(false)">
-    Cancel
+    <ng-container i18n="@@common.cancel">Cancel</ng-container>
   </button>
   <button
     libButton
@@ -158,7 +191,7 @@
     (click)="createWorkspace()"
   >
     <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    Create workspace
+    <ng-container i18n="@@shell.createWorkspace">Create workspace</ng-container>
   </button>
 </lib-dialog>
 
@@ -174,6 +207,7 @@
       <button
         type="button"
         class="toast__close"
+        i18n-aria-label="@@common.dismiss"
         aria-label="Dismiss"
         (click)="toasts.dismiss(toast.id)"
       >

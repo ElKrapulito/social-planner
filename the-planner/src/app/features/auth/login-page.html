@@ -4,18 +4,31 @@
       <span class="login__mark" aria-hidden="true">TP</span>
       <div>
         <p class="login__name">The Planner</p>
-        <p class="login__tag">Social desk / workspace access</p>
+        <p class="login__tag" i18n="@@login.tag">Social desk / workspace access</p>
       </div>
+      <span class="login__locale">
+        <i class="bi bi-globe2" aria-hidden="true"></i>
+        <lib-select
+          size="sm"
+          i18n-ariaLabel="@@shell.language"
+          ariaLabel="Language"
+          [options]="languages"
+          [value]="locale"
+          (valueChange)="changeLocale($event)"
+        />
+      </span>
     </header>
 
     <div class="login__grid">
       <div class="login__intro">
-        <lib-badge tone="highlight" size="sm" dot>Plan · approve · publish</lib-badge>
+        <lib-badge tone="highlight" size="sm" dot i18n="@@login.badge"
+          >Plan · approve · publish</lib-badge
+        >
         <h1 class="login__title">
-          Every post,<br />
-          <span class="login__title-mark">in its place.</span>
+          <ng-container i18n="@@login.title1">Every post,</ng-container><br />
+          <span class="login__title-mark" i18n="@@login.title2">in its place.</span>
         </h1>
-        <p class="login__lead">
+        <p class="login__lead" i18n="@@login.lead">
           One calendar for Instagram and TikTok. Draft with your team, review every section, and
           publish only when the work is ready.
         </p>
@@ -23,32 +36,30 @@
         <ul class="login__features" role="list">
           <li>
             <span class="login__bullet" aria-hidden="true">01</span>
-            Day, week and month views
+            <ng-container i18n="@@login.feature1">Day, week and month views</ng-container>
           </li>
           <li>
             <span class="login__bullet" aria-hidden="true">02</span>
-            Approval feedback tied to each section
+            <ng-container i18n="@@login.feature2"
+              >Approval feedback tied to each section</ng-container
+            >
           </li>
           <li>
             <span class="login__bullet" aria-hidden="true">03</span>
-            Flexible permission groups per workspace
+            <ng-container i18n="@@login.feature3"
+              >Flexible permission groups per workspace</ng-container
+            >
           </li>
         </ul>
       </div>
 
       <lib-card class="login__card" pinned tilt="1">
         <div class="login__form-wrap">
-          <p class="login__prompt">login@the-planner:~$</p>
-          <h2 class="login__form-title">Sign in</h2>
+          <p class="login__prompt" i18n="@@login.prompt">login@the-planner:~$</p>
+          <h2 class="login__form-title" i18n="@@login.signIn">Sign in</h2>
 
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="login__form">
-            <lib-field
-              label="Email"
-              required
-              [error]="
-                showErrors() && form.controls.email.invalid ? 'Enter a valid email address.' : ''
-              "
-            >
+            <lib-field label="Email" i18n-label="@@login.email" required [error]="emailError()">
               <input
                 libFieldControl
                 type="email"
@@ -60,10 +71,9 @@
 
             <lib-field
               label="Password"
+              i18n-label="@@login.password"
               required
-              [error]="
-                showErrors() && form.controls.password.invalid ? 'Enter your password.' : ''
-              "
+              [error]="passwordError()"
             >
               <input
                 libFieldControl
@@ -75,7 +85,9 @@
             </lib-field>
 
             @if (error()) {
-              <lib-alert tone="error" title="Sign in failed">{{ error() }}</lib-alert>
+              <lib-alert tone="error" title="Sign in failed" i18n-title="@@login.failedTitle">{{
+                error()
+              }}</lib-alert>
             }
 
             <button
@@ -86,7 +98,7 @@
               [loading]="submitting()"
               [disabled]="submitting()"
             >
-              {{ submitting() ? 'Opening desk…' : 'Open the planner' }}
+              {{ submitLabel() }}
               @if (!submitting()) {
                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
               }
@@ -94,14 +106,14 @@
           </form>
 
           <div class="login__demo">
-            <p class="login__demo-title">Demo access</p>
+            <p class="login__demo-title" i18n="@@login.demo">Demo access</p>
             <div class="login__demo-row">
               <button
                 type="button"
                 class="login__demo-btn"
                 (click)="demoLogin('maya@theplanner.dev', 'Planner123!')"
               >
-                <span>Creator</span>
+                <span i18n="@@login.creator">Creator</span>
                 <strong>maya&#64;theplanner.dev</strong>
               </button>
               <button
@@ -109,7 +121,7 @@
                 class="login__demo-btn"
                 (click)="demoLogin('admin@theplanner.dev', 'Admin123!')"
               >
-                <span>Super admin</span>
+                <span i18n="@@login.superAdmin">Super admin</span>
                 <strong>admin&#64;theplanner.dev</strong>
               </button>
             </div>

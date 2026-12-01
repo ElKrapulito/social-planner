@@ -1,8 +1,8 @@
 <header class="people-head">
   <div>
-    <p class="people-head__kicker">Workspace / access</p>
-    <h1>People &amp; permissions</h1>
-    <p class="people-head__lead">
+    <p class="people-head__kicker" i18n="@@people.kicker">Workspace / access</p>
+    <h1 i18n="@@people.title">People &amp; permissions</h1>
+    <p class="people-head__lead" i18n="@@people.lead">
       Assign each teammate a permission group. Groups are reusable bundles, so access stays flexible
       as the team grows.
     </p>
@@ -10,29 +10,36 @@
   @if (canManageRoles()) {
     <button libButton (click)="openCreateGroup()">
       <i class="bi bi-person-plus" aria-hidden="true"></i>
-      New permission group
+      <ng-container i18n="@@people.newGroup">New permission group</ng-container>
     </button>
   }
 </header>
 
 @if (error()) {
-  <lib-alert tone="error" title="Could not load people">{{ error() }}</lib-alert>
+  <lib-alert tone="error" title="Could not load people" i18n-title="@@people.loadError">{{
+    error()
+  }}</lib-alert>
 }
 
 @if (loading()) {
   <div class="people-loading">
-    <lib-spinner label="Loading members"></lib-spinner>
-    <span>Reading the workspace roster…</span>
+    <lib-spinner label="Loading members" i18n-label="@@people.loading"></lib-spinner>
+    <span i18n="@@people.loadingText">Reading the workspace roster…</span>
   </div>
 } @else {
   <div class="people-grid">
     <section class="panel" aria-labelledby="members-title">
       <div class="panel__head">
         <div>
-          <p class="people-head__kicker"><i class="bi bi-people" aria-hidden="true"></i> Roster</p>
-          <h2 id="members-title">{{ members().length }} members</h2>
+          <p class="people-head__kicker">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <ng-container i18n="@@people.roster">Roster</ng-container>
+          </p>
+          <h2 id="members-title" i18n="@@people.membersCount">{{ members().length }} members</h2>
         </div>
-        <lib-badge tone="accent" size="sm">{{ groups().length }} groups</lib-badge>
+        <lib-badge tone="accent" size="sm" i18n="@@people.groupsCount"
+          >{{ groups().length }} groups</lib-badge
+        >
       </div>
 
       <ul class="member-list" role="list">
@@ -43,7 +50,7 @@
               <span class="member-row__name">
                 {{ member.user.displayName }}
                 @if (member.isOwner) {
-                  <lib-badge tone="highlight" size="sm">owner</lib-badge>
+                  <lib-badge tone="highlight" size="sm" i18n="@@people.owner">owner</lib-badge>
                 }
               </span>
               <span class="member-row__email">{{ member.user.email }}</span>
@@ -57,11 +64,13 @@
                   [options]="groupOptions()"
                   [value]="member.groupId"
                   [disabled]="busyMember() === member.user.id"
-                  [ariaLabel]="'Permission group for ' + member.user.displayName"
+                  [ariaLabel]="permissionGroupLabel(member.user.displayName)"
                   (valueChange)="changeMemberGroup(member, $event)"
                 />
               } @else {
-                <lib-badge tone="surface" size="sm">{{ member.groupName ?? 'No group' }}</lib-badge>
+                <lib-badge tone="surface" size="sm">{{
+                  groupNameLabel(member.groupName)
+                }}</lib-badge>
               }
             </div>
 
@@ -73,7 +82,7 @@
                 (click)="removeMember(member)"
               >
                 <i class="bi bi-person-dash" aria-hidden="true"></i>
-                Remove
+                <ng-container i18n="@@people.remove">Remove</ng-container>
               </button>
             }
           </li>
@@ -82,38 +91,32 @@
 
       @if (canManageMembers()) {
         <div class="add-member">
-          <h3 class="add-member__title">Add an existing user</h3>
-          <p class="add-member__hint">
+          <h3 class="add-member__title" i18n="@@people.addExisting">Add an existing user</h3>
+          <p class="add-member__hint" i18n="@@people.addHint">
             Users are created from the admin dashboard. Add them here with the email on their
             account.
           </p>
           <form class="add-member__form" [formGroup]="addForm" (ngSubmit)="addMember()">
-            <lib-field
-              label="Email"
-              required
-              [error]="
-                addForm.controls.email.invalid && addForm.controls.email.touched
-                  ? 'Enter a valid email.'
-                  : ''
-              "
-            >
+            <lib-field label="Email" i18n-label="@@common.email" required [error]="addEmailError()">
               <input
                 libFieldControl
                 type="email"
                 formControlName="email"
                 placeholder="person@studio.com"
+                i18n-placeholder="@@people.emailPlaceholder"
               />
             </lib-field>
-            <lib-field label="Permission group" required>
+            <lib-field label="Permission group" i18n-label="@@people.permissionGroup" required>
               <lib-select
                 formControlName="groupId"
                 [options]="groupOptions()"
                 placeholder="Choose a group"
+                i18n-placeholder="@@people.chooseGroup"
               />
             </lib-field>
             <button libButton type="submit" [loading]="adding()" [disabled]="adding()">
               <i class="bi bi-person-plus" aria-hidden="true"></i>
-              Add member
+              <ng-container i18n="@@people.addMember">Add member</ng-container>
             </button>
           </form>
           @if (addError()) {
@@ -121,7 +124,9 @@
           }
         </div>
       } @else {
-        <p class="panel__note">Your group cannot add or remove members.</p>
+        <p class="panel__note" i18n="@@people.cannotManage">
+          Your group cannot add or remove members.
+        </p>
       }
     </section>
 
@@ -129,9 +134,10 @@
       <div class="panel__head">
         <div>
           <p class="people-head__kicker">
-            <i class="bi bi-shield-lock" aria-hidden="true"></i> Permission groups
+            <i class="bi bi-shield-lock" aria-hidden="true"></i>
+            <ng-container i18n="@@people.permissionGroups">Permission groups</ng-container>
           </p>
-          <h2 id="groups-title">Who can do what</h2>
+          <h2 id="groups-title" i18n="@@people.whoCanDoWhat">Who can do what</h2>
         </div>
       </div>
 
@@ -140,16 +146,20 @@
           <article class="group-card" [class.group-card--locked]="isLocked(group)">
             <header class="group-card__head">
               <div>
-                <h3>{{ group.name }}</h3>
-                <p>{{ group.description || 'No description.' }}</p>
+                <h3>{{ groupDisplayName(group) }}</h3>
+                <p>{{ groupDescription(group) }}</p>
               </div>
               <div class="group-card__meta">
                 @if (group.system) {
-                  <lib-badge tone="surface" size="sm">default</lib-badge>
+                  <lib-badge tone="surface" size="sm" i18n="@@people.defaultGroup"
+                    >default</lib-badge
+                  >
                 } @else {
-                  <lib-badge tone="accent" size="sm">custom</lib-badge>
+                  <lib-badge tone="accent" size="sm" i18n="@@people.customGroup">custom</lib-badge>
                 }
-                <span class="group-card__count">{{ group.permissions.length }} perms</span>
+                <span class="group-card__count" i18n="@@people.permsCount"
+                  >{{ group.permissions.length }} perms</span
+                >
               </div>
             </header>
 
@@ -158,7 +168,9 @@
                 <li>{{ label(permission) }}</li>
               }
               @if (group.permissions.length > 7) {
-                <li class="group-card__more">+{{ group.permissions.length - 7 }} more</li>
+                <li class="group-card__more" i18n="@@people.morePerms">
+                  +{{ group.permissions.length - 7 }} more
+                </li>
               }
             </ul>
 
@@ -167,17 +179,19 @@
                 @if (isLocked(group)) {
                   <span class="group-card__locked">
                     <i class="bi bi-lock" aria-hidden="true"></i>
-                    Locked so the workspace keeps an admin.
+                    <ng-container i18n="@@people.lockedAdmin"
+                      >Locked so the workspace keeps an admin.</ng-container
+                    >
                   </span>
                 } @else {
                   <button libButton size="sm" variant="ghost" (click)="openEditGroup(group)">
                     <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                    Edit group
+                    <ng-container i18n="@@people.editGroup">Edit group</ng-container>
                   </button>
                   @if (!group.system) {
                     <button type="button" class="group-card__delete" (click)="deleteGroup(group)">
                       <i class="bi bi-trash" aria-hidden="true"></i>
-                      Delete
+                      <ng-container i18n="@@common.delete">Delete</ng-container>
                     </button>
                   }
                 }
@@ -187,7 +201,7 @@
         }
       </div>
 
-      <p class="panel__note">
+      <p class="panel__note" i18n="@@people.groupsNote">
         Permission changes apply to every person in the group immediately. Default groups can be
         edited but not deleted; the Managers group is locked.
       </p>
@@ -197,33 +211,42 @@
 
 <lib-dialog
   [(open)]="groupDialogOpen"
-  [heading]="editingGroup() ? 'Edit permission group' : 'New permission group'"
+  [heading]="groupDialogHeading()"
   closeLabel="Close group dialog"
+  i18n-closeLabel="@@people.closeGroupDialog"
 >
   <form class="group-form" [formGroup]="groupForm" (ngSubmit)="saveGroup()">
     <div class="group-form__row">
       <lib-field
         label="Group name"
+        i18n-label="@@people.groupName"
         required
-        [error]="
-          groupForm.controls.name.invalid && groupForm.controls.name.touched
-            ? 'Give the group a name.'
-            : ''
-        "
+        [error]="groupNameError()"
       >
-        <input libFieldControl formControlName="name" placeholder="Campaign editors" />
+        <input
+          libFieldControl
+          formControlName="name"
+          placeholder="Campaign editors"
+          i18n-placeholder="@@people.groupNamePlaceholder"
+        />
       </lib-field>
-      <lib-field label="Description" optionalText="(optional)">
+      <lib-field
+        label="Description"
+        i18n-label="@@common.description"
+        optionalText="(optional)"
+        i18n-optionalText="@@common.optional"
+      >
         <input
           libFieldControl
           formControlName="description"
           placeholder="What is this group responsible for?"
+          i18n-placeholder="@@people.groupDescriptionPlaceholder"
         />
       </lib-field>
     </div>
 
     <fieldset class="permission-grid">
-      <legend>Permissions</legend>
+      <legend i18n="@@people.permissions">Permissions</legend>
       @for (groupName of permissionGroups; track groupName) {
         <div class="permission-group">
           <h3>{{ groupName }}</h3>
@@ -248,7 +271,7 @@
   </form>
 
   <button libButton libDialogActions variant="ghost" (click)="groupDialogOpen.set(false)">
-    Cancel
+    <ng-container i18n="@@common.cancel">Cancel</ng-container>
   </button>
   <button
     libButton
@@ -258,6 +281,6 @@
     (click)="saveGroup()"
   >
     <i class="bi bi-check2" aria-hidden="true"></i>
-    {{ editingGroup() ? 'Save group' : 'Create group' }}
+    {{ groupSaveLabel() }}
   </button>
 </lib-dialog>

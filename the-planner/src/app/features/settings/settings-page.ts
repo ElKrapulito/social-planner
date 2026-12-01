@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { firstValueFrom } from 'rxjs';
 import { Alert, Badge, Button, Field, FieldControl, Select } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
+import { groupNameLabel } from '../../core/group-labels';
 import type { SocialAccount, SocialPlatform } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { WorkspaceStore } from '../../core/workspace.store';
@@ -31,7 +32,9 @@ export class SettingsPage {
     { value: 'instagram', label: 'Instagram', icon: 'bi-instagram' },
     { value: 'tiktok', label: 'TikTok', icon: 'bi-tiktok' },
   ];
+  protected readonly superAdminLabel = $localize`:@@settings.superAdmin:Super admin`;
   protected readonly formatDateTime = formatDateTime;
+  protected readonly groupNameLabel = groupNameLabel;
 
   protected readonly workspaceForm = new FormGroup({
     name: new FormControl('', {
@@ -88,7 +91,7 @@ export class SettingsPage {
       const { name, description } = this.workspaceForm.getRawValue();
       await firstValueFrom(this.api.updateWorkspace(workspaceId, { name, description }));
       await this.store.refreshWorkspaces();
-      this.toasts.show('Workspace settings saved.', 'success');
+      this.toasts.show($localize`:@@settings.saved:Workspace settings saved.`, 'success');
     } catch (error) {
       this.workspaceError.set(this.describeError(error));
     } finally {
@@ -123,7 +126,7 @@ export class SettingsPage {
         externalAccountId: '',
         accessToken: '',
       });
-      this.toasts.show('Social account linked.', 'success');
+      this.toasts.show($localize`:@@settings.accountLinked:Social account linked.`, 'success');
     } catch (error) {
       this.accountError.set(this.describeError(error));
     } finally {
@@ -133,14 +136,22 @@ export class SettingsPage {
 
   protected async disconnectAccount(account: SocialAccount): Promise<void> {
     const workspaceId = this.store.currentId();
-    if (!workspaceId || !window.confirm(`Disconnect @${account.handle} from this workspace?`)) {
+    if (
+      !workspaceId ||
+      !window.confirm(
+        $localize`:@@settings.disconnectConfirm:Disconnect @${account.handle} from this workspace?`,
+      )
+    ) {
       return;
     }
     this.disconnecting.set(account.id);
     try {
       await firstValueFrom(this.api.disconnectAccount(workspaceId, account.id));
       await this.store.loadWorkspaceData();
-      this.toasts.show(`@${account.handle} disconnected.`, 'success');
+      this.toasts.show(
+        $localize`:@@settings.accountDisconnected:@${account.handle} disconnected.`,
+        'success',
+      );
     } catch (error) {
       this.toasts.show(this.describeError(error), 'error');
     } finally {
@@ -156,6 +167,17 @@ export class SettingsPage {
         : ('surface' as const);
   }
 
+  protected accountStatusLabel(account: SocialAccount): string {
+    switch (account.status) {
+      case 'connected':
+        return $localize`:@@settings.connected:connected`;
+      case 'error':
+        return $localize`:@@settings.error:error`;
+      default:
+        return $localize`:@@settings.disconnected:disconnected`;
+    }
+  }
+
   private describeError(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       const message = (error.error as { message?: string | string[] } | null)?.message;
@@ -166,6 +188,6 @@ export class SettingsPage {
         return message;
       }
     }
-    return 'That action could not be completed.';
+    return $localize`:@@settings.actionError:That action could not be completed.`;
   }
 }

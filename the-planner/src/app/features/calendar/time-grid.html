@@ -1,20 +1,20 @@
 <div class="tg" [class.tg--single]="days().length === 1">
   <div class="tg__head" [style.grid-template-columns]="gridColumns()">
     <div class="tg__gutter-head">
-      <span class="tg__gutter-kicker">TIME</span>
+      <span class="tg__gutter-kicker" i18n="@@calendar.time">TIME</span>
     </div>
     @for (day of days(); track day.getTime()) {
       <div class="tg__day-head" [class.tg__day-head--today]="isToday(day)">
         <button type="button" class="tg__day-button" (click)="selectDay(day)">
           <span class="tg__weekday">
-            {{ day.toLocaleDateString(undefined, { weekday: 'short' }) }}
+            {{ weekday(day) }}
           </span>
           <span class="tg__date">{{ day.getDate() }}</span>
         </button>
         <button
           type="button"
           class="tg__add"
-          [attr.aria-label]="'Add a post on ' + day.toDateString()"
+          [attr.aria-label]="addLabel(day)"
           (click)="onAdd(day, $event)"
         >
           <i class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -47,12 +47,12 @@
             [style.top.px]="postTop(post)"
             [style.left.px]="4 + index * 7"
             [style.z-index]="5 + index"
-            [attr.title]="post.caption"
+            [attr.title]="caption(post.caption)"
             (click)="postSelected.emit(post); $event.stopPropagation()"
           >
             <span class="tg-event__time">{{ timeOf(post) }}</span>
             <span class="tg-event__platform">{{ platformShort(post) }}</span>
-            <span class="tg-event__caption">{{ post.caption || 'Untitled post' }}</span>
+            <span class="tg-event__caption">{{ caption(post.caption) }}</span>
           </button>
         }
       </div>

@@ -1,5 +1,8 @@
 import type { BadgeTone } from 'ui-lib';
 import type { Post, PostSection, PostStatus, SocialPlatform } from '../../core/models';
+import { readLocale } from '../../core/locale';
+
+export const APP_LOCALE = readLocale();
 
 export interface StatusMeta {
   label: string;
@@ -9,48 +12,63 @@ export interface StatusMeta {
 }
 
 export const STATUS_META: Record<PostStatus, StatusMeta> = {
-  draft: { label: 'Draft', short: 'DRAFT', tone: 'surface', color: 'var(--text)' },
+  draft: {
+    label: $localize`:@@status.draft:Draft`,
+    short: $localize`:@@status.draftShort:BORRADOR`,
+    tone: 'surface',
+    color: 'var(--text)',
+  },
   pending_approval: {
-    label: 'Waiting for approval',
-    short: 'REVIEW',
+    label: $localize`:@@status.pendingApproval:Waiting for approval`,
+    short: $localize`:@@status.pendingApprovalShort:REVISIÓN`,
     tone: 'highlight',
     color: 'var(--highlight)',
   },
   changes_requested: {
-    label: 'Changes requested',
-    short: 'CHANGES',
+    label: $localize`:@@status.changesRequested:Changes requested`,
+    short: $localize`:@@status.changesRequestedShort:CAMBIOS`,
     tone: 'natural2',
     color: 'var(--natural2)',
   },
-  approved: { label: 'Approved', short: 'APPROVED', tone: 'accent', color: 'var(--accent)' },
+  approved: {
+    label: $localize`:@@status.approved:Approved`,
+    short: $localize`:@@status.approvedShort:APROBADO`,
+    tone: 'accent',
+    color: 'var(--accent)',
+  },
   scheduled: {
-    label: 'Scheduled',
-    short: 'QUEUED',
+    label: $localize`:@@status.scheduled:Scheduled`,
+    short: $localize`:@@status.scheduledShort:COLA`,
     tone: 'secondary',
     color: 'var(--secondary)',
   },
   publishing: {
-    label: 'Publishing',
-    short: 'SENDING',
+    label: $localize`:@@status.publishing:Publishing`,
+    short: $localize`:@@status.publishingShort:ENVIANDO`,
     tone: 'natural1',
     color: 'var(--natural1)',
   },
   published: {
-    label: 'Published',
-    short: 'LIVE',
+    label: $localize`:@@status.published:Published`,
+    short: $localize`:@@status.publishedShort:PUBLICADO`,
     tone: 'primary',
     color: 'var(--primary)',
   },
-  failed: { label: 'Failed', short: 'FAILED', tone: 'natural2', color: 'var(--natural2)' },
+  failed: {
+    label: $localize`:@@status.failed:Failed`,
+    short: $localize`:@@status.failedShort:FALLIDO`,
+    tone: 'natural2',
+    color: 'var(--natural2)',
+  },
 };
 
 export const SECTION_LABELS: Record<PostSection, string> = {
-  caption: 'Caption',
-  media: 'Media',
-  hashtags: 'Hashtags',
-  schedule: 'Schedule',
-  targets: 'Accounts',
-  general: 'General',
+  caption: $localize`:@@section.caption:Caption`,
+  media: $localize`:@@section.media:Media`,
+  hashtags: $localize`:@@section.hashtags:Hashtags`,
+  schedule: $localize`:@@section.schedule:Schedule`,
+  targets: $localize`:@@section.targets:Accounts`,
+  general: $localize`:@@section.general:General`,
 };
 
 export const PLATFORM_LABELS: Record<SocialPlatform, string> = {
@@ -123,10 +141,10 @@ export const dateKey = (date: Date): string =>
   ).padStart(2, '0')}`;
 
 export const formatTime = (date: Date): string =>
-  new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date);
+  new Intl.DateTimeFormat(APP_LOCALE, { hour: '2-digit', minute: '2-digit' }).format(date);
 
 export const formatDayLong = (date: Date): string =>
-  new Intl.DateTimeFormat(undefined, {
+  new Intl.DateTimeFormat(APP_LOCALE, {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -134,27 +152,36 @@ export const formatDayLong = (date: Date): string =>
   }).format(date);
 
 export const formatDayShort = (date: Date): string =>
-  new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(
-    date,
-  );
+  new Intl.DateTimeFormat(APP_LOCALE, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(date);
 
 export const formatMonth = (date: Date): string =>
-  new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
+  new Intl.DateTimeFormat(APP_LOCALE, { month: 'long', year: 'numeric' })
     .format(date)
     .toUpperCase();
 
 export const formatRange = (start: Date, end: Date): string => {
   const sameMonth = start.getMonth() === end.getMonth();
-  const startText = new Intl.DateTimeFormat(undefined, {
+  const startText = new Intl.DateTimeFormat(APP_LOCALE, {
     month: 'short',
     day: 'numeric',
   }).format(start);
-  const endText = new Intl.DateTimeFormat(undefined, {
+  const endText = new Intl.DateTimeFormat(APP_LOCALE, {
     ...(sameMonth ? {} : { month: 'short' }),
     day: 'numeric',
     year: 'numeric',
   }).format(end);
   return `${startText} – ${endText}`;
+};
+
+export const weekdayLabels = (): string[] => {
+  const formatter = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'short' });
+  return Array.from({ length: 7 }, (_, index) =>
+    formatter.format(new Date(2024, 0, 1 + index)).toUpperCase(),
+  );
 };
 
 export const toDateTimeLocal = (date: Date): string => {
@@ -165,9 +192,9 @@ export const toDateTimeLocal = (date: Date): string => {
 
 export const formatDateTime = (value: string | Date | null): string => {
   if (!value) {
-    return 'Not scheduled';
+    return $localize`:@@common.notScheduled:Not scheduled`;
   }
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -180,30 +207,37 @@ export const relativeTime = (value: string | Date): string => {
   const date = new Date(value);
   const diff = Date.now() - date.getTime();
   const minutes = Math.round(diff / 60_000);
+  const formatter = new Intl.RelativeTimeFormat(APP_LOCALE, { numeric: 'auto', style: 'narrow' });
   if (Math.abs(minutes) < 60) {
-    return minutes <= 0 ? `in ${Math.abs(minutes)}m` : `${minutes}m ago`;
+    return formatter.format(-minutes, 'minute');
   }
   const hours = Math.round(minutes / 60);
   if (Math.abs(hours) < 24) {
-    return hours <= 0 ? `in ${Math.abs(hours)}h` : `${hours}h ago`;
+    return formatter.format(-hours, 'hour');
   }
   const days = Math.round(hours / 24);
-  return days <= 0 ? `in ${Math.abs(days)}d` : `${days}d ago`;
+  return formatter.format(-days, 'day');
 };
 
 export const statusMeta = (status: PostStatus): StatusMeta => STATUS_META[status];
 
+export const postCaption = (caption: string | null | undefined): string =>
+  caption?.trim() || $localize`:@@common.untitledPost:Untitled post`;
+
+export const postMediaAlt = (altText: string | null | undefined): string =>
+  altText?.trim() || $localize`:@@common.postMedia:Post media`;
+
 export const actionLabel = (action: string): string =>
   ({
-    created: 'Created',
-    updated: 'Edited',
-    submitted: 'Submitted for approval',
-    approved: 'Approved',
-    changes_requested: 'Requested changes',
-    scheduled: 'Scheduled',
-    publishing_started: 'Publishing started',
-    published: 'Published',
-    publish_failed: 'Publishing failed',
-    feedback_added: 'Feedback added',
-    feedback_resolved: 'Feedback resolved',
+    created: $localize`:@@history.created:Created`,
+    updated: $localize`:@@history.edited:Edited`,
+    submitted: $localize`:@@history.submitted:Submitted for approval`,
+    approved: $localize`:@@history.approved:Approved`,
+    changes_requested: $localize`:@@history.changesRequested:Requested changes`,
+    scheduled: $localize`:@@history.scheduled:Scheduled`,
+    publishing_started: $localize`:@@history.publishingStarted:Publishing started`,
+    published: $localize`:@@history.published:Published`,
+    publish_failed: $localize`:@@history.publishingFailed:Publishing failed`,
+    feedback_added: $localize`:@@history.feedbackAdded:Feedback added`,
+    feedback_resolved: $localize`:@@history.feedbackResolved:Feedback resolved`,
   })[action] ?? action;

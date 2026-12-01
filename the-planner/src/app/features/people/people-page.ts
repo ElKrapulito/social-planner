@@ -11,6 +11,11 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { firstValueFrom } from 'rxjs';
 import { Alert, Avatar, Badge, Button, Dialog, Field, FieldControl, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
+import {
+  groupDescriptionLabel,
+  groupDisplayName as translateGroupDisplayName,
+  groupNameLabel as translateGroupName,
+} from '../../core/group-labels';
 import type { MemberView, Permission, PermissionGroup } from '../../core/models';
 import { PERMISSION_GROUPS, PERMISSION_OPTIONS, permissionLabel } from '../../core/permissions';
 import { ToastService } from '../../core/toast.service';
@@ -42,7 +47,7 @@ export class PeoplePage {
   protected readonly members = signal<MemberView[]>([]);
   protected readonly groups = signal<PermissionGroup[]>([]);
   protected readonly groupOptions = computed(() =>
-    this.groups().map((group) => ({ value: group.id, label: group.name })),
+    this.groups().map((group) => ({ value: group.id, label: this.groupDisplayName(group) })),
   );
   protected readonly loading = signal(false);
   protected readonly error = signal('');
@@ -123,7 +128,10 @@ export class PeoplePage {
       const member = await firstValueFrom(this.api.addMember(workspaceId, { email, groupId }));
       this.members.update((members) => [...members, member]);
       this.addForm.controls.email.reset('');
-      this.toasts.show(`${member.user.displayName} joined the workspace.`, 'success');
+      this.toasts.show(
+        $localize`:@@people.joined:${member.user.displayName} joined the workspace.`,
+        'success',
+      );
     } catch (error) {
       this.addError.set(this.describeError(error));
     } finally {
@@ -140,7 +148,10 @@ export class PeoplePage {
     try {
       await firstValueFrom(this.api.setMemberGroup(workspaceId, member.user.id, groupId));
       await this.load(workspaceId);
-      this.toasts.show(`${member.user.displayName} moved to the new group.`, 'success');
+      this.toasts.show(
+        $localize`:@@people.movedGroup:${member.user.displayName} moved to the new group.`,
+        'success',
+      );
     } catch (error) {
       this.toasts.show(this.describeError(error), 'error');
       await this.load(workspaceId);
@@ -151,14 +162,22 @@ export class PeoplePage {
 
   protected async removeMember(member: MemberView): Promise<void> {
     const workspaceId = this.store.currentId();
-    if (!workspaceId || !window.confirm(`Remove ${member.user.displayName} from this workspace?`)) {
+    if (
+      !workspaceId ||
+      !window.confirm(
+        $localize`:@@people.removeConfirm:Remove ${member.user.displayName} from this workspace?`,
+      )
+    ) {
       return;
     }
     this.busyMember.set(member.user.id);
     try {
       await firstValueFrom(this.api.removeMember(workspaceId, member.user.id));
       this.members.update((members) => members.filter((entry) => entry.user.id !== member.user.id));
-      this.toasts.show(`${member.user.displayName} was removed.`, 'success');
+      this.toasts.show(
+        $localize`:@@people.removed:${member.user.displayName} was removed.`,
+        'success',
+      );
     } catch (error) {
       this.toasts.show(this.describeError(error), 'error');
     } finally {
@@ -206,6 +225,46 @@ export class PeoplePage {
     return permissionLabel(permission);
   }
 
+  protected permissionGroupLabel(displayName: string): string {
+    return $localize`:@@people.permissionGroupFor:Permission group for ${displayName}`;
+  }
+
+  protected groupNameLabel(name: string | null): string {
+    return translateGroupName(name);
+  }
+
+  protected groupDisplayName(group: PermissionGroup): string {
+    return translateGroupDisplayName(group);
+  }
+
+  protected groupDescription(group: PermissionGroup): string {
+    return groupDescriptionLabel(group);
+  }
+
+  protected groupDialogHeading(): string {
+    return this.editingGroup()
+      ? $localize`:@@people.editGroupTitle:Edit permission group`
+      : $localize`:@@people.newGroupTitle:New permission group`;
+  }
+
+  protected groupSaveLabel(): string {
+    return this.editingGroup()
+      ? $localize`:@@people.saveGroup:Save group`
+      : $localize`:@@people.createGroup:Create group`;
+  }
+
+  protected addEmailError(): string {
+    return this.addForm.controls.email.invalid && this.addForm.controls.email.touched
+      ? $localize`:@@people.emailError:Enter a valid email.`
+      : '';
+  }
+
+  protected groupNameError(): string {
+    return this.groupForm.controls.name.invalid && this.groupForm.controls.name.touched
+      ? $localize`:@@people.groupNameError:Give the group a name.`
+      : '';
+  }
+
   protected async saveGroup(): Promise<void> {
     const workspaceId = this.store.currentId();
     this.groupForm.markAllAsTouched();
@@ -225,7 +284,7 @@ export class PeoplePage {
             permissions: this.groupPermissions(),
           }),
         );
-        this.toasts.show('Permission group updated.', 'success');
+        this.toasts.show($localize`:@@people.groupUpdated:Permission group updated.`, 'success');
       } else {
         await firstValueFrom(
           this.api.createGroup(workspaceId, {
@@ -234,7 +293,7 @@ export class PeoplePage {
             permissions: this.groupPermissions(),
           }),
         );
-        this.toasts.show('Permission group created.', 'success');
+        this.toasts.show($localize`:@@people.groupCreated:Permission group created.`, 'success');
       }
       this.groupDialogOpen.set(false);
       await this.load(workspaceId);
@@ -248,13 +307,18 @@ export class PeoplePage {
 
   protected async deleteGroup(group: PermissionGroup): Promise<void> {
     const workspaceId = this.store.currentId();
-    if (!workspaceId || !window.confirm(`Delete the “${group.name}” permission group?`)) {
+    if (
+      !workspaceId ||
+      !window.confirm(
+        $localize`:@@people.deleteGroupConfirm:Delete the “${group.name}” permission group?`,
+      )
+    ) {
       return;
     }
     try {
       await firstValueFrom(this.api.deleteGroup(workspaceId, group.id));
       this.groups.update((groups) => groups.filter((entry) => entry.id !== group.id));
-      this.toasts.show('Permission group deleted.', 'success');
+      this.toasts.show($localize`:@@people.groupDeleted:Permission group deleted.`, 'success');
       await this.load(workspaceId);
     } catch (error) {
       this.toasts.show(this.describeError(error), 'error');
@@ -271,6 +335,6 @@ export class PeoplePage {
         return message;
       }
     }
-    return 'That action could not be completed.';
+    return $localize`:@@people.actionError:That action could not be completed.`;
   }
 }
