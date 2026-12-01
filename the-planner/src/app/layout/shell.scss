@@ -128,6 +128,36 @@
   color: var(--background);
 }
 
+.sidebar__nav-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sidebar__collapse {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--highlight);
+  background: transparent;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.sidebar__collapse:hover {
+  color: var(--background);
+  background: rgb(241 231 209 / 0.12);
+  border-color: var(--highlight);
+}
+
 .sidebar__nav {
   display: grid;
   gap: var(--space-2);
@@ -418,6 +448,101 @@
   color: var(--text);
   background: none;
   border: 0;
+}
+
+/* ---------- Collapsible desktop sidebar ---------- */
+@media (min-width: 1001px) {
+  .shell {
+    transition: grid-template-columns 180ms var(--ease-out);
+  }
+
+  .shell--nav-collapsed {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+  }
+
+  .sidebar {
+    transition: padding 180ms var(--ease-out);
+  }
+
+  .sidebar__nav-head {
+    display: flex;
+  }
+
+  .shell--nav-collapsed .sidebar {
+    padding-inline: 0.65rem;
+  }
+
+  .shell--nav-collapsed .sidebar__brand {
+    justify-content: center;
+  }
+
+  .shell--nav-collapsed .sidebar__brand-text,
+  .shell--nav-collapsed .sidebar__workspace,
+  .shell--nav-collapsed .sidebar__nav-head .sidebar__label,
+  .shell--nav-collapsed .nav-link__label,
+  .shell--nav-collapsed .nav-link__arrow,
+  .shell--nav-collapsed .sidebar__language,
+  .shell--nav-collapsed .sidebar__user-text,
+  .shell--nav-collapsed .sidebar__logout-text,
+  .shell--nav-collapsed .sidebar__build {
+    display: none;
+  }
+
+  .shell--nav-collapsed .sidebar__mark {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1rem;
+  }
+
+  .shell--nav-collapsed .sidebar__nav-head {
+    justify-content: center;
+  }
+
+  .shell--nav-collapsed .nav-link {
+    position: relative;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .shell--nav-collapsed .nav-link::after {
+    content: attr(data-label);
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.7rem);
+    z-index: 30;
+    padding: 0.28rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--field-bg);
+    border: 1.5px solid var(--text);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    transform: translate(-0.2rem, -50%);
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .shell--nav-collapsed .nav-link:hover::after,
+  .shell--nav-collapsed .nav-link:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .shell--nav-collapsed .sidebar__user {
+    justify-content: center;
+  }
+
+  .shell--nav-collapsed .sidebar__logout {
+    justify-self: center;
+    padding: 0.3rem;
+    text-decoration: none;
+  }
 }
 
 /* ---------- Responsive ---------- */

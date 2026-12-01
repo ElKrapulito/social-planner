@@ -1,6 +1,10 @@
 <a class="skip-link" href="#main" i18n="@@common.skipToContent">Skip to content</a>
 
-<div class="shell" [class.shell--nav-open]="mobileNavOpen()">
+<div
+  class="shell"
+  [class.shell--nav-open]="mobileNavOpen()"
+  [class.shell--nav-collapsed]="navCollapsed()"
+>
   <aside class="sidebar">
     <div class="sidebar__brand">
       <span class="sidebar__mark" aria-hidden="true">TP</span>
@@ -52,6 +56,24 @@
       </button>
     </div>
 
+    <div class="sidebar__nav-head">
+      <p class="sidebar__label" i18n="@@shell.menu">Menu</p>
+      <button
+        type="button"
+        class="sidebar__collapse"
+        [attr.aria-label]="navCollapsed() ? expandNavLabel : collapseNavLabel"
+        [attr.title]="navCollapsed() ? expandNavLabel : collapseNavLabel"
+        (click)="toggleNav()"
+      >
+        <i
+          class="bi"
+          [class.bi-chevron-double-left]="!navCollapsed()"
+          [class.bi-chevron-double-right]="navCollapsed()"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </div>
+
     <nav class="sidebar__nav" i18n-aria-label="@@shell.mainNav" aria-label="Main">
       @for (item of navItems; track item.path) {
         <a
@@ -59,6 +81,8 @@
           [routerLink]="item.path"
           routerLinkActive="nav-link--active"
           ariaCurrentWhenActive="page"
+          [attr.aria-label]="navCollapsed() ? item.label : null"
+          [attr.data-label]="navCollapsed() ? item.label : null"
         >
           <span class="nav-link__mark" aria-hidden="true">
             <i [class]="'bi ' + item.icon"></i>
@@ -92,9 +116,15 @@
             <span class="sidebar__user-email">{{ user.email }}</span>
           </div>
         </div>
-        <button type="button" class="sidebar__logout" (click)="logout()">
+        <button
+          type="button"
+          class="sidebar__logout"
+          [attr.aria-label]="navCollapsed() ? signOutLabel : null"
+          [attr.title]="navCollapsed() ? signOutLabel : null"
+          (click)="logout()"
+        >
           <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-          <ng-container i18n="@@shell.signOut">Sign out</ng-container>
+          <span class="sidebar__logout-text" i18n="@@shell.signOut">Sign out</span>
         </button>
       }
       <p class="sidebar__build">v0.1 · instagram + tiktok</p>

@@ -23,6 +23,15 @@ interface NavItem {
   icon: string;
 }
 
+const NAV_COLLAPSED_KEY = 'the-planner.nav-collapsed';
+
+const readNavCollapsed = (): boolean => {
+  if (typeof localStorage === 'undefined') {
+    return false;
+  }
+  return localStorage.getItem(NAV_COLLAPSED_KEY) === '1';
+};
+
 @Component({
   selector: 'app-shell',
   imports: [
@@ -70,8 +79,13 @@ export class Shell implements OnInit {
   protected readonly creating = signal(false);
   protected readonly workspaceError = signal('');
   protected readonly mobileNavOpen = signal(false);
+  protected readonly navCollapsed = signal(readNavCollapsed());
   protected readonly languages = SUPPORTED_LOCALES;
   protected readonly locale = readLocale();
+
+  protected readonly collapseNavLabel = $localize`:@@shell.collapseNav:Collapse sidebar`;
+  protected readonly expandNavLabel = $localize`:@@shell.expandNav:Expand sidebar`;
+  protected readonly signOutLabel = $localize`:@@shell.signOut:Sign out`;
 
   protected readonly workspaceForm = new FormGroup({
     name: new FormControl('', {
@@ -158,6 +172,14 @@ export class Shell implements OnInit {
 
   protected changeLocale(locale: string): void {
     setLocale(locale as AppLocale);
+  }
+
+  protected toggleNav(): void {
+    const collapsed = !this.navCollapsed();
+    this.navCollapsed.set(collapsed);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(NAV_COLLAPSED_KEY, collapsed ? '1' : '0');
+    }
   }
 
   protected roleLabel(): string {
