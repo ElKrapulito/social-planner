@@ -25,7 +25,9 @@
     <span class="stat__note">not submitted</span>
   </article>
   <article class="stat stat--review">
-    <span class="stat__label"><i class="bi bi-chat-square-text" aria-hidden="true"></i> In review</span>
+    <span class="stat__label"
+      ><i class="bi bi-chat-square-text" aria-hidden="true"></i> In review</span
+    >
     <strong class="stat__value">{{ stats().review }}</strong>
     <span class="stat__note">{{ stats().feedback }} open notes</span>
   </article>
@@ -110,16 +112,18 @@
       </button>
     </div>
 
-    <label class="status-filter">
+    <div class="status-filter">
       <i class="bi bi-funnel" aria-hidden="true"></i>
       <span>Status</span>
-      <select [value]="statusFilter()" (change)="onStatusFilter($event)">
-        <option value="all">All statuses</option>
-        @for (status of statuses; track status) {
-          <option [value]="status" [selected]="status === statusFilter()">{{ statusMeta[status].label }}</option>
-        }
-      </select>
-    </label>
+      <lib-select
+        class="status-select"
+        size="sm"
+        ariaLabel="Filter by status"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        (valueChange)="onStatusFilter($event)"
+      />
+    </div>
 
     @if (platformFilter() !== 'all' || statusFilter() !== 'all') {
       <button type="button" class="reset-filter" (click)="resetFilters()">
@@ -237,11 +241,7 @@
               <p class="cal-head__kicker">Agenda</p>
               <h2>{{ dayPosts().length }} scheduled</h2>
             </div>
-            <button
-              type="button"
-              class="today-btn"
-              (click)="openComposer(dayArray()[0])"
-            >
+            <button type="button" class="today-btn" (click)="openComposer(dayArray()[0])">
               <i class="bi bi-plus-lg" aria-hidden="true"></i>
               Add
             </button>
@@ -260,7 +260,9 @@
                     <span class="day-list__body">
                       <span class="day-list__status">{{ statusLabel(post.status) }}</span>
                       <span class="day-list__caption">{{ post.caption || 'Untitled post' }}</span>
-                      <span class="day-list__meta">{{ platformOf(post) }} · {{ post.authorName }}</span>
+                      <span class="day-list__meta"
+                        >{{ platformOf(post) }} · {{ post.authorName }}</span
+                      >
                     </span>
                   </button>
                 </li>

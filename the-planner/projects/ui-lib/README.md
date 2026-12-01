@@ -61,6 +61,7 @@ The compiled theme is copied to `dist/ui-lib/styles` and exported as
 | `SectionHeading` | `lib-section-heading`                                                            | Eyebrow, display title, intro and dark/light surface support.                        |
 | `Field`          | `lib-field`                                                                      | Label, hint and error wrapper with automatic ARIA wiring.                            |
 | `FieldControl`   | `input[libFieldControl]`, `textarea[libFieldControl]`, `select[libFieldControl]` | Styles a native control and connects it to `lib-field`.                              |
+| `Select`         | `lib-select`                                                                     | Paper listbox with custom popup, keyboard support and `ControlValueAccessor`.        |
 | `Checkbox`       | `lib-checkbox`                                                                   | Checkbox with a projected label and `ControlValueAccessor`.                          |
 | `Switch`         | `lib-switch`                                                                     | Pill switch with a projected label and `ControlValueAccessor`.                       |
 | `Avatar`         | `lib-avatar`                                                                     | Image avatar with initials fallback, tones and sizes.                                |
@@ -119,10 +120,7 @@ styles. Use the directive on native controls and let the field handle ARIA:
   </lib-field>
 
   <lib-field label="Platform" optionalText="(optional)">
-    <select libFieldControl formControlName="platform">
-      <option value="instagram">Instagram</option>
-      <option value="tiktok">TikTok</option>
-    </select>
+    <lib-select formControlName="platform" [options]="platformOptions" />
   </lib-field>
 
   <lib-checkbox formControlName="reminders">Email me reminders</lib-checkbox>
@@ -134,6 +132,40 @@ styles. Use the directive on native controls and let the field handle ARIA:
 `aria-describedby` to the hint/error ids, and sets `aria-invalid` when `error`
 is non-empty. Pass `required` on the field rather than on the native control so
 the library can keep them in sync.
+
+### Select
+
+`lib-select` replaces the native OS dropdown with the paper listbox. It
+implements `ControlValueAccessor`, so it works with `formControlName`, `ngModel`
+or a standalone value:
+
+```ts
+readonly platformOptions = [
+  { value: 'instagram', label: 'Instagram', icon: 'bi-instagram' },
+  { value: 'tiktok', label: 'TikTok', icon: 'bi-tiktok' },
+];
+```
+
+```html
+<!-- Inside a field: label, hint, error and ARIA are wired automatically. -->
+<lib-field label="Platform" required>
+  <lib-select formControlName="platform" [options]="platformOptions" />
+</lib-field>
+
+<!-- Standalone with a signal. -->
+<lib-select
+  size="sm"
+  ariaLabel="Filter by platform"
+  [options]="platformOptions"
+  [value]="platform()"
+  (valueChange)="platform.set($event)"
+/>
+```
+
+Options accept `value`, `label`, an optional Bootstrap Icons `icon`, and
+`disabled`. The popup supports arrow keys, Home/End, Enter/Space, Escape,
+outside-click dismissal and automatic flip above the trigger near the viewport
+edge. Use `size="sm"` for toolbar and sidebar dropdowns.
 
 ### Dialog
 

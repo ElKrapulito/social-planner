@@ -76,7 +76,11 @@
                 @if (isVideo(media.url)) {
                   <video class="detail__image" [src]="media.url" controls playsinline></video>
                 } @else {
-                  <img class="detail__image" [src]="media.url" [alt]="media.altText || 'Post media'" />
+                  <img
+                    class="detail__image"
+                    [src]="media.url"
+                    [alt]="media.altText || 'Post media'"
+                  />
                 }
                 <p class="detail__media-note">
                   {{ media.mimeType || 'image' }} · {{ (media.size / 1024).toFixed(0) }} KB
@@ -259,18 +263,15 @@
 
                   @if (showChanges()) {
                     <div class="detail__changes">
-                      <label class="detail__inline-field">
+                      <div class="detail__inline-field">
                         <span>Section</span>
-                        <select
-                          libFieldControl
+                        <lib-select
+                          ariaLabel="Section"
+                          [options]="sectionOptions"
                           [value]="changeSection()"
-                          (change)="onChangeSection($event)"
-                        >
-                          @for (section of sections; track section) {
-                            <option [value]="section" [selected]="section === changeSection()">{{ sectionLabels[section] }}</option>
-                          }
-                        </select>
-                      </label>
+                          (valueChange)="onChangeSection($event)"
+                        />
+                      </div>
                       <label class="detail__inline-field">
                         <span>What needs to change?</span>
                         <textarea
@@ -342,27 +343,22 @@
                   clear trail.
                 </p>
               </div>
-              <lib-badge tone="highlight" size="sm">
-                {{ unresolvedFeedback() }} open
-              </lib-badge>
+              <lib-badge tone="highlight" size="sm"> {{ unresolvedFeedback() }} open </lib-badge>
             </div>
 
             @if (canGiveFeedback()) {
               <section class="feedback__composer" aria-labelledby="feedback-add">
                 <h4 id="feedback-add" class="detail__section-title">Leave a note</h4>
                 <div class="feedback__composer-grid">
-                  <label class="detail__inline-field">
+                  <div class="detail__inline-field">
                     <span>Section</span>
-                    <select
-                      libFieldControl
+                    <lib-select
+                      ariaLabel="Feedback section"
+                      [options]="sectionOptions"
                       [value]="feedbackSection()"
-                      (change)="onFeedbackSection($event)"
-                    >
-                      @for (section of sections; track section) {
-                        <option [value]="section" [selected]="section === feedbackSection()">{{ sectionLabels[section] }}</option>
-                      }
-                    </select>
-                  </label>
+                      (valueChange)="onFeedbackSection($event)"
+                    />
+                  </div>
                   <label class="detail__inline-field feedback__message">
                     <span>Feedback</span>
                     <textarea
@@ -408,10 +404,17 @@
                       @for (item of group.items; track item.id) {
                         <li class="feedback__item" [class.feedback__item--resolved]="item.resolved">
                           <div class="feedback__item-head">
-                            <lib-avatar [name]="item.authorName" size="sm" tone="surface"></lib-avatar>
+                            <lib-avatar
+                              [name]="item.authorName"
+                              size="sm"
+                              tone="surface"
+                            ></lib-avatar>
                             <div class="feedback__item-meta">
                               <span>{{ item.authorName }}</span>
-                              <span>{{ relativeTime(item.createdAt) }} · {{ formatDateTime(item.createdAt) }}</span>
+                              <span
+                                >{{ relativeTime(item.createdAt) }} ·
+                                {{ formatDateTime(item.createdAt) }}</span
+                              >
                             </div>
                             @if (item.resolved) {
                               <lib-badge tone="accent" size="sm">resolved</lib-badge>
@@ -465,7 +468,9 @@
                     <div class="history__head">
                       <strong>{{ actionLabel(entry.action) }}</strong>
                       @if (entry.section) {
-                        <lib-badge tone="surface" size="sm">{{ sectionLabels[entry.section] }}</lib-badge>
+                        <lib-badge tone="surface" size="sm">{{
+                          sectionLabels[entry.section]
+                        }}</lib-badge>
                       }
                       <time [attr.datetime]="entry.at">{{ formatDateTime(entry.at) }}</time>
                     </div>

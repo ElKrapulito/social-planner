@@ -94,17 +94,6 @@
   color: var(--highlight);
 }
 
-.workspace-select {
-  width: 100%;
-  padding: 0.4rem 0.5rem;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  color: var(--text);
-  background: var(--background);
-  border: var(--line-soft) solid var(--text);
-  border-radius: var(--radius-sm);
-}
-
 .sidebar__workspace-meta {
   display: flex;
   flex-wrap: wrap;

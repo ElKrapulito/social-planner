@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { Alert, Badge, Button, Field, FieldControl } from 'ui-lib';
+import { Alert, Badge, Button, Field, FieldControl, Select } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
 import type { SocialAccount, SocialPlatform } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -11,7 +11,7 @@ import { PLATFORM_LABELS, formatDateTime } from '../posts/post-utils';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [ReactiveFormsModule, Alert, Badge, Button, Field, FieldControl],
+  imports: [ReactiveFormsModule, Alert, Badge, Button, Field, FieldControl, Select],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +27,10 @@ export class SettingsPage {
   protected readonly accountError = signal('');
   protected readonly disconnecting = signal<string | null>(null);
   protected readonly platformLabels = PLATFORM_LABELS;
+  protected readonly platformOptions = [
+    { value: 'instagram', label: 'Instagram', icon: 'bi-instagram' },
+    { value: 'tiktok', label: 'TikTok', icon: 'bi-tiktok' },
+  ];
   protected readonly formatDateTime = formatDateTime;
 
   protected readonly workspaceForm = new FormGroup({
@@ -129,10 +133,7 @@ export class SettingsPage {
 
   protected async disconnectAccount(account: SocialAccount): Promise<void> {
     const workspaceId = this.store.currentId();
-    if (
-      !workspaceId ||
-      !window.confirm(`Disconnect @${account.handle} from this workspace?`)
-    ) {
+    if (!workspaceId || !window.confirm(`Disconnect @${account.handle} from this workspace?`)) {
       return;
     }
     this.disconnecting.set(account.id);

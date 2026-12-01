@@ -9,16 +9,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import {
-  Alert,
-  Avatar,
-  Badge,
-  Button,
-  Dialog,
-  Field,
-  FieldControl,
-  Spinner,
-} from 'ui-lib';
+import { Alert, Avatar, Badge, Button, Dialog, Field, FieldControl, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
 import type { MemberView, Permission, PermissionGroup } from '../../core/models';
 import { PERMISSION_GROUPS, PERMISSION_OPTIONS, permissionLabel } from '../../core/permissions';
@@ -36,6 +27,7 @@ import { WorkspaceStore } from '../../core/workspace.store';
     Dialog,
     Field,
     FieldControl,
+    Select,
     Spinner,
   ],
   templateUrl: './people-page.html',
@@ -49,6 +41,9 @@ export class PeoplePage {
 
   protected readonly members = signal<MemberView[]>([]);
   protected readonly groups = signal<PermissionGroup[]>([]);
+  protected readonly groupOptions = computed(() =>
+    this.groups().map((group) => ({ value: group.id, label: group.name })),
+  );
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly adding = signal(false);
@@ -136,9 +131,8 @@ export class PeoplePage {
     }
   }
 
-  protected async changeMemberGroup(member: MemberView, event: Event): Promise<void> {
+  protected async changeMemberGroup(member: MemberView, groupId: string): Promise<void> {
     const workspaceId = this.store.currentId();
-    const groupId = (event.target as HTMLSelectElement).value;
     if (!workspaceId || groupId === member.groupId) {
       return;
     }
@@ -157,18 +151,13 @@ export class PeoplePage {
 
   protected async removeMember(member: MemberView): Promise<void> {
     const workspaceId = this.store.currentId();
-    if (
-      !workspaceId ||
-      !window.confirm(`Remove ${member.user.displayName} from this workspace?`)
-    ) {
+    if (!workspaceId || !window.confirm(`Remove ${member.user.displayName} from this workspace?`)) {
       return;
     }
     this.busyMember.set(member.user.id);
     try {
       await firstValueFrom(this.api.removeMember(workspaceId, member.user.id));
-      this.members.update((members) =>
-        members.filter((entry) => entry.user.id !== member.user.id),
-      );
+      this.members.update((members) => members.filter((entry) => entry.user.id !== member.user.id));
       this.toasts.show(`${member.user.displayName} was removed.`, 'success');
     } catch (error) {
       this.toasts.show(this.describeError(error), 'error');

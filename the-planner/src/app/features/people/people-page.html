@@ -3,8 +3,8 @@
     <p class="people-head__kicker">Workspace / access</p>
     <h1>People &amp; permissions</h1>
     <p class="people-head__lead">
-      Assign each teammate a permission group. Groups are reusable bundles, so access stays
-      flexible as the team grows.
+      Assign each teammate a permission group. Groups are reusable bundles, so access stays flexible
+      as the team grows.
     </p>
   </div>
   @if (canManageRoles()) {
@@ -51,17 +51,15 @@
 
             <div class="member-row__access">
               @if (canManageMembers() && !member.isOwner) {
-                <select
+                <lib-select
                   class="member-row__select"
+                  size="sm"
+                  [options]="groupOptions()"
                   [value]="member.groupId"
                   [disabled]="busyMember() === member.user.id"
-                  [attr.aria-label]="'Permission group for ' + member.user.displayName"
-                  (change)="changeMemberGroup(member, $event)"
-                >
-                  @for (group of groups(); track group.id) {
-                    <option [value]="group.id" [selected]="group.id === member.groupId">{{ group.name }}</option>
-                  }
-                </select>
+                  [ariaLabel]="'Permission group for ' + member.user.displayName"
+                  (valueChange)="changeMemberGroup(member, $event)"
+                />
               } @else {
                 <lib-badge tone="surface" size="sm">{{ member.groupName ?? 'No group' }}</lib-badge>
               }
@@ -99,14 +97,19 @@
                   : ''
               "
             >
-              <input libFieldControl type="email" formControlName="email" placeholder="person@studio.com" />
+              <input
+                libFieldControl
+                type="email"
+                formControlName="email"
+                placeholder="person@studio.com"
+              />
             </lib-field>
             <lib-field label="Permission group" required>
-              <select libFieldControl formControlName="groupId">
-                @for (group of groups(); track group.id) {
-                  <option [value]="group.id">{{ group.name }}</option>
-                }
-              </select>
+              <lib-select
+                formControlName="groupId"
+                [options]="groupOptions()"
+                placeholder="Choose a group"
+              />
             </lib-field>
             <button libButton type="submit" [loading]="adding()" [disabled]="adding()">
               <i class="bi bi-person-plus" aria-hidden="true"></i>
@@ -125,7 +128,9 @@
     <section class="panel" aria-labelledby="groups-title">
       <div class="panel__head">
         <div>
-          <p class="people-head__kicker"><i class="bi bi-shield-lock" aria-hidden="true"></i> Permission groups</p>
+          <p class="people-head__kicker">
+            <i class="bi bi-shield-lock" aria-hidden="true"></i> Permission groups
+          </p>
           <h2 id="groups-title">Who can do what</h2>
         </div>
       </div>
@@ -170,11 +175,7 @@
                     Edit group
                   </button>
                   @if (!group.system) {
-                    <button
-                      type="button"
-                      class="group-card__delete"
-                      (click)="deleteGroup(group)"
-                    >
+                    <button type="button" class="group-card__delete" (click)="deleteGroup(group)">
                       <i class="bi bi-trash" aria-hidden="true"></i>
                       Delete
                     </button>

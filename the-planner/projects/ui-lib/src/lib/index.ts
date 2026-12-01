@@ -9,6 +9,7 @@ export * from './field';
 export * from './field-control';
 export * from './reveal';
 export * from './section-heading';
+export * from './select';
 export * from './skeleton';
 export * from './spinner';
 export * from './switch';

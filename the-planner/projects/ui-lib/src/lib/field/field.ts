@@ -8,14 +8,16 @@ import {
   input,
 } from '@angular/core';
 import { FieldControl } from '../field-control/field-control';
+import { Select } from '../select/select';
 
 let nextFieldId = 0;
 
 /**
- * Label + hint + error wrapper for a native form control.
+ * Label + hint + error wrapper for a form control.
  *
- * Add `libFieldControl` to the projected input, textarea or select so the
- * library can wire up ids, `aria-describedby` and `aria-invalid`.
+ * Add `libFieldControl` to the projected input or textarea, or place a
+ * `lib-select` in the content, so the library can wire up ids,
+ * `aria-describedby` and `aria-invalid`.
  *
  * ```html
  * <lib-field label="Name" [error]="nameError()" required>
@@ -47,11 +49,12 @@ export class Field {
   protected readonly id = computed(() => this.controlId() || this.autoId);
   protected readonly hintId = computed(() => `${this.id()}-hint`);
   protected readonly errorId = computed(() => `${this.id()}-error`);
-  private readonly control = contentChild(FieldControl);
+  private readonly nativeControl = contentChild(FieldControl);
+  private readonly selectControl = contentChild(Select);
 
   constructor() {
     effect(() => {
-      const control = this.control();
+      const control = this.nativeControl() ?? this.selectControl();
       if (!control) {
         return;
       }
@@ -63,6 +66,11 @@ export class Field {
       control.setDescribedBy([hintId, errorId].filter(Boolean).join(' ') || null);
       control.setInvalid(Boolean(this.error()));
       control.setRequired(this.required());
+
+      const select = this.selectControl();
+      if (select) {
+        select.setLabel(this.label());
+      }
     });
   }
 }

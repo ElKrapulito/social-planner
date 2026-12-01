@@ -2,13 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, firstValueFrom } from 'rxjs';
-import { Avatar, Badge, Button, Dialog, Field, FieldControl, Spinner } from 'ui-lib';
+import { Avatar, Badge, Button, Dialog, Field, FieldControl, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
@@ -33,6 +34,7 @@ interface NavItem {
     Dialog,
     Field,
     FieldControl,
+    Select,
     Spinner,
   ],
   templateUrl: './shell.html',
@@ -53,6 +55,13 @@ export class Shell implements OnInit {
     { path: '/people', label: 'People', icon: 'bi-people' },
     { path: '/settings', label: 'Settings', icon: 'bi-gear' },
   ];
+
+  protected readonly workspaceOptions = computed(() =>
+    this.store.workspaces().map((entry) => ({
+      value: entry.workspace.id,
+      label: entry.workspace.name,
+    })),
+  );
 
   protected readonly workspaceOpen = signal(false);
   protected readonly creating = signal(false);
@@ -83,8 +92,7 @@ export class Shell implements OnInit {
     }
   }
 
-  protected async selectWorkspace(event: Event): Promise<void> {
-    const id = (event.target as HTMLSelectElement).value;
+  protected async selectWorkspace(id: string): Promise<void> {
     if (!id) {
       return;
     }

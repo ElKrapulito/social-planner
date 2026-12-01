@@ -12,6 +12,7 @@ import {
   FieldControl,
   Reveal,
   SectionHeading,
+  Select,
   Skeleton,
   Spinner,
   Switch,
@@ -49,6 +50,7 @@ interface Person {
     FieldControl,
     Reveal,
     SectionHeading,
+    Select,
     Skeleton,
     Spinner,
     Switch,
@@ -93,6 +95,13 @@ export class StyleGuide {
     reminders: new FormControl(true, { nonNullable: true }),
     weekly: new FormControl(false, { nonNullable: true }),
   });
+
+  protected readonly platformOptions = [
+    { value: 'instagram', label: 'Instagram', icon: 'bi-instagram' },
+    { value: 'tiktok', label: 'TikTok', icon: 'bi-tiktok' },
+    { value: 'linkedin', label: 'LinkedIn', icon: 'bi-linkedin' },
+    { value: 'youtube', label: 'YouTube', icon: 'bi-youtube' },
+  ];
 
   protected readonly showErrors = signal(false);
   protected readonly submitted = signal(false);

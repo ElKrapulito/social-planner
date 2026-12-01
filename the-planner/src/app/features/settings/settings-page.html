@@ -55,7 +55,12 @@
 
         @if (canManageWorkspace) {
           <div class="settings-form__actions">
-            <button libButton type="submit" [loading]="savingWorkspace()" [disabled]="savingWorkspace()">
+            <button
+              libButton
+              type="submit"
+              [loading]="savingWorkspace()"
+              [disabled]="savingWorkspace()"
+            >
               <i class="bi bi-check2" aria-hidden="true"></i>
               Save workspace
             </button>
@@ -84,7 +89,10 @@
         <ul class="account-list" role="list">
           @for (account of store.accounts(); track account.id) {
             <li class="account-row">
-              <span class="account-row__platform" [class]="'account-row__platform account-row__platform--' + account.platform">
+              <span
+                class="account-row__platform"
+                [class]="'account-row__platform account-row__platform--' + account.platform"
+              >
                 <i
                   class="bi"
                   [class.bi-instagram]="account.platform === 'instagram'"
@@ -98,7 +106,9 @@
                 <span class="account-row__handle">&#64;{{ account.handle }}</span>
               </span>
               <span class="account-row__meta">
-                <lib-badge [tone]="statusTone(account)" size="sm" dot>{{ account.status }}</lib-badge>
+                <lib-badge [tone]="statusTone(account)" size="sm" dot>{{
+                  account.status
+                }}</lib-badge>
                 <span>linked {{ formatDateTime(account.createdAt) }}</span>
               </span>
               @if (canManageSocial) {
@@ -128,10 +138,7 @@
           <form class="connect__form" [formGroup]="accountForm" (ngSubmit)="connectAccount()">
             <div class="connect__row">
               <lib-field label="Platform" required>
-                <select libFieldControl formControlName="platform">
-                  <option value="instagram">Instagram</option>
-                  <option value="tiktok">TikTok</option>
-                </select>
+                <lib-select formControlName="platform" [options]="platformOptions" />
               </lib-field>
               <lib-field label="Handle" required>
                 <input libFieldControl formControlName="handle" placeholder="northlight.studio" />
@@ -139,7 +146,11 @@
             </div>
             <div class="connect__row">
               <lib-field label="Display name" optionalText="(optional)">
-                <input libFieldControl formControlName="displayName" placeholder="Northlight Studio" />
+                <input
+                  libFieldControl
+                  formControlName="displayName"
+                  placeholder="Northlight Studio"
+                />
               </lib-field>
               <lib-field label="External account id" optionalText="(optional)">
                 <input
@@ -160,10 +171,17 @@
             </lib-field>
 
             @if (accountError()) {
-              <lib-alert tone="error" title="Could not link account">{{ accountError() }}</lib-alert>
+              <lib-alert tone="error" title="Could not link account">{{
+                accountError()
+              }}</lib-alert>
             }
 
-            <button libButton type="submit" [loading]="savingAccount()" [disabled]="savingAccount()">
+            <button
+              libButton
+              type="submit"
+              [loading]="savingAccount()"
+              [disabled]="savingAccount()"
+            >
               <i class="bi bi-link-45deg" aria-hidden="true"></i>
               Link account
             </button>

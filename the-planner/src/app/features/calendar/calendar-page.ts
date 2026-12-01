@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Alert, Badge, Button, Spinner } from 'ui-lib';
+import { Alert, Badge, Button, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
 import type { Post, PostStatus, SocialPlatform } from '../../core/models';
 import { WorkspaceStore } from '../../core/workspace.store';
@@ -45,15 +45,7 @@ interface MonthCell {
 
 @Component({
   selector: 'app-calendar-page',
-  imports: [
-    Alert,
-    Badge,
-    Button,
-    Spinner,
-    ComposerDialog,
-    PostDetailDialog,
-    TimeGrid,
-  ],
+  imports: [Alert, Badge, Button, Select, Spinner, ComposerDialog, PostDetailDialog, TimeGrid],
   templateUrl: './calendar-page.html',
   styleUrl: './calendar-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,7 +73,10 @@ export class CalendarPage {
 
   protected readonly platformShort = PLATFORM_SHORT;
   protected readonly statusMeta = STATUS_META;
-  protected readonly statuses = STATUS_ORDER;
+  protected readonly statusOptions = [
+    { value: 'all', label: 'All statuses' },
+    ...STATUS_ORDER.map((status) => ({ value: status, label: STATUS_META[status].label })),
+  ];
   protected readonly weekdayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
   protected readonly weekDays = computed(() => {
@@ -172,9 +167,8 @@ export class CalendarPage {
       review: posts.filter(
         (post) => post.status === 'pending_approval' || post.status === 'changes_requested',
       ).length,
-      scheduled: posts.filter(
-        (post) => post.status === 'scheduled' || post.status === 'approved',
-      ).length,
+      scheduled: posts.filter((post) => post.status === 'scheduled' || post.status === 'approved')
+        .length,
       published: posts.filter((post) => post.status === 'published').length,
       feedback: posts.reduce(
         (total, post) => total + post.feedback.filter((item) => !item.resolved).length,
@@ -189,8 +183,7 @@ export class CalendarPage {
       .filter((post) => dateKey(new Date(post.scheduledAt as string)) === key)
       .sort(
         (a, b) =>
-          new Date(a.scheduledAt as string).getTime() -
-          new Date(b.scheduledAt as string).getTime(),
+          new Date(a.scheduledAt as string).getTime() - new Date(b.scheduledAt as string).getTime(),
       );
   });
 
@@ -315,8 +308,8 @@ export class CalendarPage {
     this.platformFilter.set(value);
   }
 
-  protected onStatusFilter(event: Event): void {
-    this.statusFilter.set((event.target as HTMLSelectElement).value as StatusFilter);
+  protected onStatusFilter(value: string): void {
+    this.statusFilter.set(value as StatusFilter);
   }
 
   private describeError(error: unknown): string {

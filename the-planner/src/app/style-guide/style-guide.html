@@ -402,7 +402,7 @@
         headingId="forms-title"
         eyebrow="Forms"
         title="Inputs with personality"
-        intro="Native controls stay native. libFieldControl styles them, and lib-field wires up labels, hints and errors for screen readers."
+        intro="Inputs stay native. Dropdowns use the paper listbox: a styled trigger opens a hand-drawn option list with keyboard support."
         surface="dark"
       >
         <svg
@@ -454,12 +454,7 @@
             </div>
 
             <lib-field label="Main platform" optionalText="(optional)">
-              <select libFieldControl formControlName="platform">
-                <option value="instagram">Instagram</option>
-                <option value="tiktok">TikTok</option>
-                <option value="linkedin">LinkedIn</option>
-                <option value="youtube">YouTube</option>
-              </select>
+              <lib-select formControlName="platform" [options]="platformOptions" />
             </lib-field>
 
             <lib-field label="Bio" hint="160 characters max. Keep it human." [error]="bioError()">

@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Alert, Avatar, Badge, Button, Dialog, FieldControl, Spinner } from 'ui-lib';
+import { Alert, Avatar, Badge, Button, Dialog, FieldControl, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
 import type { Post, PostSection } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -34,7 +34,7 @@ const SECTIONS: PostSection[] = ['caption', 'media', 'hashtags', 'schedule', 'ta
 
 @Component({
   selector: 'app-post-detail-dialog',
-  imports: [Alert, Avatar, Badge, Button, Dialog, FieldControl, Spinner],
+  imports: [Alert, Avatar, Badge, Button, Dialog, FieldControl, Select, Spinner],
   templateUrl: './post-detail-dialog.html',
   styleUrl: './post-detail-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +66,10 @@ export class PostDetailDialog {
 
   protected readonly sections = SECTIONS;
   protected readonly sectionLabels = SECTION_LABELS;
+  protected readonly sectionOptions = SECTIONS.map((section) => ({
+    value: section,
+    label: SECTION_LABELS[section],
+  }));
   protected readonly platformLabels = PLATFORM_LABELS;
   protected readonly statusMeta = statusMeta;
   protected readonly formatDateTime = formatDateTime;
@@ -82,8 +86,8 @@ export class PostDetailDialog {
     const post = this.localPost();
     return Boolean(
       post &&
-        (post.status === 'draft' || post.status === 'changes_requested') &&
-        this.store.has('posts:submit'),
+      (post.status === 'draft' || post.status === 'changes_requested') &&
+      this.store.has('posts:submit'),
     );
   });
 
@@ -174,21 +178,27 @@ export class PostDetailDialog {
   }
 
   protected async submitForApproval(): Promise<void> {
-    await this.run('submit', async () => {
-      const post = this.requirePost();
-      return firstValueFrom(
-        this.api.submitPost(this.requireWorkspace(), post.id),
-      );
-    }, 'Sent for approval.');
+    await this.run(
+      'submit',
+      async () => {
+        const post = this.requirePost();
+        return firstValueFrom(this.api.submitPost(this.requireWorkspace(), post.id));
+      },
+      'Sent for approval.',
+    );
   }
 
   protected async approve(): Promise<void> {
-    await this.run('approve', async () => {
-      const post = this.requirePost();
-      return firstValueFrom(
-        this.api.approvePost(this.requireWorkspace(), post.id, this.approveComment()),
-      );
-    }, 'Post approved.');
+    await this.run(
+      'approve',
+      async () => {
+        const post = this.requirePost();
+        return firstValueFrom(
+          this.api.approvePost(this.requireWorkspace(), post.id, this.approveComment()),
+        );
+      },
+      'Post approved.',
+    );
   }
 
   protected async requestChanges(): Promise<void> {
@@ -196,15 +206,19 @@ export class PostDetailDialog {
       this.error.set('Tell the author what needs to change.');
       return;
     }
-    await this.run('changes', async () => {
-      const post = this.requirePost();
-      return firstValueFrom(
-        this.api.requestChanges(this.requireWorkspace(), post.id, {
-          comment: this.changeComment().trim(),
-          section: this.changeSection(),
-        }),
-      );
-    }, 'Changes requested.');
+    await this.run(
+      'changes',
+      async () => {
+        const post = this.requirePost();
+        return firstValueFrom(
+          this.api.requestChanges(this.requireWorkspace(), post.id, {
+            comment: this.changeComment().trim(),
+            section: this.changeSection(),
+          }),
+        );
+      },
+      'Changes requested.',
+    );
     this.changeComment.set('');
     this.showChanges.set(false);
   }
@@ -219,12 +233,16 @@ export class PostDetailDialog {
       this.error.set('That date is not valid.');
       return;
     }
-    await this.run('schedule', async () => {
-      const post = this.requirePost();
-      return firstValueFrom(
-        this.api.schedulePost(this.requireWorkspace(), post.id, date.toISOString()),
-      );
-    }, 'Post scheduled.');
+    await this.run(
+      'schedule',
+      async () => {
+        const post = this.requirePost();
+        return firstValueFrom(
+          this.api.schedulePost(this.requireWorkspace(), post.id, date.toISOString()),
+        );
+      },
+      'Post scheduled.',
+    );
   }
 
   protected async publishNow(): Promise<void> {
@@ -239,11 +257,13 @@ export class PostDetailDialog {
     ) {
       return;
     }
-    await this.run('publish', async () => {
-      return firstValueFrom(
-        this.api.publishPost(this.requireWorkspace(), this.requirePost().id),
-      );
-    }, 'Publishing finished.');
+    await this.run(
+      'publish',
+      async () => {
+        return firstValueFrom(this.api.publishPost(this.requireWorkspace(), this.requirePost().id));
+      },
+      'Publishing finished.',
+    );
   }
 
   protected async addFeedback(): Promise<void> {
@@ -251,25 +271,33 @@ export class PostDetailDialog {
       this.error.set('Write a feedback note first.');
       return;
     }
-    await this.run('feedback', async () => {
-      const post = this.requirePost();
-      return firstValueFrom(
-        this.api.addFeedback(this.requireWorkspace(), post.id, {
-          section: this.feedbackSection(),
-          message: this.feedbackMessage().trim(),
-        }),
-      );
-    }, 'Feedback added.');
+    await this.run(
+      'feedback',
+      async () => {
+        const post = this.requirePost();
+        return firstValueFrom(
+          this.api.addFeedback(this.requireWorkspace(), post.id, {
+            section: this.feedbackSection(),
+            message: this.feedbackMessage().trim(),
+          }),
+        );
+      },
+      'Feedback added.',
+    );
     this.feedbackMessage.set('');
   }
 
   protected async resolveFeedback(feedbackId: string): Promise<void> {
-    await this.run('resolve', async () => {
-      const post = this.requirePost();
-      return firstValueFrom(
-        this.api.resolveFeedback(this.requireWorkspace(), post.id, feedbackId),
-      );
-    }, 'Feedback resolved.');
+    await this.run(
+      'resolve',
+      async () => {
+        const post = this.requirePost();
+        return firstValueFrom(
+          this.api.resolveFeedback(this.requireWorkspace(), post.id, feedbackId),
+        );
+      },
+      'Feedback resolved.',
+    );
   }
 
   protected edit(): void {
@@ -293,16 +321,16 @@ export class PostDetailDialog {
     this.approveComment.set((event.target as HTMLInputElement).value);
   }
 
-  protected onChangeSection(event: Event): void {
-    this.changeSection.set((event.target as HTMLSelectElement).value as PostSection);
+  protected onChangeSection(value: string): void {
+    this.changeSection.set(value as PostSection);
   }
 
   protected onChangeComment(event: Event): void {
     this.changeComment.set((event.target as HTMLTextAreaElement).value);
   }
 
-  protected onFeedbackSection(event: Event): void {
-    this.feedbackSection.set((event.target as HTMLSelectElement).value as PostSection);
+  protected onFeedbackSection(value: string): void {
+    this.feedbackSection.set(value as PostSection);
   }
 
   protected onFeedbackMessage(event: Event): void {

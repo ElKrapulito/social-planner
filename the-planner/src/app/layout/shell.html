@@ -15,23 +15,26 @@
         aria-label="Toggle navigation"
         (click)="mobileNavOpen.set(!mobileNavOpen())"
       >
-        <i class="bi" [class.bi-list]="!mobileNavOpen()" [class.bi-x-lg]="mobileNavOpen()" aria-hidden="true"></i>
+        <i
+          class="bi"
+          [class.bi-list]="!mobileNavOpen()"
+          [class.bi-x-lg]="mobileNavOpen()"
+          aria-hidden="true"
+        ></i>
       </button>
     </div>
 
     <div class="sidebar__workspace">
       <p class="sidebar__label">Workspace</p>
       @if (store.current(); as current) {
-        <select
+        <lib-select
           class="workspace-select"
-          aria-label="Switch workspace"
+          size="sm"
+          ariaLabel="Switch workspace"
+          [options]="workspaceOptions()"
           [value]="current.workspace.id"
-          (change)="selectWorkspace($event)"
-        >
-          @for (entry of store.workspaces(); track entry.workspace.id) {
-            <option [value]="entry.workspace.id" [selected]="entry.workspace.id === current.workspace.id">{{ entry.workspace.name }}</option>
-          }
-        </select>
+          (valueChange)="selectWorkspace($event)"
+        />
         <div class="sidebar__workspace-meta">
           <lib-badge tone="highlight" size="sm">{{ roleLabel() }}</lib-badge>
           @if (current.isSuperadmin) {
@@ -123,7 +126,11 @@
       label="Workspace name"
       hint="An organization, a client, or a brand."
       required
-      [error]="workspaceForm.controls.name.invalid && workspaceForm.controls.name.touched ? 'Give the workspace a name.' : ''"
+      [error]="
+        workspaceForm.controls.name.invalid && workspaceForm.controls.name.touched
+          ? 'Give the workspace a name.'
+          : ''
+      "
     >
       <input libFieldControl formControlName="name" placeholder="Northlight Studio" />
     </lib-field>
@@ -157,10 +164,19 @@
 
 <div class="toasts" aria-live="polite" aria-atomic="false">
   @for (toast of toasts.toasts(); track toast.id) {
-    <div class="toast" [class.toast--error]="toast.tone === 'error'" [class.toast--success]="toast.tone === 'success'">
+    <div
+      class="toast"
+      [class.toast--error]="toast.tone === 'error'"
+      [class.toast--success]="toast.tone === 'success'"
+    >
       <span class="toast__mark" aria-hidden="true"></span>
       <span class="toast__message">{{ toast.message }}</span>
-      <button type="button" class="toast__close" aria-label="Dismiss" (click)="toasts.dismiss(toast.id)">
+      <button
+        type="button"
+        class="toast__close"
+        aria-label="Dismiss"
+        (click)="toasts.dismiss(toast.id)"
+      >
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
     </div>

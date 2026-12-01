@@ -261,14 +261,8 @@
   font-size: 0.7rem;
 }
 
-.status-filter select {
-  padding: 0.25rem 1.2rem 0.25rem 0.4rem;
-  font-family: var(--font-body);
-  font-size: 0.68rem;
-  color: var(--text);
-  background: var(--field-bg);
-  border: 1.5px solid var(--text);
-  border-radius: var(--radius-sm);
+.status-filter .status-select {
+  width: 10.5rem;
 }
 
 .reset-filter,
