@@ -47,16 +47,13 @@
             [style.top.px]="postTop(post)"
             [style.left.px]="4 + index * 7"
             [style.z-index]="5 + index"
-            [attr.title]="caption(post.caption)"
+            [attr.title]="eventLabel(post)"
             (click)="postSelected.emit(post); $event.stopPropagation()"
           >
-            @if (post.media[0]; as media) {
-              <span
-                class="tg-event__thumb"
-                [class.tg-event__thumb--video]="media.mimeType.startsWith('video/')"
-              >
+            <span class="tg-event__media">
+              @if (post.media[0]; as media) {
                 @if (media.mimeType.startsWith('video/')) {
-                  <i class="bi bi-play-fill" aria-hidden="true"></i>
+                  <i class="bi bi-play-fill tg-event__play" aria-hidden="true"></i>
                 } @else {
                   <img
                     [src]="media.url"
@@ -65,15 +62,23 @@
                     decoding="async"
                   />
                 }
-              </span>
-            }
-            <span class="tg-event__body">
-              <span class="tg-event__meta">
-                <span class="tg-event__time">{{ timeOf(post) }}</span>
-                <span class="tg-event__platform">{{ platformShort(post) }}</span>
-              </span>
-              <span class="tg-event__caption">{{ caption(post.caption) }}</span>
+              } @else {
+                <i class="bi bi-image tg-event__fallback" aria-hidden="true"></i>
+              }
             </span>
+
+            @if (days().length === 1) {
+              <span class="tg-event__scrim" aria-hidden="true"></span>
+              <span class="tg-event__content">
+                <span class="tg-event__meta">
+                  <span class="tg-event__time">{{ timeOf(post) }}</span>
+                  <span class="tg-event__platform">{{ platformShort(post) }}</span>
+                </span>
+                <span class="tg-event__caption">{{ caption(post.caption) }}</span>
+              </span>
+            } @else {
+              <span class="visually-hidden">{{ eventLabel(post) }}</span>
+            }
           </button>
         }
       </div>

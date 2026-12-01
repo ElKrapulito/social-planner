@@ -56,7 +56,7 @@ export class TimeGrid {
     const minutes = date.getHours() * 60 + date.getMinutes();
     const start = START_HOUR * 60;
     const offset = ((minutes - start) / 60) * HOUR_HEIGHT;
-    const reserved = this.days().length === 1 ? 130 : 50;
+    const reserved = this.days().length === 1 ? 250 : 115;
     return Math.max(2, Math.min(this.gridHeight - reserved, offset));
   }
 
@@ -74,6 +74,10 @@ export class TimeGrid {
 
   protected addLabel(day: Date): string {
     return $localize`:@@calendar.addPost:Add a post on ${formatDayLong(day)}`;
+  }
+
+  protected eventLabel(post: Post): string {
+    return `${this.timeOf(post)} · ${this.platformShort(post)} · ${this.caption(post.caption)}`;
   }
 
   protected isToday(day: Date): boolean {
