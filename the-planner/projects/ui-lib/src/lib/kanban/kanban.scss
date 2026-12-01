@@ -12,7 +12,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(14rem, 16rem);
   gap: var(--space-3);
-  align-items: start;
+  align-items: stretch;
   padding: 0.15rem 0.15rem var(--space-3);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -32,8 +32,9 @@
 
 .kanban__column {
   display: grid;
+  align-content: start;
   gap: var(--space-2);
-  min-height: 14rem;
+  min-height: clamp(26rem, calc(100dvh - 22rem), 46rem);
   padding: var(--space-2);
   background: var(--field-bg);
   border: var(--line) solid var(--text);
@@ -109,6 +110,7 @@
 
 .kanban__list {
   display: grid;
+  align-content: start;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
