@@ -7,6 +7,7 @@ export * from './checkbox';
 export * from './dialog';
 export * from './field';
 export * from './field-control';
+export * from './kanban';
 export * from './reveal';
 export * from './section-heading';
 export * from './select';

@@ -22,6 +22,12 @@ export const routes: Routes = [
           import('./features/calendar/calendar-page').then((module) => module.CalendarPage),
       },
       {
+        path: 'board',
+        title: $localize`:@@route.board:Board · The Planner`,
+        loadComponent: () =>
+          import('./features/board/board-page').then((module) => module.BoardPage),
+      },
+      {
         path: 'approvals',
         title: $localize`:@@route.approvals:Approvals · The Planner`,
         loadComponent: () =>

@@ -62,6 +62,7 @@ The compiled theme is copied to `dist/ui-lib/styles` and exported as
 | `Field`          | `lib-field`                                                                      | Label, hint and error wrapper with automatic ARIA wiring.                            |
 | `FieldControl`   | `input[libFieldControl]`, `textarea[libFieldControl]`, `select[libFieldControl]` | Styles a native control and connects it to `lib-field`.                              |
 | `Select`         | `lib-select`                                                                     | Paper listbox with custom popup, keyboard support and `ControlValueAccessor`.        |
+| `KanbanBoard`    | `lib-kanban-board`                                                               | Reusable column board with data-driven cards and optional native drag-and-drop.      |
 | `Checkbox`       | `lib-checkbox`                                                                   | Checkbox with a projected label and `ControlValueAccessor`.                          |
 | `Switch`         | `lib-switch`                                                                     | Pill switch with a projected label and `ControlValueAccessor`.                       |
 | `Avatar`         | `lib-avatar`                                                                     | Image avatar with initials fallback, tones and sizes.                                |
@@ -166,6 +167,46 @@ Options accept `value`, `label`, an optional Bootstrap Icons `icon`, and
 `disabled`. The popup supports arrow keys, Home/End, Enter/Space, Escape,
 outside-click dismissal and automatic flip above the trigger near the viewport
 edge. Use `size="sm"` for toolbar and sidebar dropdowns.
+
+### Kanban board
+
+`lib-kanban-board` is a data-driven column board that can be reused for posts,
+tasks, campaigns or any other card collection:
+
+```ts
+readonly columns: KanbanColumn[] = [
+  {
+    id: 'monday',
+    title: 'Monday',
+    cards: [
+      {
+        id: 'card-1',
+        title: 'Plan the winter campaign',
+        subtitle: 'Dec 1 · 09:00',
+        meta: 'Maya · IG',
+        imageUrl: '/media/poster.jpg',
+        badge: { label: 'Scheduled', tone: 'secondary' },
+      },
+    ],
+  },
+];
+```
+
+```html
+<lib-kanban-board
+  [columns]="columns"
+  [dragEnabled]="false"
+  emptyText="No items"
+  boardLabel="Campaign board"
+  (cardSelected)="openCard($event)"
+  (cardMoved)="moveCard($event)"
+/>
+```
+
+Cards are rendered as buttons and emit `cardSelected`. Set
+`[dragEnabled]="true"` to make cards draggable; dropping a card on another column
+emits `cardMoved` with the `KanbanMoveEvent` payload, and the consumer owns the
+data update. Drag-and-drop is disabled by default.
 
 ### Dialog
 

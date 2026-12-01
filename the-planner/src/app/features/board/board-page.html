@@ -1,0 +1,85 @@
+<header class="board-head">
+  <div>
+    <p class="board-head__kicker" i18n="@@board.kicker">Weekday board</p>
+    <h1 i18n="@@board.title">Board</h1>
+    <p class="board-head__lead" i18n="@@board.lead">
+      Scheduled posts for the selected month, grouped by weekday and sorted by publishing time.
+    </p>
+  </div>
+  <span class="board-head__count" i18n="@@board.scheduledCount">
+    {{ totalCards() }} scheduled
+  </span>
+</header>
+
+<section class="board-filters" i18n-aria-label="@@board.filters" aria-label="Board filters">
+  <div class="board-filter">
+    <span>{{ monthLabel }}</span>
+    <lib-select
+      size="sm"
+      [ariaLabel]="monthLabel"
+      [options]="monthOptions"
+      [value]="selectedMonth().toString()"
+      (valueChange)="onMonthChange($event)"
+    />
+  </div>
+
+  <div class="board-filter">
+    <span>{{ yearLabel }}</span>
+    <lib-select
+      size="sm"
+      [ariaLabel]="yearLabel"
+      [options]="yearOptions()"
+      [value]="selectedYear().toString()"
+      (valueChange)="onYearChange($event)"
+    />
+  </div>
+
+  <div class="board-filter board-filter--status">
+    <span>{{ statusLabel }}</span>
+    <lib-select
+      size="sm"
+      [ariaLabel]="statusLabel"
+      [options]="statusOptions"
+      [value]="statusFilter()"
+      (valueChange)="onStatusChange($event)"
+    />
+  </div>
+</section>
+
+@if (error()) {
+  <lib-alert tone="error" title="Board unavailable" i18n-title="@@board.unavailable">
+    {{ error() }}
+    <button libButton size="sm" variant="ghost" (click)="load()">
+      <ng-container i18n="@@common.retry">Retry</ng-container>
+    </button>
+  </lib-alert>
+}
+
+@if (loading()) {
+  <div class="board-loading">
+    <lib-spinner label="Loading board" i18n-label="@@board.loading"></lib-spinner>
+    <span i18n="@@board.loadingText">Building the board…</span>
+  </div>
+} @else {
+  <!-- Drag-and-drop is implemented by lib-kanban-board but intentionally disabled for posts. -->
+  <lib-kanban-board
+    [columns]="columns()"
+    [dragEnabled]="false"
+    [emptyText]="emptyColumnLabel"
+    [boardLabel]="boardLabel"
+    (cardSelected)="openDetail($event)"
+  />
+}
+
+<app-composer-dialog
+  [(open)]="composerOpen"
+  [post]="editingPost()"
+  (saved)="composerSaved($event)"
+/>
+
+<app-post-detail-dialog
+  [(open)]="detailOpen"
+  [post]="selectedPost()"
+  (changed)="detailChanged($event)"
+  (editRequested)="editFromDetail($event)"
+/>

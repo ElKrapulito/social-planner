@@ -1,0 +1,68 @@
+<section class="kanban" [attr.aria-label]="boardLabel()">
+  <div class="kanban__columns">
+    @for (column of columns(); track column.id) {
+      <section
+        class="kanban__column"
+        [class.kanban__column--over]="dragOverColumn() === column.id"
+        (dragover)="onDragOver(column.id, $event)"
+        (dragleave)="onDragLeave(column.id, $event)"
+        (drop)="onDrop(column.id, $event)"
+      >
+        <header class="kanban__head">
+          <div class="kanban__heading">
+            <h2>{{ column.title }}</h2>
+            @if (column.subtitle) {
+              <p>{{ column.subtitle }}</p>
+            }
+          </div>
+          <span class="kanban__count">{{ column.cards.length }}</span>
+        </header>
+
+        @if (column.cards.length === 0) {
+          <p class="kanban__empty">{{ emptyText() }}</p>
+        } @else {
+          <ul class="kanban__list" role="list">
+            @for (card of column.cards; track card.id) {
+              <li>
+                <button
+                  type="button"
+                  class="kanban-card"
+                  [attr.draggable]="dragEnabled() ? 'true' : null"
+                  (click)="selectCard(card)"
+                  (dragstart)="onDragStart(card, column.id, $event)"
+                  (dragend)="onDragEnd()"
+                >
+                  @if (card.imageUrl) {
+                    <span class="kanban-card__media">
+                      <img [src]="card.imageUrl" [alt]="card.imageAlt ?? ''" loading="lazy" />
+                    </span>
+                  }
+
+                  <span class="kanban-card__body">
+                    <span class="kanban-card__top">
+                      @if (card.badge; as badge) {
+                        <lib-badge [tone]="badge.tone" size="sm" dot>
+                          {{ badge.label }}
+                        </lib-badge>
+                      }
+                      @if (dragEnabled()) {
+                        <span class="kanban-card__grip" aria-hidden="true">⋮⋮</span>
+                      }
+                    </span>
+                    <span class="kanban-card__title">{{ card.title }}</span>
+                    @if (card.subtitle) {
+                      <span class="kanban-card__subtitle">{{ card.subtitle }}</span>
+                    }
+                    @if (card.meta) {
+                      <span class="kanban-card__meta">{{ card.meta }}</span>
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+</section>

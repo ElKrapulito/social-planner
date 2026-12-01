@@ -9,6 +9,7 @@ export const ES_TRANSLATIONS: Record<string, string> = {
   // Routes
   'route.login': 'Iniciar sesión · The Planner',
   'route.calendar': 'Calendario · The Planner',
+  'route.board': 'Tablero · The Planner',
   'route.approvals': 'Aprobaciones · The Planner',
   'route.metrics': 'Métricas · The Planner',
   'route.people': 'Personas · The Planner',
@@ -33,6 +34,7 @@ export const ES_TRANSLATIONS: Record<string, string> = {
 
   // Navigation and shell
   'nav.calendar': 'Calendario',
+  'nav.board': 'Tablero',
   'nav.approvals': 'Aprobaciones',
   'nav.metrics': 'Métricas',
   'nav.people': 'Personas',
@@ -281,6 +283,24 @@ export const ES_TRANSLATIONS: Record<string, string> = {
   'calendar.openDay': 'Abrir {$PH}',
   'calendar.addPost': 'Añadir una publicación el {$PH}',
   'calendar.time': 'HORA',
+
+  // Board
+  'board.kicker': 'Tablero semanal',
+  'board.title': 'Tablero',
+  'board.lead':
+    'Publicaciones programadas del mes seleccionado, agrupadas por día de la semana y ordenadas por hora de publicación.',
+  'board.month': 'Mes',
+  'board.year': 'Año',
+  'board.status': 'Estado',
+  'board.allStatuses': 'Todos los estados',
+  'board.emptyColumn': 'Sin publicaciones',
+  'board.boardLabel': 'Tablero de contenido',
+  'board.filters': 'Filtros del tablero',
+  'board.scheduledCount': '{$INTERPOLATION} programadas',
+  'board.loading': 'Cargando tablero',
+  'board.loadingText': 'Construyendo el tablero…',
+  'board.unavailable': 'Tablero no disponible',
+  'board.loadError': 'No se pudo cargar el tablero. Comprueba la conexión con la API.',
 
   // People
   'people.kicker': 'Espacio de trabajo / acceso',

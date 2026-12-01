@@ -52,6 +52,7 @@ export class Shell implements OnInit {
 
   protected readonly navItems: NavItem[] = [
     { path: '/calendar', label: $localize`:@@nav.calendar:Calendar`, icon: 'bi-calendar3' },
+    { path: '/board', label: $localize`:@@nav.board:Board`, icon: 'bi-kanban' },
     { path: '/approvals', label: $localize`:@@nav.approvals:Approvals`, icon: 'bi-check2-square' },
     { path: '/analytics', label: $localize`:@@nav.metrics:Metrics`, icon: 'bi-graph-up-arrow' },
     { path: '/people', label: $localize`:@@nav.people:People`, icon: 'bi-people' },
