@@ -56,7 +56,7 @@ export class TimeGrid {
     const minutes = date.getHours() * 60 + date.getMinutes();
     const start = START_HOUR * 60;
     const offset = ((minutes - start) / 60) * HOUR_HEIGHT;
-    const reserved = this.days().length === 1 ? 84 : 40;
+    const reserved = this.days().length === 1 ? 130 : 50;
     return Math.max(2, Math.min(this.gridHeight - reserved, offset));
   }
 

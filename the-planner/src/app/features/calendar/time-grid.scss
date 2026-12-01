@@ -180,8 +180,8 @@
 }
 
 .tg-event__thumb {
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 1.75rem;
+  height: 2.35rem;
   flex: 0 0 auto;
   overflow: hidden;
   background: rgb(32 43 41 / 0.15);
@@ -204,11 +204,11 @@
 }
 
 .tg-event__thumb--video .bi {
-  font-size: 0.8rem;
+  font-size: 1rem;
 }
 
 .tg--single .tg-event__thumb--video .bi {
-  font-size: 1.35rem;
+  font-size: 1.8rem;
 }
 
 .tg-event__body {
@@ -253,14 +253,14 @@
   width: auto;
   max-width: calc(100% - 8px);
   align-items: flex-start;
-  gap: 0.55rem;
-  min-height: 4.5rem;
-  padding: 0.45rem 0.55rem;
+  gap: 0.65rem;
+  min-height: 6.4rem;
+  padding: 0.55rem 0.65rem;
 }
 
 .tg--single .tg-event__thumb {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 4.5rem;
+  height: 6rem;
   border-width: 2px;
   border-radius: 6px;
 }
