@@ -8,6 +8,7 @@ import {
   formatTime,
   isSameDay,
   postCaption,
+  postMediaAlt,
 } from '../posts/post-utils';
 
 const START_HOUR = 6;
@@ -35,6 +36,7 @@ export class TimeGrid {
   );
   protected readonly gridHeight = (END_HOUR - START_HOUR) * HOUR_HEIGHT;
   protected readonly caption = postCaption;
+  protected readonly mediaAlt = postMediaAlt;
   protected readonly gridColumns = computed(
     () => `3.25rem repeat(${this.days().length}, minmax(7rem, 1fr))`,
   );
@@ -54,7 +56,8 @@ export class TimeGrid {
     const minutes = date.getHours() * 60 + date.getMinutes();
     const start = START_HOUR * 60;
     const offset = ((minutes - start) / 60) * HOUR_HEIGHT;
-    return Math.max(2, Math.min(this.gridHeight - 28, offset));
+    const reserved = this.days().length === 1 ? 84 : 40;
+    return Math.max(2, Math.min(this.gridHeight - reserved, offset));
   }
 
   protected timeOf(post: Post): string {

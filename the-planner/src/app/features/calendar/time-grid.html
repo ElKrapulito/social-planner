@@ -50,9 +50,30 @@
             [attr.title]="caption(post.caption)"
             (click)="postSelected.emit(post); $event.stopPropagation()"
           >
-            <span class="tg-event__time">{{ timeOf(post) }}</span>
-            <span class="tg-event__platform">{{ platformShort(post) }}</span>
-            <span class="tg-event__caption">{{ caption(post.caption) }}</span>
+            @if (post.media[0]; as media) {
+              <span
+                class="tg-event__thumb"
+                [class.tg-event__thumb--video]="media.mimeType.startsWith('video/')"
+              >
+                @if (media.mimeType.startsWith('video/')) {
+                  <i class="bi bi-play-fill" aria-hidden="true"></i>
+                } @else {
+                  <img
+                    [src]="media.url"
+                    [alt]="mediaAlt(media.altText)"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                }
+              </span>
+            }
+            <span class="tg-event__body">
+              <span class="tg-event__meta">
+                <span class="tg-event__time">{{ timeOf(post) }}</span>
+                <span class="tg-event__platform">{{ platformShort(post) }}</span>
+              </span>
+              <span class="tg-event__caption">{{ caption(post.caption) }}</span>
+            </span>
           </button>
         }
       </div>
