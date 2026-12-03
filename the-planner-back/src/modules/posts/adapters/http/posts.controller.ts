@@ -9,7 +9,18 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../../../../shared/adapters/http/current-user.decorator.js';
 import type { User } from '../../../users/domain/user.js';
-import { PostsService } from '../../application/posts.service.js';
+import { AddPostFeedbackUseCase } from '../../application/use-cases/add-post-feedback.use-case.js';
+import { ApprovePostUseCase } from '../../application/use-cases/approve-post.use-case.js';
+import { CreatePostUseCase } from '../../application/use-cases/create-post.use-case.js';
+import { GetPostUseCase } from '../../application/use-cases/get-post.use-case.js';
+import { ListPostsUseCase } from '../../application/use-cases/list-posts.use-case.js';
+import { PublishPostNowUseCase } from '../../application/use-cases/publish-post-now.use-case.js';
+import { RequestPostChangesUseCase } from '../../application/use-cases/request-post-changes.use-case.js';
+import { ResolvePostFeedbackUseCase } from '../../application/use-cases/resolve-post-feedback.use-case.js';
+import { SchedulePostUseCase } from '../../application/use-cases/schedule-post.use-case.js';
+import { SubmitPostUseCase } from '../../application/use-cases/submit-post.use-case.js';
+import { UpdatePostUseCase } from '../../application/use-cases/update-post.use-case.js';
+import { PostPresenter } from './presenters/post.presenter.js';
 import {
   addFeedbackSchema,
   approvePostSchema,
@@ -29,110 +40,171 @@ import {
 
 @Controller('workspaces/:workspaceId/posts')
 export class PostsController {
-  constructor(private readonly posts: PostsService) {}
+  constructor(
+    private readonly listPosts: ListPostsUseCase,
+    private readonly getPost: GetPostUseCase,
+    private readonly createPost: CreatePostUseCase,
+    private readonly updatePost: UpdatePostUseCase,
+    private readonly submitPost: SubmitPostUseCase,
+    private readonly approvePost: ApprovePostUseCase,
+    private readonly requestChanges: RequestPostChangesUseCase,
+    private readonly schedulePost: SchedulePostUseCase,
+    private readonly publishNow: PublishPostNowUseCase,
+    private readonly addFeedback: AddPostFeedbackUseCase,
+    private readonly resolveFeedback: ResolvePostFeedbackUseCase,
+    private readonly presenter: PostPresenter,
+  ) {}
 
   @Get()
-  list(
+  async list(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Query({ schema: listPostsQuerySchema }) query: ListPostsQuery,
   ) {
-    return this.posts.list(user, workspaceId, query);
+    const posts = await this.listPosts.execute(user, {
+      workspaceId,
+      ...query,
+    });
+    return posts.map((post) => this.presenter.toResponse(post));
   }
 
   @Post()
-  create(
+  async create(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Body({ schema: createPostSchema }) body: CreatePostDto,
   ) {
-    return this.posts.create(user, workspaceId, body);
+    const post = await this.createPost.execute(user, {
+      workspaceId,
+      ...body,
+    });
+    return this.presenter.toResponse(post);
   }
 
   @Get(':postId')
-  get(
+  async get(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
   ) {
-    return this.posts.get(user, workspaceId, postId);
+    const post = await this.getPost.execute(user, workspaceId, postId);
+    return this.presenter.toResponse(post);
   }
 
   @Patch(':postId')
-  update(
+  async update(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
     @Body({ schema: updatePostSchema }) body: UpdatePostDto,
   ) {
-    return this.posts.update(user, workspaceId, postId, body);
+    const post = await this.updatePost.execute(user, {
+      workspaceId,
+      postId,
+      ...body,
+    });
+    return this.presenter.toResponse(post);
   }
 
   @Post(':postId/submit')
-  submit(
+  async submit(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
   ) {
-    return this.posts.submit(user, workspaceId, postId);
+    const post = await this.submitPost.execute(user, workspaceId, postId);
+    return this.presenter.toResponse(post);
   }
 
   @Post(':postId/approve')
-  approve(
+  async approve(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
     @Body({ schema: approvePostSchema }) body: ApprovePostDto,
   ) {
-    return this.posts.approve(user, workspaceId, postId, body.comment);
+    const post = await this.approvePost.execute(
+      user,
+      workspaceId,
+      postId,
+      body.comment,
+    );
+    return this.presenter.toResponse(post);
   }
 
   @Post(':postId/request-changes')
-  requestChanges(
+  async requestPostChanges(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
     @Body({ schema: requestChangesSchema }) body: RequestChangesDto,
   ) {
-    return this.posts.requestChanges(user, workspaceId, postId, body.comment, body.section);
+    const post = await this.requestChanges.execute(
+      user,
+      workspaceId,
+      postId,
+      body.comment,
+      body.section,
+    );
+    return this.presenter.toResponse(post);
   }
 
   @Post(':postId/schedule')
-  schedule(
+  async schedule(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
     @Body({ schema: schedulePostSchema }) body: SchedulePostDto,
   ) {
-    return this.posts.schedule(user, workspaceId, postId, body.scheduledAt);
+    const post = await this.schedulePost.execute(
+      user,
+      workspaceId,
+      postId,
+      body.scheduledAt,
+    );
+    return this.presenter.toResponse(post);
   }
 
   @Post(':postId/publish')
-  publish(
+  async publish(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
   ) {
-    return this.posts.publishNow(user, workspaceId, postId);
+    const post = await this.publishNow.execute(user, workspaceId, postId);
+    return this.presenter.toResponse(post);
   }
 
   @Post(':postId/feedback')
-  feedback(
+  async feedback(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
     @Body({ schema: addFeedbackSchema }) body: AddFeedbackDto,
   ) {
-    return this.posts.addFeedback(user, workspaceId, postId, body.section, body.message);
+    const post = await this.addFeedback.execute(
+      user,
+      workspaceId,
+      postId,
+      body.section,
+      body.message,
+    );
+    return this.presenter.toResponse(post);
   }
 
   @Post(':postId/feedback/:feedbackId/resolve')
-  resolveFeedback(
+  async resolve(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('postId') postId: string,
     @Param('feedbackId') feedbackId: string,
   ) {
-    return this.posts.resolveFeedback(user, workspaceId, postId, feedbackId);
+    const post = await this.resolveFeedback.execute(
+      user,
+      workspaceId,
+      postId,
+      feedbackId,
+    );
+    return this.presenter.toResponse(post);
   }
 }

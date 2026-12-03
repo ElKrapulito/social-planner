@@ -19,20 +19,48 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 export const ALL_PERMISSIONS: Permission[] = [...PERMISSIONS];
 
-export const PERMISSION_CATALOG: Array<{ permission: Permission; label: string; group: string }> = [
+export const PERMISSION_CATALOG: Array<{
+  permission: Permission;
+  label: string;
+  group: string;
+}> = [
   { permission: 'posts:view', label: 'View posts', group: 'Posts' },
   { permission: 'posts:create', label: 'Create posts', group: 'Posts' },
   { permission: 'posts:edit', label: 'Edit posts', group: 'Posts' },
   { permission: 'posts:submit', label: 'Submit for approval', group: 'Posts' },
-  { permission: 'posts:approve', label: 'Approve or request changes', group: 'Posts' },
-  { permission: 'posts:publish', label: 'Schedule and publish', group: 'Posts' },
+  {
+    permission: 'posts:approve',
+    label: 'Approve or request changes',
+    group: 'Posts',
+  },
+  {
+    permission: 'posts:publish',
+    label: 'Schedule and publish',
+    group: 'Posts',
+  },
   { permission: 'media:upload', label: 'Upload media', group: 'Content' },
   { permission: 'feedback:create', label: 'Give feedback', group: 'Content' },
-  { permission: 'feedback:resolve', label: 'Resolve feedback', group: 'Content' },
+  {
+    permission: 'feedback:resolve',
+    label: 'Resolve feedback',
+    group: 'Content',
+  },
   { permission: 'members:manage', label: 'Manage members', group: 'Workspace' },
-  { permission: 'roles:manage', label: 'Manage permission groups', group: 'Workspace' },
-  { permission: 'social:manage', label: 'Link social accounts', group: 'Workspace' },
-  { permission: 'workspace:manage', label: 'Manage workspace settings', group: 'Workspace' },
+  {
+    permission: 'roles:manage',
+    label: 'Manage permission groups',
+    group: 'Workspace',
+  },
+  {
+    permission: 'social:manage',
+    label: 'Link social accounts',
+    group: 'Workspace',
+  },
+  {
+    permission: 'workspace:manage',
+    label: 'Manage workspace settings',
+    group: 'Workspace',
+  },
   { permission: 'analytics:view', label: 'View analytics', group: 'Analytics' },
 ];
 
@@ -45,7 +73,8 @@ export interface DefaultGroup {
 export const DEFAULT_GROUPS: DefaultGroup[] = [
   {
     name: 'Managers',
-    description: 'Full control over the workspace, its people and its publishing queue.',
+    description:
+      'Full control over the workspace, its people and its publishing queue.',
     permissions: ALL_PERMISSIONS,
   },
   {
@@ -63,7 +92,8 @@ export const DEFAULT_GROUPS: DefaultGroup[] = [
   },
   {
     name: 'Approvers',
-    description: 'Review posts, approve them, request changes and publish approved work.',
+    description:
+      'Review posts, approve them, request changes and publish approved work.',
     permissions: [
       'posts:view',
       'posts:approve',
@@ -77,6 +107,12 @@ export const DEFAULT_GROUPS: DefaultGroup[] = [
     name: 'Viewers',
     description: 'Read-only access to the calendar and reports.',
     permissions: ['posts:view', 'analytics:view'],
+  },
+  {
+    name: 'Workers',
+    description:
+      'Baseline workspace access for accounts assigned from the admin console. Capabilities come from their tenant role.',
+    permissions: [],
   },
 ];
 

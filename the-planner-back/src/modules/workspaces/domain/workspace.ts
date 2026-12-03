@@ -10,11 +10,13 @@ export interface Membership {
 
 export interface WorkspaceProps {
   id: string;
+  tenantId: string | null;
   name: string;
   slug: string;
   description: string;
   ownerId: string;
   memberships: Membership[];
+  managerIds: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -31,16 +33,19 @@ export const slugify = (value: string): string =>
 
 export class Workspace {
   id: string;
+  tenantId: string | null;
   name: string;
   slug: string;
   description: string;
   ownerId: string;
   memberships: Membership[];
+  managerIds: string[];
   createdAt: Date;
   updatedAt: Date;
 
   constructor(props: WorkspaceProps) {
     this.id = props.id;
+    this.tenantId = props.tenantId ?? null;
     this.name = props.name;
     this.slug = props.slug;
     this.description = props.description;
@@ -49,19 +54,54 @@ export class Workspace {
       ...membership,
       addedAt: new Date(membership.addedAt),
     }));
+    this.managerIds = [...new Set(props.managerIds ?? [])];
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
   }
 
   membershipFor(userId: string): Membership | null {
-    return this.memberships.find((membership) => membership.userId === userId) ?? null;
+    return (
+      this.memberships.find((membership) => membership.userId === userId) ??
+      null
+    );
   }
 
   isOwner(userId: string): boolean {
     return this.ownerId === userId;
   }
 
-  addMember(userId: string, groupId: string, addedBy: string, at = new Date()): Membership {
+  isManager(userId: string): boolean {
+    return this.isOwner(userId) || this.managerIds.includes(userId);
+  }
+
+  addManager(userId: string, at = new Date()): void {
+    if (this.isOwner(userId) || this.managerIds.includes(userId)) {
+      return;
+    }
+    this.managerIds.push(userId);
+    this.updatedAt = at;
+  }
+
+  removeManager(userId: string, at = new Date()): void {
+    if (this.isOwner(userId)) {
+      throw conflict('The workspace owner is always a manager.');
+    }
+    const before = this.managerIds.length;
+    this.managerIds = this.managerIds.filter(
+      (managerId) => managerId !== userId,
+    );
+    if (this.managerIds.length === before) {
+      throw notFound('Workspace manager');
+    }
+    this.updatedAt = at;
+  }
+
+  addMember(
+    userId: string,
+    groupId: string,
+    addedBy: string,
+    at = new Date(),
+  ): Membership {
     if (this.membershipFor(userId)) {
       throw conflict('That person is already a member of this workspace.');
     }
@@ -85,7 +125,9 @@ export class Workspace {
       throw conflict('The workspace owner cannot be removed.');
     }
     const before = this.memberships.length;
-    this.memberships = this.memberships.filter((membership) => membership.userId !== userId);
+    this.memberships = this.memberships.filter(
+      (membership) => membership.userId !== userId,
+    );
     if (this.memberships.length === before) {
       throw notFound('Member');
     }
@@ -107,18 +149,26 @@ export class Workspace {
     description?: string;
     ownerId: string;
     ownerGroupId: string;
+    tenantId?: string | null;
   }): Workspace {
     const now = new Date();
     const slug = `${slugify(input.name)}-${newId().slice(0, 6)}`;
     return new Workspace({
       id: newId(),
+      tenantId: input.tenantId ?? null,
       name: input.name.trim(),
       slug,
       description: input.description?.trim() ?? '',
       ownerId: input.ownerId,
       memberships: [
-        { userId: input.ownerId, groupId: input.ownerGroupId, addedAt: now, addedBy: input.ownerId },
+        {
+          userId: input.ownerId,
+          groupId: input.ownerGroupId,
+          addedAt: now,
+          addedBy: input.ownerId,
+        },
       ],
+      managerIds: [],
       createdAt: now,
       updatedAt: now,
     });

@@ -10,7 +10,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { CurrentUser } from '../../../../shared/adapters/http/current-user.decorator.js';
 import type { User } from '../../../users/domain/user.js';
-import { PostsService } from '../../application/posts.service.js';
+import { UploadPostMediaUseCase } from '../../application/use-cases/upload-post-media.use-case.js';
+import { MediaPresenter } from './presenters/media.presenter.js';
 
 const ACCEPTED_MEDIA = new Set([
   'image/jpeg',
@@ -25,7 +26,10 @@ const ACCEPTED_MEDIA = new Set([
 
 @Controller('workspaces/:workspaceId/media')
 export class MediaController {
-  constructor(private readonly posts: PostsService) {}
+  constructor(
+    private readonly uploadMedia: UploadPostMediaUseCase,
+    private readonly presenter: MediaPresenter,
+  ) {}
 
   @Post()
   @UseInterceptors(
@@ -34,7 +38,7 @@ export class MediaController {
       limits: { fileSize: 15 * 1024 * 1024 },
     }),
   )
-  upload(
+  async upload(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @UploadedFile() file: Express.Multer.File | undefined,
@@ -43,14 +47,17 @@ export class MediaController {
       throw new BadRequestException('Attach a file in the "file" field.');
     }
     if (!ACCEPTED_MEDIA.has(file.mimetype)) {
-      throw new BadRequestException('Use a JPG, PNG, WebP, GIF, AVIF, MP4, WebM or MOV file.');
+      throw new BadRequestException(
+        'Use a JPG, PNG, WebP, GIF, AVIF, MP4, WebM or MOV file.',
+      );
     }
 
-    return this.posts.uploadMedia(user, workspaceId, {
+    const media = await this.uploadMedia.execute(user, workspaceId, {
       buffer: file.buffer,
       filename: file.originalname,
       mimeType: file.mimetype,
       size: file.size,
     });
+    return this.presenter.toResponse(media);
   }
 }

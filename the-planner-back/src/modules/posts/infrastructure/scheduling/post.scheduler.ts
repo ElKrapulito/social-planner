@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
-import { PostsService } from './posts.service.js';
+import { PublishDuePostsUseCase } from '../../application/use-cases/publish-due-posts.use-case.js';
 
 /**
  * Driving adapter that wakes up every 30 seconds and publishes any scheduled
@@ -12,7 +12,7 @@ export class PostScheduler implements OnApplicationBootstrap {
   private readonly logger = new Logger(PostScheduler.name);
   private running = false;
 
-  constructor(private readonly posts: PostsService) {}
+  constructor(private readonly publishDuePosts: PublishDuePostsUseCase) {}
 
   async onApplicationBootstrap(): Promise<void> {
     await this.tick();
@@ -25,7 +25,7 @@ export class PostScheduler implements OnApplicationBootstrap {
     }
     this.running = true;
     try {
-      const published = await this.posts.publishDuePosts();
+      const published = await this.publishDuePosts.execute();
       if (published > 0) {
         this.logger.log(`Published ${published} scheduled post(s).`);
       }

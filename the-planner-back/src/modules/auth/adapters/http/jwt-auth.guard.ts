@@ -15,6 +15,8 @@ interface TokenPayload {
   sub: string;
   email: string;
   role: string;
+  /** Session version at signing time. Tokens issued before this existed are version 0. */
+  sv?: number;
 }
 
 @Injectable()
@@ -34,7 +36,9 @@ export class JwtAuthGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest<Request & { user?: User }>();
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: User }>();
     const header = request.headers.authorization;
     if (!header?.startsWith('Bearer ')) {
       throw new UnauthorizedException('Sign in to continue.');
@@ -45,6 +49,11 @@ export class JwtAuthGuard implements CanActivate {
       const user = await this.users.getById(payload.sub);
       if (!user.active) {
         throw new UnauthorizedException('This account is disabled.');
+      }
+      if ((payload.sv ?? 0) !== user.sessionVersion) {
+        throw new UnauthorizedException(
+          'Your session is no longer valid. Sign in again.',
+        );
       }
       request.user = user;
       return true;

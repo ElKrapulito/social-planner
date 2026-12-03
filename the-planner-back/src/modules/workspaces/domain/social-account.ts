@@ -69,19 +69,6 @@ export class SocialAccount {
     this.updatedAt = at;
   }
 
-  toPublic() {
-    return {
-      id: this.id,
-      workspaceId: this.workspaceId,
-      platform: this.platform,
-      handle: this.handle,
-      displayName: this.displayName,
-      status: this.status,
-      connectedBy: this.connectedBy,
-      createdAt: this.createdAt,
-      updatedAt: this.updatedAt,
-    };
-  }
 
   static create(input: {
     workspaceId: string;

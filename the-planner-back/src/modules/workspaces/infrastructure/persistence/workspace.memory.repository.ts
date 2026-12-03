@@ -22,9 +22,17 @@ export class InMemoryWorkspaceRepository implements WorkspaceRepositoryPort {
       .map(fromWorkspaceDocument);
   }
 
-  async findForUser(userId: string): Promise<Workspace[]> {
+  async findForUser(
+    userId: string,
+    tenantId?: string | null,
+  ): Promise<Workspace[]> {
     return [...this.workspaces.values()]
-      .filter((doc) => doc.memberships.some((membership) => membership.userId === userId))
+      .filter(
+        (doc) =>
+          (tenantId ? doc.tenantId === tenantId : false) ||
+          doc.managerIds.includes(userId) ||
+          doc.memberships.some((membership) => membership.userId === userId),
+      )
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .map(fromWorkspaceDocument);
   }

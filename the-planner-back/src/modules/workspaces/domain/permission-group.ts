@@ -1,5 +1,5 @@
 import { newId } from '../../../shared/domain/id.js';
-import { ALL_PERMISSIONS, isPermission, type Permission } from './permission.js';
+import { isPermission, type Permission } from './permission.js';
 
 export interface PermissionGroupProps {
   id: string;
@@ -70,7 +70,7 @@ export class PermissionGroup {
       workspaceId: input.workspaceId,
       name: input.name.trim(),
       description: input.description?.trim() ?? '',
-      permissions: input.permissions.length ? [...input.permissions] as Permission[] : ALL_PERMISSIONS,
+      permissions: input.permissions as Permission[],
       system: input.system ?? false,
       createdAt: now,
       updatedAt: now,

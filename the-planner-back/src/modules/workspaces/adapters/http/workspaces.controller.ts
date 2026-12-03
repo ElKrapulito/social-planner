@@ -9,7 +9,21 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../../../../shared/adapters/http/current-user.decorator.js';
 import type { User } from '../../../users/domain/user.js';
-import { WorkspacesService } from '../../application/workspaces.service.js';
+import { AddWorkspaceMemberUseCase } from '../../application/use-cases/add-workspace-member.use-case.js';
+import { CreatePermissionGroupUseCase } from '../../application/use-cases/create-permission-group.use-case.js';
+import { CreateWorkspaceUseCase } from '../../application/use-cases/create-workspace.use-case.js';
+import { DeletePermissionGroupUseCase } from '../../application/use-cases/delete-permission-group.use-case.js';
+import { GetPermissionCatalogUseCase } from '../../application/use-cases/get-permission-catalog.use-case.js';
+import { GetWorkspaceUseCase } from '../../application/use-cases/get-workspace.use-case.js';
+import { ListPermissionGroupsUseCase } from '../../application/use-cases/list-permission-groups.use-case.js';
+import { ListWorkspaceManagersUseCase } from '../../application/use-cases/list-workspace-managers.use-case.js';
+import { ListWorkspaceMembersUseCase } from '../../application/use-cases/list-workspace-members.use-case.js';
+import { ListWorkspacesUseCase } from '../../application/use-cases/list-workspaces.use-case.js';
+import { RemoveWorkspaceMemberUseCase } from '../../application/use-cases/remove-workspace-member.use-case.js';
+import { SetWorkspaceMemberGroupUseCase } from '../../application/use-cases/set-workspace-member-group.use-case.js';
+import { UpdatePermissionGroupUseCase } from '../../application/use-cases/update-permission-group.use-case.js';
+import { UpdateWorkspaceUseCase } from '../../application/use-cases/update-workspace.use-case.js';
+import { WorkspacePresenter } from './presenters/workspace.presenter.js';
 import {
   addMemberSchema,
   createGroupSchema,
@@ -27,106 +41,163 @@ import {
 
 @Controller('workspaces')
 export class WorkspacesController {
-  constructor(private readonly workspaces: WorkspacesService) {}
+  constructor(
+    private readonly listWorkspaces: ListWorkspacesUseCase,
+    private readonly getWorkspace: GetWorkspaceUseCase,
+    private readonly createWorkspace: CreateWorkspaceUseCase,
+    private readonly updateWorkspace: UpdateWorkspaceUseCase,
+    private readonly listMembers: ListWorkspaceMembersUseCase,
+    private readonly listManagers: ListWorkspaceManagersUseCase,
+    private readonly addMember: AddWorkspaceMemberUseCase,
+    private readonly setMemberGroup: SetWorkspaceMemberGroupUseCase,
+    private readonly removeMember: RemoveWorkspaceMemberUseCase,
+    private readonly listGroups: ListPermissionGroupsUseCase,
+    private readonly createGroup: CreatePermissionGroupUseCase,
+    private readonly updateGroup: UpdatePermissionGroupUseCase,
+    private readonly deleteGroup: DeletePermissionGroupUseCase,
+    private readonly catalog: GetPermissionCatalogUseCase,
+    private readonly presenter: WorkspacePresenter,
+  ) {}
 
   @Get()
-  list(@CurrentUser() user: User) {
-    return this.workspaces.listForUser(user);
+  async list(@CurrentUser() user: User) {
+    const items = await this.listWorkspaces.execute(user);
+    return items.map((item) => this.presenter.toItem(item));
   }
 
   @Get('permissions')
   permissions() {
-    return this.workspaces.catalog();
+    return this.presenter.toCatalog(this.catalog.execute());
   }
 
   @Post()
-  create(
+  async create(
     @CurrentUser() user: User,
     @Body({ schema: createWorkspaceSchema }) body: CreateWorkspaceDto,
   ) {
-    return this.workspaces.create(user, body);
+    const item = await this.createWorkspace.execute(user, body);
+    return this.presenter.toItem(item);
   }
 
   @Get(':workspaceId')
-  get(@CurrentUser() user: User, @Param('workspaceId') workspaceId: string) {
-    return this.workspaces.get(user, workspaceId);
+  async get(
+    @CurrentUser() user: User,
+    @Param('workspaceId') workspaceId: string,
+  ) {
+    const item = await this.getWorkspace.execute(user, workspaceId);
+    return this.presenter.toItem(item);
   }
 
   @Patch(':workspaceId')
-  update(
+  async update(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Body({ schema: updateWorkspaceSchema }) body: UpdateWorkspaceDto,
   ) {
-    return this.workspaces.update(user, workspaceId, body);
+    const workspace = await this.updateWorkspace.execute(
+      user,
+      workspaceId,
+      body,
+    );
+    return this.presenter.toWorkspace(workspace);
   }
 
   @Get(':workspaceId/members')
-  members(@CurrentUser() user: User, @Param('workspaceId') workspaceId: string) {
-    return this.workspaces.listMembers(user, workspaceId);
+  async members(
+    @CurrentUser() user: User,
+    @Param('workspaceId') workspaceId: string,
+  ) {
+    const members = await this.listMembers.execute(user, workspaceId);
+    return members.map((member) => this.presenter.toMember(member));
+  }
+
+  @Get(':workspaceId/managers')
+  async managers(
+    @CurrentUser() user: User,
+    @Param('workspaceId') workspaceId: string,
+  ) {
+    const managers = await this.listManagers.execute(user, workspaceId);
+    return managers.map((manager) => this.presenter.toManager(manager));
   }
 
   @Post(':workspaceId/members')
-  addMember(
+  async addWorkspaceMember(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Body({ schema: addMemberSchema }) body: AddMemberDto,
   ) {
-    return this.workspaces.addMember(user, workspaceId, body);
+    const member = await this.addMember.execute(user, workspaceId, body);
+    return this.presenter.toMember(member);
   }
 
   @Patch(':workspaceId/members/:memberId')
-  async setMemberGroup(
+  async changeMemberGroup(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('memberId') memberId: string,
     @Body({ schema: setMemberGroupSchema }) body: SetMemberGroupDto,
   ) {
-    await this.workspaces.setMemberGroup(user, workspaceId, memberId, body.groupId);
+    await this.setMemberGroup.execute(
+      user,
+      workspaceId,
+      memberId,
+      body.groupId,
+    );
     return { ok: true };
   }
 
   @Delete(':workspaceId/members/:memberId')
-  async removeMember(
+  async deleteMember(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('memberId') memberId: string,
   ) {
-    await this.workspaces.removeMember(user, workspaceId, memberId);
+    await this.removeMember.execute(user, workspaceId, memberId);
     return { ok: true };
   }
 
   @Get(':workspaceId/groups')
-  groups(@CurrentUser() user: User, @Param('workspaceId') workspaceId: string) {
-    return this.workspaces.listGroups(user, workspaceId);
+  async groups(
+    @CurrentUser() user: User,
+    @Param('workspaceId') workspaceId: string,
+  ) {
+    const groups = await this.listGroups.execute(user, workspaceId);
+    return groups.map((group) => this.presenter.toGroup(group));
   }
 
   @Post(':workspaceId/groups')
-  createGroup(
+  async createPermissionGroup(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Body({ schema: createGroupSchema }) body: CreateGroupDto,
   ) {
-    return this.workspaces.createGroup(user, workspaceId, body);
+    const group = await this.createGroup.execute(user, workspaceId, body);
+    return this.presenter.toGroup(group);
   }
 
   @Patch(':workspaceId/groups/:groupId')
-  updateGroup(
+  async changePermissionGroup(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('groupId') groupId: string,
     @Body({ schema: updateGroupSchema }) body: UpdateGroupDto,
   ) {
-    return this.workspaces.updateGroup(user, workspaceId, groupId, body);
+    const group = await this.updateGroup.execute(
+      user,
+      workspaceId,
+      groupId,
+      body,
+    );
+    return this.presenter.toGroup(group);
   }
 
   @Delete(':workspaceId/groups/:groupId')
-  async deleteGroup(
+  async deletePermissionGroup(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('groupId') groupId: string,
   ) {
-    await this.workspaces.deleteGroup(user, workspaceId, groupId);
+    await this.deleteGroup.execute(user, workspaceId, groupId);
     return { ok: true };
   }
 }

@@ -14,11 +14,13 @@ const MembershipSchema = new Schema(
 export const WorkspaceSchema = new Schema<WorkspaceDocument>(
   {
     _id: { type: String, required: true },
+    tenantId: { type: String, default: null, index: true },
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true },
     description: { type: String, default: '' },
     ownerId: { type: String, required: true, index: true },
     memberships: { type: [MembershipSchema], default: [] },
+    managerIds: { type: [String], default: [] },
     createdAt: { type: Date, required: true },
     updatedAt: { type: Date, required: true },
   },
@@ -26,3 +28,4 @@ export const WorkspaceSchema = new Schema<WorkspaceDocument>(
 );
 
 WorkspaceSchema.index({ 'memberships.userId': 1 });
+WorkspaceSchema.index({ managerIds: 1 });

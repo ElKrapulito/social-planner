@@ -1,7 +1,19 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CurrentUser } from '../../../../shared/adapters/http/current-user.decorator.js';
 import type { User } from '../../../users/domain/user.js';
-import { WorkspacesService } from '../../application/workspaces.service.js';
+import { CreateSocialAccountUseCase } from '../../application/use-cases/create-social-account.use-case.js';
+import { DeleteSocialAccountUseCase } from '../../application/use-cases/delete-social-account.use-case.js';
+import { ListSocialAccountsUseCase } from '../../application/use-cases/list-social-accounts.use-case.js';
+import { UpdateSocialAccountUseCase } from '../../application/use-cases/update-social-account.use-case.js';
+import { WorkspacePresenter } from './presenters/workspace.presenter.js';
 import {
   createSocialAccountSchema,
   updateSocialAccountSchema,
@@ -11,30 +23,47 @@ import {
 
 @Controller('workspaces/:workspaceId/social-accounts')
 export class SocialAccountsController {
-  constructor(private readonly workspaces: WorkspacesService) {}
+  constructor(
+    private readonly listAccounts: ListSocialAccountsUseCase,
+    private readonly createAccount: CreateSocialAccountUseCase,
+    private readonly updateAccount: UpdateSocialAccountUseCase,
+    private readonly deleteAccount: DeleteSocialAccountUseCase,
+    private readonly presenter: WorkspacePresenter,
+  ) {}
 
   @Get()
-  list(@CurrentUser() user: User, @Param('workspaceId') workspaceId: string) {
-    return this.workspaces.listAccounts(user, workspaceId);
+  async list(
+    @CurrentUser() user: User,
+    @Param('workspaceId') workspaceId: string,
+  ) {
+    const accounts = await this.listAccounts.execute(user, workspaceId);
+    return accounts.map((account) => this.presenter.toAccount(account));
   }
 
   @Post()
-  create(
+  async create(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Body({ schema: createSocialAccountSchema }) body: CreateSocialAccountDto,
   ) {
-    return this.workspaces.createAccount(user, workspaceId, body);
+    const account = await this.createAccount.execute(user, workspaceId, body);
+    return this.presenter.toAccount(account);
   }
 
   @Patch(':accountId')
-  update(
+  async update(
     @CurrentUser() user: User,
     @Param('workspaceId') workspaceId: string,
     @Param('accountId') accountId: string,
     @Body({ schema: updateSocialAccountSchema }) body: UpdateSocialAccountDto,
   ) {
-    return this.workspaces.updateAccount(user, workspaceId, accountId, body);
+    const account = await this.updateAccount.execute(
+      user,
+      workspaceId,
+      accountId,
+      body,
+    );
+    return this.presenter.toAccount(account);
   }
 
   @Delete(':accountId')
@@ -43,7 +72,7 @@ export class SocialAccountsController {
     @Param('workspaceId') workspaceId: string,
     @Param('accountId') accountId: string,
   ) {
-    await this.workspaces.deleteAccount(user, workspaceId, accountId);
+    await this.deleteAccount.execute(user, workspaceId, accountId);
     return { ok: true };
   }
 }
