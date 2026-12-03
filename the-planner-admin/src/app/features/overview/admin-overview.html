@@ -3,8 +3,8 @@
     <p class="tui-kicker">// control plane</p>
     <h1>Overview</h1>
     <p class="page-head__lead">
-      Live state of the core planner: accounts, workspaces, publishing queue and the latest
-      activity across teams.
+      Live state of the core planner: accounts, workspaces, publishing queue and the latest activity
+      across teams.
     </p>
   </div>
   <button type="button" class="tui-btn" [disabled]="loading()" (click)="load()">
@@ -28,9 +28,12 @@
       <p class="stat-card__value">{{ s.users.total }}</p>
       <p class="stat-card__meta">
         <span class="ok">{{ s.users.active }} active</span>
-        <span>{{ s.users.superadmins }} superadmin</span>
+        <span>{{ s.users.managers }} managers</span>
+        <span>{{ s.users.workers }} workers</span>
       </p>
-      <a routerLink="/users" class="stat-card__link">manage users &gt;</a>
+      @if (auth.can('users:view')) {
+        <a routerLink="/users" class="stat-card__link">manage users &gt;</a>
+      }
     </article>
 
     <article class="stat-card">
@@ -42,7 +45,9 @@
       <p class="stat-card__meta">
         <span>{{ s.workspaces.members }} memberships</span>
       </p>
-      <a routerLink="/workspaces" class="stat-card__link">inspect organizations &gt;</a>
+      @if (auth.can('workspaces:view')) {
+        <a routerLink="/workspaces" class="stat-card__link">inspect organizations &gt;</a>
+      }
     </article>
 
     <article class="stat-card">
@@ -137,13 +142,34 @@
       </header>
       <div class="tui-panel__body">
         <dl class="system">
-          <div><dt>MODE</dt><dd>super admin</dd></div>
-          <div><dt>DATABASE</dt><dd>mongodb / mongoose</dd></div>
-          <div><dt>AUTH</dt><dd>jwt · scrypt</dd></div>
-          <div><dt>PUBLISHERS</dt><dd>instagram / tiktok</dd></div>
-          <div><dt>QUEUE</dt><dd>scheduled worker 30s</dd></div>
-          <div><dt>MEDIA</dt><dd>local uploads volume</dd></div>
-          <div><dt>LAST ACTIVITY</dt><dd>{{ formatDate(s.activity[0]?.at ?? null) }}</dd></div>
+          <div>
+            <dt>MODE</dt>
+            <dd>{{ auth.user()?.globalRole ?? 'guest' }}</dd>
+          </div>
+          <div>
+            <dt>DATABASE</dt>
+            <dd>mongodb / mongoose</dd>
+          </div>
+          <div>
+            <dt>AUTH</dt>
+            <dd>jwt · scrypt</dd>
+          </div>
+          <div>
+            <dt>PUBLISHERS</dt>
+            <dd>instagram / tiktok</dd>
+          </div>
+          <div>
+            <dt>QUEUE</dt>
+            <dd>scheduled worker 30s</dd>
+          </div>
+          <div>
+            <dt>MEDIA</dt>
+            <dd>local uploads volume</dd>
+          </div>
+          <div>
+            <dt>LAST ACTIVITY</dt>
+            <dd>{{ formatDate(s.activity[0]?.at ?? null) }}</dd>
+          </div>
         </dl>
         <p class="system__note">
           The console talks to the same NestJS API as the planner. Role and workspace changes take

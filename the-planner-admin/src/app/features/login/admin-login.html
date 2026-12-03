@@ -7,37 +7,38 @@
 
   <div class="login__grid">
     <section class="login__intro" aria-labelledby="login-title">
-      <p class="tui-kicker">root access · core tool</p>
+      <p class="tui-kicker">tenant control · role matrix</p>
       <h1 id="login-title" class="login__title">
-        SUPER<br />
-        ADMIN
+        ADMIN<br />
+        CONSOLE
       </h1>
       <p class="login__lead">
-        Manage every account, workspace and review queue in the planner. Changes here propagate to
-        the core social tool immediately.
+        Manage tenants, custom roles, workers and workspaces. Super admins see the whole platform;
+        managers stay scoped to their own tenant.
       </p>
 
       <div class="login__spec" role="list">
         <div role="listitem">
-          <span>USERS</span>
-          <span>create · roles · access</span>
+          <span>TENANTS</span>
+          <span>managers · scopes · workspaces</span>
         </div>
         <div role="listitem">
-          <span>WORKSPACES</span>
-          <span>organizations · members · channels</span>
+          <span>ROLES</span>
+          <span>custom · admin · planner</span>
         </div>
         <div role="listitem">
-          <span>SYSTEM</span>
-          <span>mongo · queue · audit</span>
+          <span>ACCESS</span>
+          <span>workers · assignments · audit</span>
         </div>
       </div>
 
-      <pre class="login__ascii" aria-hidden="true">+-------------------------------+
-|  SUPERVISION / CONTROL PLANE  |
-|   ___________________________  |
-|  /                           \ |
-| |  ACCESS IS LOGGED           | |
-|  \___________________________/ |
+      <pre class="login__ascii" aria-hidden="true">
++-------------------------------+
+|   TENANT / ROLE MATRIX        |
+|  ___________________________  |
+| /                           \ |
+| |  SCOPED ACCESS IS LOGGED  | |
+| \___________________________/ |
 +-------------------------------+</pre>
     </section>
 
@@ -48,7 +49,7 @@
       </div>
 
       <div class="login__terminal-body">
-        <p class="login__prompt">&gt; authenticate --role superadmin</p>
+        <p class="login__prompt">&gt; authenticate --console admin</p>
         <h2 id="auth-title" class="login__terminal-title">Sign in to the console</h2>
 
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="login__form">
@@ -85,22 +86,28 @@
             </p>
           }
 
-          <button class="tui-btn tui-btn--primary tui-btn--block login__submit" type="submit" [disabled]="submitting()">
+          <button
+            class="tui-btn tui-btn--primary tui-btn--block login__submit"
+            type="submit"
+            [disabled]="submitting()"
+          >
             {{ submitting() ? '> authenticating…' : '> enter console' }}
           </button>
         </form>
 
         <div class="login__demo">
           <p class="tui-label">Demo access</p>
-          <button type="button" class="login__demo-btn" (click)="fill('admin@theplanner.dev', 'Admin123!')">
+          <button
+            type="button"
+            class="login__demo-btn"
+            (click)="fill('admin@theplanner.dev', 'Admin123!')"
+          >
             <span>superadmin</span>
             <span>admin&#64;theplanner.dev / Admin123!</span>
           </button>
-          <button type="button" class="login__demo-btn" (click)="fill('maya@theplanner.dev', 'Planner123!')">
-            <span>regular user</span>
-            <span>maya&#64;theplanner.dev / Planner123!</span>
-          </button>
-          <p class="login__hint">Regular users are rejected by this console by design.</p>
+          <p class="login__hint">
+            Managers and custom tenant roles can sign in when their role includes platform access.
+          </p>
         </div>
       </div>
 

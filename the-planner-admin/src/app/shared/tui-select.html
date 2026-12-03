@@ -1,0 +1,63 @@
+@let listOpen = open();
+
+<div class="tui-select-field">
+  <span class="tui-label" [id]="labelId">{{ label() }}</span>
+
+  <button
+    type="button"
+    class="tui-select__button"
+    role="combobox"
+    [attr.aria-labelledby]="labelId"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-expanded]="listOpen"
+    [attr.aria-controls]="listId"
+    [attr.aria-haspopup]="'listbox'"
+    [attr.aria-activedescendant]="listOpen ? activeOptionId() : null"
+    [attr.aria-describedby]="hint() ? hintId : null"
+    [disabled]="disabled()"
+    (click)="toggle()"
+    (keydown)="onButtonKeydown($event)"
+    (blur)="markTouched()"
+  >
+    <span class="tui-select__value" [class.tui-select__value--placeholder]="!selectedLabel()">
+      {{ selectedLabel() || placeholder() }}
+    </span>
+    <span class="tui-select__caret" aria-hidden="true">{{ listOpen ? '[^]' : '[v]' }}</span>
+  </button>
+
+  @if (listOpen) {
+    <ul
+      class="tui-select__list"
+      role="listbox"
+      [id]="listId"
+      [attr.aria-labelledby]="labelId"
+      [style]="listStyle()"
+      tabindex="-1"
+    >
+      @for (option of options(); track option.value; let index = $index) {
+        <li
+          class="tui-select__option"
+          role="option"
+          [id]="optionId(index)"
+          [attr.aria-selected]="option.value === value()"
+          [attr.aria-disabled]="option.disabled ? 'true' : null"
+          [class.tui-select__option--selected]="option.value === value()"
+          [class.tui-select__option--active]="index === activeIndex()"
+          [class.tui-select__option--disabled]="option.disabled"
+          (mouseenter)="moveToHover(index)"
+          (mousedown)="$event.preventDefault()"
+          (click)="select(option)"
+        >
+          <span class="tui-select__option-label">{{ option.label }}</span>
+          @if (option.description) {
+            <small class="tui-select__option-description">{{ option.description }}</small>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (hint()) {
+    <span class="tui-select__hint" [id]="hintId">{{ hint() }}</span>
+  }
+</div>

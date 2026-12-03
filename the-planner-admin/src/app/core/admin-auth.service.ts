@@ -13,6 +13,13 @@ export class AdminAuthService {
   readonly token = signal<string | null>(localStorage.getItem(ADMIN_TOKEN_KEY));
   readonly user = signal<User | null>(null);
   readonly isAuthenticated = computed(() => Boolean(this.token()));
+  readonly permissions = computed(() => this.user()?.permissions ?? []);
+  readonly isSuperadmin = computed(() => this.user()?.globalRole === 'superadmin');
+  readonly isManager = computed(() => this.user()?.globalRole === 'manager');
+
+  can(permission: string): boolean {
+    return this.permissions().includes(permission);
+  }
 
   async restore(): Promise<void> {
     if (!this.token()) {
@@ -20,7 +27,7 @@ export class AdminAuthService {
     }
     try {
       const result = await firstValueFrom(this.api.me());
-      if (result.user.globalRole !== 'superadmin') {
+      if (!result.user.permissions.includes('platform:access')) {
         this.clear();
         return;
       }
@@ -33,8 +40,8 @@ export class AdminAuthService {
   login(email: string, password: string) {
     return this.api.login(email, password).pipe(
       tap((result) => {
-        if (result.user.globalRole !== 'superadmin') {
-          throw new Error('This account does not have super admin access.');
+        if (!result.user.permissions.includes('platform:access')) {
+          throw new Error('This account does not have admin console access.');
         }
         localStorage.setItem(ADMIN_TOKEN_KEY, result.accessToken);
         this.token.set(result.accessToken);

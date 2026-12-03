@@ -3,13 +3,15 @@
     <p class="tui-kicker">// organizations</p>
     <h1>Workspaces</h1>
     <p class="page-head__lead">
-      Every organization on the platform, its owner, member count and publishing volume. Inspect
-      access groups and linked social accounts without entering the core tool.
+      Every workspace on the platform, its tenant, owner, member count and publishing volume.
+      Managers can create and inspect workspaces inside their tenant.
     </p>
   </div>
-  <button type="button" class="tui-btn tui-btn--primary" (click)="openCreate()">
-    [ + new workspace ]
-  </button>
+  @if (canCreate()) {
+    <button type="button" class="tui-btn tui-btn--primary" (click)="openCreate()">
+      [ + new workspace ]
+    </button>
+  }
 </header>
 
 <div class="summary">
@@ -46,6 +48,10 @@
 
         <dl class="workspace-card__facts">
           <div>
+            <dt>TENANT</dt>
+            <dd>{{ workspace.tenantName ?? 'platform' }}</dd>
+          </div>
+          <div>
             <dt>OWNER</dt>
             <dd>{{ workspace.owner?.displayName ?? 'unknown' }}</dd>
           </div>
@@ -60,8 +66,15 @@
         </dl>
 
         <div class="workspace-card__counts">
-          <span><strong>{{ workspace.memberCount }}</strong> members</span>
-          <span><strong>{{ workspace.postCount }}</strong> posts</span>
+          <span
+            ><strong>{{ workspace.memberCount }}</strong> members</span
+          >
+          <span
+            ><strong>{{ workspace.managerCount }}</strong> managers</span
+          >
+          <span
+            ><strong>{{ workspace.postCount }}</strong> posts</span
+          >
         </div>
 
         <button type="button" class="tui-btn tui-btn--block" (click)="inspect(workspace)">
@@ -87,18 +100,24 @@
         placeholder="What does this team publish?"
       ></textarea>
     </label>
-    <label class="field">
-      <span class="tui-label">Owner email</span>
-      <input
-        class="tui-input"
-        type="email"
-        formControlName="ownerEmail"
-        placeholder="owner@example.com"
-      />
-      <span class="field__hint">
-        The owner must already exist. They will land in the locked Managers group.
-      </span>
-    </label>
+    @if (isSuperadmin()) {
+      <label class="field">
+        <span class="tui-label">Owner email (optional)</span>
+        <input
+          class="tui-input"
+          type="email"
+          formControlName="ownerEmail"
+          placeholder="owner@example.com"
+        />
+        <span class="field__hint">
+          Leave empty to own the workspace yourself. A manager owner brings their tenant with them.
+        </span>
+      </label>
+    } @else {
+      <p class="field__hint">
+        The workspace is created inside your tenant and you become its owner.
+      </p>
+    }
 
     @if (formError()) {
       <div class="tui-inline-error" role="alert">[!] {{ formError() }}</div>
@@ -108,7 +127,13 @@
   <button dialogFooter type="button" class="tui-btn tui-btn--ghost" (click)="createOpen.set(false)">
     [ cancel ]
   </button>
-  <button dialogFooter type="button" class="tui-btn tui-btn--primary" [disabled]="creating()" (click)="create()">
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--primary"
+    [disabled]="creating()"
+    (click)="create()"
+  >
     {{ creating() ? '> creating…' : '[ create workspace ]' }}
   </button>
 </app-tui-modal>
@@ -125,16 +150,70 @@
           <p class="tui-kicker">{{ d.workspace.slug }}</p>
           <h2>{{ d.workspace.name }}</h2>
           <p class="detail__desc">{{ d.workspace.description || 'No description.' }}</p>
+          <a
+            class="tui-btn tui-btn--ghost detail__planner-link"
+            [href]="plannerWorkspaceLink(d.workspace.id)"
+            target="_blank"
+            rel="noopener"
+          >
+            [ open in planner ]
+          </a>
         </div>
         <dl class="detail__facts">
-          <div><dt>ID</dt><dd>{{ d.workspace.id }}</dd></div>
-          <div><dt>OWNER ID</dt><dd>{{ d.workspace.ownerId }}</dd></div>
-          <div><dt>CREATED</dt><dd>{{ formatDate(d.workspace.createdAt) }}</dd></div>
-          <div><dt>POSTS</dt><dd>{{ d.postCount }}</dd></div>
+          <div>
+            <dt>ID</dt>
+            <dd>{{ d.workspace.id }}</dd>
+          </div>
+          <div>
+            <dt>TENANT</dt>
+            <dd>{{ d.tenant?.name ?? 'platform' }}</dd>
+          </div>
+          <div>
+            <dt>OWNER</dt>
+            <dd>{{ d.owner?.displayName ?? d.workspace.ownerId }}</dd>
+          </div>
+          <div>
+            <dt>CREATED</dt>
+            <dd>{{ formatDate(d.workspace.createdAt) }}</dd>
+          </div>
+          <div>
+            <dt>POSTS</dt>
+            <dd>{{ d.postCount }}</dd>
+          </div>
         </dl>
       </header>
 
       <div class="detail__grid">
+        <section class="detail__panel detail__panel--full" aria-labelledby="detail-managers">
+          <header class="detail__panel-head">
+            <h3 id="detail-managers">Workspace managers</h3>
+            <span class="detail__panel-actions">
+              <span class="tui-badge">{{ d.managers.length }}</span>
+              @if (canAssignManagers()) {
+                <button type="button" class="tui-btn tui-btn--ghost" (click)="openManagers()">
+                  [ manage ]
+                </button>
+              }
+            </span>
+          </header>
+          @if (d.managers.length === 0) {
+            <div class="tui-empty">
+              No extra managers. The owner ({{ d.owner?.displayName ?? 'unknown' }}) is always a
+              manager.
+            </div>
+          } @else {
+            <ul class="channel-list" role="list">
+              @for (manager of d.managers; track manager.id) {
+                <li>
+                  <span class="tui-badge tui-badge--accent">manager</span>
+                  <span class="channel-list__handle">{{ manager.displayName }}</span>
+                  <span class="channel-list__status">{{ manager.email }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
         <section class="detail__panel" aria-labelledby="detail-members">
           <header class="detail__panel-head">
             <h3 id="detail-members">Members</h3>
@@ -160,7 +239,11 @@
                       }
                     </td>
                     <td class="mono">{{ member.user?.email ?? '—' }}</td>
-                    <td><span class="tui-badge tui-badge--accent">{{ member.groupName ?? 'none' }}</span></td>
+                    <td>
+                      <span class="tui-badge tui-badge--accent">{{
+                        member.groupName ?? 'none'
+                      }}</span>
+                    </td>
                     <td class="mono">{{ formatDate(member.addedAt) }}</td>
                   </tr>
                 }
@@ -180,7 +263,10 @@
             <ul class="channel-list" role="list">
               @for (account of d.accounts; track account.id) {
                 <li>
-                  <span class="tui-badge" [class.tui-badge--accent]="account.platform === 'instagram'">
+                  <span
+                    class="tui-badge"
+                    [class.tui-badge--accent]="account.platform === 'instagram'"
+                  >
                     {{ account.platform === 'instagram' ? 'IG' : 'TT' }}
                   </span>
                   <span class="channel-list__handle">&#64;{{ account.handle }}</span>
@@ -221,5 +307,50 @@
 
   <button dialogFooter type="button" class="tui-btn tui-btn--ghost" (click)="detailOpen.set(false)">
     [ close ]
+  </button>
+</app-tui-modal>
+
+<app-tui-modal [(open)]="managersOpen" heading="Workspace managers">
+  <div class="managers-form">
+    @if (managersError()) {
+      <div class="tui-inline-error" role="alert">[!] {{ managersError() }}</div>
+    }
+    @if (managerCandidates().length === 0) {
+      <p class="field__hint">No manager accounts are available. Create a manager user first.</p>
+    } @else {
+      <div class="workspace-picker__grid">
+        @for (manager of managerCandidates(); track manager.id) {
+          <label class="tui-check workspace-picker__option">
+            <input
+              type="checkbox"
+              [checked]="isManagerSelected(manager.id)"
+              (change)="toggleManager(manager.id, $event)"
+            />
+            <span>
+              {{ manager.displayName }}
+              <small>{{ manager.email }}</small>
+            </span>
+          </label>
+        }
+      </div>
+    }
+  </div>
+
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--ghost"
+    (click)="managersOpen.set(false)"
+  >
+    [ cancel ]
+  </button>
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--primary"
+    [disabled]="managersSaving()"
+    (click)="saveManagers()"
+  >
+    {{ managersSaving() ? '> saving…' : '[ save managers ]' }}
   </button>
 </app-tui-modal>

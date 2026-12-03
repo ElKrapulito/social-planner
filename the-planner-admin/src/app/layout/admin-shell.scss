@@ -9,7 +9,7 @@
   left: 8px;
   z-index: 100;
   padding: 6px 10px;
-  font-size: 10px;
+  font-size: 12px;
   background: var(--accent);
   color: var(--bg);
 }
@@ -20,7 +20,7 @@
 
 .admin {
   display: grid;
-  grid-template-columns: 15.5rem minmax(0, 1fr);
+  grid-template-columns: 17rem minmax(0, 1fr);
   min-height: 100dvh;
 }
 
@@ -48,24 +48,24 @@
 .side__mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--bg);
   background: var(--accent);
 }
 
 .side__name {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.2;
 }
 
 .side__sub {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   color: var(--sand);
 }
@@ -73,8 +73,10 @@
 .side__toggle {
   display: none;
   margin-left: auto;
-  padding: 2px 5px;
-  font-size: 10px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 7px;
+  font-size: 12px;
   color: var(--accent);
   background: transparent;
   border: 1px solid var(--border);
@@ -89,14 +91,15 @@
 }
 
 .side__mode-value {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--accent);
+  text-transform: uppercase;
 }
 
 .side__mode-sub {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -109,8 +112,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
-  font-size: 11px;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 14px;
   color: var(--muted);
   text-decoration: none;
   border: 1px solid transparent;
@@ -133,8 +137,8 @@
 }
 
 .side__index {
-  font-size: 9px;
-  color: var(--border-strong);
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .side__link--active .side__index {
@@ -147,15 +151,15 @@
 }
 
 .side__arrow {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--border-strong);
 }
 
 .side__stat {
   display: grid;
-  gap: 2px;
-  padding: 8px;
-  font-size: 9px;
+  gap: 3px;
+  padding: 9px;
+  font-size: 12px;
   color: var(--muted);
   border: 1px solid var(--border);
   background: var(--panel);
@@ -178,19 +182,19 @@
 }
 
 .side__user-name {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text);
 }
 
 .side__user-email {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 
 .side__user-role {
   margin-top: 2px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--sand);
   letter-spacing: 0.08em;
 }
@@ -212,9 +216,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 34px;
-  padding: 6px 16px;
-  font-size: 10px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 13px;
   color: var(--muted);
   background: var(--bg-deep);
   border-bottom: 1px solid var(--border);
@@ -276,7 +280,7 @@
   align-items: flex-start;
   gap: 7px;
   padding: 7px 9px;
-  font-size: 10px;
+  font-size: 12px;
   background: var(--panel);
   border: 1px solid var(--accent);
 }
@@ -307,7 +311,7 @@
 
 .admin-toast__close {
   padding: 0;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   background: none;
   border: 0;

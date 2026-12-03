@@ -22,7 +22,8 @@
 .page-head__lead {
   max-width: 70ch;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -44,7 +45,7 @@
 
 .search__prompt {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .search .tui-input {
@@ -54,7 +55,7 @@
 .toolbar__meta {
   display: flex;
   gap: 12px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--muted);
   text-transform: uppercase;
@@ -67,7 +68,7 @@
 .loader {
   margin-top: 10px;
   padding: 26px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--accent);
   background: var(--panel);
   border: 1px solid var(--border);
@@ -79,6 +80,18 @@
 
 .user-tag {
   margin-left: 5px;
+}
+
+.user-email {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.user-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .actions {
@@ -112,16 +125,96 @@
 }
 
 .field__hint {
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
 .user-form__note {
   padding-top: 8px;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
   border-top: 1px dashed var(--border);
+}
+
+.tenant-note {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  padding: 7px 9px;
+  border: 1px dashed var(--border);
+}
+
+.tenant-note p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.workspace-picker {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid var(--border);
+}
+
+.workspace-picker legend {
+  padding: 0 4px;
+}
+
+.workspace-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 5px;
+}
+
+.workspace-picker__item {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+}
+
+.workspace-picker__item .workspace-picker__option {
+  padding: 0;
+  border: 0;
+}
+
+.workspace-picker__option {
+  align-items: flex-start;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+}
+
+.workspace-picker__option span {
+  display: grid;
+  gap: 1px;
+}
+
+.workspace-picker__option small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.workspace-picker__group {
+  display: block;
+}
+
+.workspace-picker__access {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.workspace-picker__warning {
+  color: var(--warning);
 }
 
 @media (max-width: 640px) {

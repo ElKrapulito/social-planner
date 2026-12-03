@@ -3,8 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AdminApiService } from '../../core/admin-api.service';
+import { AdminAuthService } from '../../core/admin-auth.service';
 import { AdminToastService } from '../../core/admin-toast.service';
-import type { AdminWorkspaceDetail, AdminWorkspaceRow } from '../../core/models';
+import { readPlannerUrl } from '../../core/app-links';
+import type { AdminWorkspaceDetail, AdminWorkspaceRow, User } from '../../core/models';
 import { formatDate, shortId } from '../../core/format';
 import { TuiModal } from '../../shared/tui-modal';
 
@@ -17,6 +19,7 @@ import { TuiModal } from '../../shared/tui-modal';
 })
 export class AdminWorkspaces {
   private readonly api = inject(AdminApiService);
+  private readonly auth = inject(AdminAuthService);
   private readonly toasts = inject(AdminToastService);
 
   protected readonly workspaces = signal<AdminWorkspaceRow[]>([]);
@@ -32,8 +35,20 @@ export class AdminWorkspaces {
   protected readonly detailLoading = signal(false);
   protected readonly detailError = signal('');
 
+  protected readonly managersOpen = signal(false);
+  protected readonly managersSaving = signal(false);
+  protected readonly managersError = signal('');
+  protected readonly managerCandidates = signal<User[]>([]);
+  protected readonly selectedManagerIds = signal<ReadonlySet<string>>(new Set());
+
   protected readonly formatDate = formatDate;
   protected readonly shortId = shortId;
+  protected readonly plannerUrl = readPlannerUrl();
+  protected readonly isSuperadmin = this.auth.isSuperadmin;
+  protected readonly canCreate = computed(() => this.auth.can('workspaces:create'));
+  protected readonly canAssignManagers = computed(() =>
+    this.auth.can('workspaces:assign-managers'),
+  );
   protected readonly totalMembers = computed(() =>
     this.workspaces().reduce((total, workspace) => total + workspace.memberCount, 0),
   );
@@ -47,10 +62,7 @@ export class AdminWorkspaces {
       validators: [Validators.required, Validators.minLength(2)],
     }),
     description: new FormControl('', { nonNullable: true }),
-    ownerEmail: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
+    ownerEmail: new FormControl('', { nonNullable: true }),
   });
 
   constructor() {
@@ -85,7 +97,13 @@ export class AdminWorkspaces {
     try {
       const { name, description, ownerEmail } = this.createForm.getRawValue();
       const created = await firstValueFrom(
-        this.api.createWorkspace({ name, description, ownerEmail }),
+        this.api.createWorkspace({
+          name,
+          description,
+          ...(this.auth.isSuperadmin() && ownerEmail.trim()
+            ? { ownerEmail: ownerEmail.trim() }
+            : {}),
+        }),
       );
       this.toasts.show(`Workspace “${created.name}” created.`, 'success');
       this.createOpen.set(false);
@@ -95,6 +113,10 @@ export class AdminWorkspaces {
     } finally {
       this.creating.set(false);
     }
+  }
+
+  protected plannerWorkspaceLink(workspaceId: string): string {
+    return `${this.plannerUrl}/calendar?workspace=${encodeURIComponent(workspaceId)}`;
   }
 
   protected async inspect(workspace: AdminWorkspaceRow): Promise<void> {
@@ -108,6 +130,61 @@ export class AdminWorkspaces {
       this.detailError.set(this.describeError(error));
     } finally {
       this.detailLoading.set(false);
+    }
+  }
+
+  protected async openManagers(): Promise<void> {
+    const detail = this.detail();
+    if (!detail) {
+      return;
+    }
+    this.managersError.set('');
+    this.selectedManagerIds.set(new Set(detail.managerIds));
+    this.managersOpen.set(true);
+    try {
+      const users = await firstValueFrom(this.api.users());
+      this.managerCandidates.set(users.filter((user) => user.globalRole === 'manager'));
+    } catch (error) {
+      this.managersError.set(this.describeError(error));
+    }
+  }
+
+  protected isManagerSelected(id: string): boolean {
+    return this.selectedManagerIds().has(id);
+  }
+
+  protected toggleManager(id: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.selectedManagerIds.update((current) => {
+      const next = new Set(current);
+      if (checked) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+  }
+
+  protected async saveManagers(): Promise<void> {
+    const detail = this.detail();
+    if (!detail || this.managersSaving()) {
+      return;
+    }
+    this.managersSaving.set(true);
+    this.managersError.set('');
+    try {
+      await firstValueFrom(
+        this.api.updateWorkspaceManagers(detail.workspace.id, [...this.selectedManagerIds()]),
+      );
+      this.toasts.show('Workspace managers updated.', 'success');
+      this.managersOpen.set(false);
+      this.detail.set(await firstValueFrom(this.api.workspace(detail.workspace.id)));
+      await this.load();
+    } catch (error) {
+      this.managersError.set(this.describeError(error));
+    } finally {
+      this.managersSaving.set(false);
     }
   }
 

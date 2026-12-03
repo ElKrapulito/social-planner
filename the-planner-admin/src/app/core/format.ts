@@ -11,6 +11,17 @@ export const formatDate = (value: string | Date | null): string => {
   }).format(new Date(value));
 };
 
+export const formatShortDate = (value: string | Date | null): string => {
+  if (!value) {
+    return '—';
+  }
+  return new Intl.DateTimeFormat(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+  }).format(new Date(value));
+};
+
 export const relativeTime = (value: string | Date): string => {
   const diff = Date.now() - new Date(value).getTime();
   const minutes = Math.round(diff / 60_000);

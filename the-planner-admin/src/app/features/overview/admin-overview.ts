@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AdminApiService } from '../../core/admin-api.service';
+import { AdminAuthService } from '../../core/admin-auth.service';
 import type { AdminStats } from '../../core/models';
 import { actionLabel, formatDate, relativeTime, statusLabel } from '../../core/format';
 
@@ -15,6 +16,7 @@ import { actionLabel, formatDate, relativeTime, statusLabel } from '../../core/f
 })
 export class AdminOverview {
   private readonly api = inject(AdminApiService);
+  protected readonly auth = inject(AdminAuthService);
 
   protected readonly stats = signal<AdminStats | null>(null);
   protected readonly loading = signal(true);
@@ -56,7 +58,7 @@ export class AdminOverview {
   private describeError(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 403) {
-        return 'Access denied. This session is not a super admin.';
+        return 'Access denied. This session cannot read console telemetry.';
       }
       if (error.status === 0) {
         return 'API unreachable. Check the docker stack.';

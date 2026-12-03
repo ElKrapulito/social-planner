@@ -21,12 +21,14 @@
 
     <div class="side__mode">
       <span class="tui-kicker">MODE</span>
-      <span class="side__mode-value">SUPER ADMIN</span>
-      <span class="side__mode-sub">unrestricted access</span>
+      <span class="side__mode-value">{{ auth.user()?.globalRole ?? 'guest' }}</span>
+      <span class="side__mode-sub">{{
+        auth.isSuperadmin() ? 'unrestricted access' : 'tenant scoped access'
+      }}</span>
     </div>
 
     <nav class="side__nav" aria-label="Admin sections">
-      @for (item of navItems; track item.path) {
+      @for (item of navItems(); track item.path) {
         <a
           class="side__link"
           [routerLink]="item.path"
@@ -84,7 +86,12 @@
     >
       <span class="admin-toast__mark" aria-hidden="true">[!]</span>
       <span class="admin-toast__message">{{ toast.message }}</span>
-      <button type="button" aria-label="Dismiss" class="admin-toast__close" (click)="toasts.dismiss(toast.id)">
+      <button
+        type="button"
+        aria-label="Dismiss"
+        class="admin-toast__close"
+        (click)="toasts.dismiss(toast.id)"
+      >
         [x]
       </button>
     </div>

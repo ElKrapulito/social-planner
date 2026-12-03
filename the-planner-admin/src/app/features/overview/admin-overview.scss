@@ -22,7 +22,8 @@
 .page-head__lead {
   max-width: 60ch;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -33,7 +34,7 @@
 .loader {
   margin-top: 12px;
   padding: 30px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--accent);
   border: 1px solid var(--border);
   background: var(--panel);
@@ -48,8 +49,8 @@
 
 .stat-card {
   display: grid;
-  gap: 6px;
-  padding: 10px;
+  gap: 8px;
+  padding: 14px;
   background: var(--panel);
   border: 1px solid var(--border);
 }
@@ -63,7 +64,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -84,7 +85,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -98,7 +99,7 @@
 
 .stat-card__link {
   margin-top: 4px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--accent);
   text-decoration: none;
   letter-spacing: 0.05em;
@@ -130,13 +131,13 @@
 
 .pipeline__row {
   display: grid;
-  grid-template-columns: 6.7rem minmax(0, 1fr) 1.5rem;
-  gap: 8px;
+  grid-template-columns: 8rem minmax(0, 1fr) 1.8rem;
+  gap: 10px;
   align-items: center;
 }
 
 .pipeline__label {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -187,7 +188,7 @@
 }
 
 .pipeline__count {
-  font-size: 10px;
+  font-size: 13px;
   text-align: right;
 }
 
@@ -206,8 +207,8 @@
 
 .activity__item {
   display: flex;
-  gap: 8px;
-  padding: 7px 0;
+  gap: 9px;
+  padding: 9px 0;
   border-bottom: 1px dashed var(--border);
 }
 
@@ -217,7 +218,7 @@
 
 .activity__mark {
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -232,7 +233,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .activity__actor {
@@ -253,12 +254,13 @@
 }
 
 .activity__summary {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--text);
 }
 
 .activity__post {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -267,9 +269,9 @@
 
 .system {
   display: grid;
-  gap: 4px;
+  gap: 5px;
   margin: 0;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .system > div {
@@ -292,7 +294,7 @@
 
 .system__note {
   margin-top: 12px;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
 }

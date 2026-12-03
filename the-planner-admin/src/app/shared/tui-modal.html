@@ -2,6 +2,7 @@
   #dialog
   class="tui-modal"
   [class.tui-modal--wide]="wide()"
+  [attr.aria-label]="heading()"
   (cancel)="onCancel($event)"
   (click)="onBackdrop($event)"
   (close)="open.set(false)"

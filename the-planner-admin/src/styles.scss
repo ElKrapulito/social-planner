@@ -13,6 +13,7 @@
   --panel-2: #1b2625;
   --border: #2b413d;
   --border-strong: #45665f;
+  --control-border: #567d74;
   --text: #e4eceb;
   --muted: #7f9793;
   --accent: #7ebab5;
@@ -43,7 +44,7 @@ body {
 
 body {
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
@@ -83,7 +84,7 @@ h4 {
 }
 
 :focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -107,7 +108,7 @@ h4 {
 
 /* ---------- Shared TUI primitives ---------- */
 .tui-kicker {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -120,8 +121,8 @@ h4 {
 
 .tui-label {
   display: block;
-  margin-bottom: 4px;
-  font-size: 10px;
+  margin-bottom: 5px;
+  font-size: 12px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--muted);
@@ -132,13 +133,13 @@ h4 {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 30px;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 6px 12px;
   font-family: var(--font);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.1em;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
   background: transparent;
@@ -205,13 +206,14 @@ h4 {
 .tui-textarea {
   display: block;
   width: 100%;
-  min-height: 32px;
-  padding: 5px 8px;
+  min-height: 38px;
+  padding: 8px 10px;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--text);
   background: var(--bg-deep);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 0;
   outline: none;
 }
@@ -219,15 +221,15 @@ h4 {
 .tui-input::placeholder,
 .tui-textarea::placeholder {
   color: var(--muted);
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .tui-input:focus,
 .tui-select:focus,
 .tui-textarea:focus {
   border-color: var(--accent);
-  outline: 1px solid var(--accent);
-  outline-offset: 0;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .tui-input:disabled,
@@ -235,6 +237,12 @@ h4 {
 .tui-textarea:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.tui-input[readonly],
+.tui-textarea[readonly] {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .tui-select {
@@ -258,26 +266,32 @@ h4 {
 
 .tui-check {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.5;
   cursor: pointer;
 }
 
 .tui-check input {
   appearance: none;
-  width: 14px;
-  height: 14px;
-  margin: 0;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
   background: var(--bg-deep);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   cursor: pointer;
 }
 
 .tui-check input:checked {
-  background: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%23121a19' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 3px var(--bg-deep);
+  box-shadow: none;
 }
 
 .tui-panel {
@@ -290,13 +304,13 @@ h4 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   background: var(--panel-2);
 }
 
 .tui-panel__title {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -309,9 +323,9 @@ h4 {
 .tui-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 5px;
-  font-size: 9px;
+  gap: 5px;
+  padding: 2px 6px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.1em;
@@ -360,14 +374,14 @@ h4 {
 .tui-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .tui-table th {
-  padding: 6px 10px;
-  font-size: 9px;
+  padding: 8px 12px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-align: left;
   text-transform: uppercase;
   color: var(--muted);
@@ -377,7 +391,7 @@ h4 {
 }
 
 .tui-table td {
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
@@ -391,21 +405,22 @@ h4 {
 }
 
 .tui-table .mono {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
-
 .tui-inline-error {
-  padding: 7px 10px;
-  font-size: 11px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--danger);
   background: rgb(224 113 102 / 0.08);
   border: 1px solid var(--danger);
 }
 
 .tui-empty {
-  padding: 24px;
-  font-size: 11px;
+  padding: 28px 24px;
+  font-size: 13px;
+  line-height: 1.5;
   text-align: center;
   color: var(--muted);
   border: 1px dashed var(--border);
@@ -420,5 +435,16 @@ h4 {
 @media (max-width: 800px) {
   .tui-grid-2 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

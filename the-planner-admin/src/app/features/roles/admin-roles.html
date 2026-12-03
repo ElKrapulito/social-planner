@@ -1,0 +1,248 @@
+<header class="page-head">
+  <div>
+    <p class="tui-kicker">// access control</p>
+    <h1>Roles & permissions</h1>
+    <p class="page-head__lead">
+      Global roles control the admin console. Tenant roles can mix platform permissions with a
+      planner workspace baseline. The baseline is additive: it only applies when the user is also a
+      member of a workspace owned by the role's tenant, and it is unioned with that member's
+      workspace permission group.
+    </p>
+  </div>
+  @if (canManage()) {
+    <button type="button" class="tui-btn tui-btn--primary" (click)="openCreate()">
+      [ + new role ]
+    </button>
+  }
+</header>
+
+@if (error()) {
+  <div class="tui-inline-error" role="alert">[!] {{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loader">&gt; reading role matrix ...</div>
+} @else {
+  <section class="tenant-strip" aria-label="Tenants">
+    <span class="tui-kicker">scope</span>
+    @if (tenants().length === 0) {
+      <p class="field__hint">No tenant yet. Create a manager account to turn it into a tenant.</p>
+    } @else {
+      @for (tenant of tenants(); track tenant.id) {
+        <article class="tenant-chip">
+          <strong>{{ tenant.name }}</strong>
+          <span>{{ tenant.workspaceCount ?? 0 }} workspaces</span>
+          <span>{{ tenant.roleCount ?? 0 }} roles</span>
+          <span>{{ tenant.userCount ?? 0 }} users</span>
+        </article>
+      }
+    }
+  </section>
+
+  @if (roles().length === 0) {
+    <div class="tui-empty">No roles available.</div>
+  } @else {
+    <section class="role-grid" aria-label="Roles">
+      @for (role of roles(); track role.id) {
+        <article class="role-card">
+          <header class="role-card__head">
+            <div>
+              <p class="role-card__scope">{{ tenantName(role) }}</p>
+              <h2>{{ role.name }}</h2>
+              <p class="role-card__key">{{ role.key }}</p>
+            </div>
+            <div class="role-card__badges">
+              <span class="tui-badge" [class.tui-badge--sand]="role.system">
+                {{ role.system ? 'system' : 'custom' }}
+              </span>
+              @if (role.locked) {
+                <span class="tui-badge tui-badge--warning">locked</span>
+              }
+            </div>
+          </header>
+
+          <p class="role-card__desc">{{ role.description || 'No description.' }}</p>
+
+          @if (role.locked) {
+            <p class="role-card__note">
+              The super admin role always owns every permission and cannot be edited.
+            </p>
+          }
+
+          <section class="perm-block" aria-label="Platform permissions">
+            <h3>Admin console</h3>
+            @for (group of platformGroups(); track group.name) {
+              <fieldset class="perm-group">
+                <legend>{{ group.name }}</legend>
+                @for (permission of group.permissions; track permission.key) {
+                  <label class="tui-check perm-row">
+                    <input
+                      type="checkbox"
+                      [checked]="hasPlatformPermission(role, permission.key)"
+                      [disabled]="!canEditRole(role)"
+                      (change)="togglePlatformPermission(role, permission.key, $event)"
+                    />
+                    <span>
+                      <strong>{{ permission.label }}</strong>
+                      <small>{{ permission.description }}</small>
+                    </span>
+                  </label>
+                }
+              </fieldset>
+            }
+          </section>
+
+          <section class="perm-block" aria-label="Planner workspace baseline permissions">
+            <h3>Tenant workspace baseline</h3>
+            <p class="perm-block__hint">
+              Additive tenant baseline. These permissions only apply when the user is also a member
+              of a workspace owned by this role's tenant, and are unioned with that member's
+              workspace permission group.
+            </p>
+            @for (group of workspaceGroups(); track group.name) {
+              <fieldset class="perm-group">
+                <legend>{{ group.name }}</legend>
+                @for (permission of group.permissions; track permission.permission) {
+                  <label class="tui-check perm-row">
+                    <input
+                      type="checkbox"
+                      [checked]="hasWorkspacePermission(role, permission.permission)"
+                      [disabled]="!canEditRole(role)"
+                      (change)="toggleWorkspacePermission(role, permission.permission, $event)"
+                    />
+                    <span>
+                      <strong>{{ permission.label }}</strong>
+                      <small>{{ permission.permission }}</small>
+                    </span>
+                  </label>
+                }
+              </fieldset>
+            }
+          </section>
+
+          @if (canEditRole(role)) {
+            <footer class="role-card__actions">
+              <button
+                type="button"
+                class="tui-btn tui-btn--primary"
+                [disabled]="!isDirty(role) || savingId() === role.id"
+                (click)="save(role)"
+              >
+                {{
+                  savingId() === role.id
+                    ? '> saving…'
+                    : isDirty(role)
+                      ? '[ save permissions ]'
+                      : '[ saved ]'
+                }}
+              </button>
+              @if (canDeleteRole(role)) {
+                <button type="button" class="tui-btn tui-btn--danger" (click)="remove(role)">
+                  [ delete role ]
+                </button>
+              }
+            </footer>
+          }
+        </article>
+      }
+    </section>
+  }
+}
+
+<app-tui-modal [(open)]="createOpen" heading="Create tenant role" [wide]="true">
+  <form class="role-form" [formGroup]="createForm" (ngSubmit)="create()">
+    <div class="role-form__grid">
+      @if (auth.isSuperadmin()) {
+        <app-tui-select
+          label="Tenant"
+          formControlName="tenantId"
+          [options]="tenantSelectOptions()"
+          placeholder="select a tenant"
+          hint="The tenant owns this role and every workspace it applies to."
+        />
+      }
+
+      <label class="field">
+        <span class="tui-label">Role name</span>
+        <input class="tui-input" type="text" formControlName="name" placeholder="Content lead" />
+      </label>
+
+      <label class="field role-form__description">
+        <span class="tui-label">Description (optional)</span>
+        <textarea
+          class="tui-textarea"
+          formControlName="description"
+          rows="2"
+          placeholder="What this role is responsible for"
+        ></textarea>
+      </label>
+    </div>
+
+    <div class="role-form__permissions">
+      <section class="perm-block" aria-label="New platform permissions">
+        <h3>Admin console</h3>
+        @for (group of platformGroups(); track group.name) {
+          <fieldset class="perm-group">
+            <legend>{{ group.name }}</legend>
+            @for (permission of group.permissions; track permission.key) {
+              <label class="tui-check perm-row">
+                <input
+                  type="checkbox"
+                  [checked]="newHasPlatform(permission.key)"
+                  (change)="toggleNewPlatform(permission.key, $event)"
+                />
+                <span>
+                  <strong>{{ permission.label }}</strong>
+                  <small>{{ permission.description }}</small>
+                </span>
+              </label>
+            }
+          </fieldset>
+        }
+      </section>
+
+      <section class="perm-block" aria-label="New planner workspace baseline permissions">
+        <h3>Tenant workspace baseline</h3>
+        <p class="perm-block__hint">
+          Additive tenant baseline. It applies only inside workspaces owned by this tenant where the
+          user is also a member, and is unioned with the selected workspace group.
+        </p>
+        @for (group of workspaceGroups(); track group.name) {
+          <fieldset class="perm-group">
+            <legend>{{ group.name }}</legend>
+            @for (permission of group.permissions; track permission.permission) {
+              <label class="tui-check perm-row">
+                <input
+                  type="checkbox"
+                  [checked]="newHasWorkspace(permission.permission)"
+                  (change)="toggleNewWorkspace(permission.permission, $event)"
+                />
+                <span>
+                  <strong>{{ permission.label }}</strong>
+                  <small>{{ permission.permission }}</small>
+                </span>
+              </label>
+            }
+          </fieldset>
+        }
+      </section>
+    </div>
+
+    @if (formError()) {
+      <div class="tui-inline-error" role="alert">[!] {{ formError() }}</div>
+    }
+  </form>
+
+  <button dialogFooter type="button" class="tui-btn tui-btn--ghost" (click)="createOpen.set(false)">
+    [ cancel ]
+  </button>
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--primary"
+    [disabled]="creating()"
+    (click)="create()"
+  >
+    {{ creating() ? '> creating…' : '[ create role ]' }}
+  </button>
+</app-tui-modal>
