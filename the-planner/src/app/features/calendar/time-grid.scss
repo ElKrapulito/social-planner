@@ -143,6 +143,10 @@
   cursor: crosshair;
 }
 
+.tg__day--static {
+  cursor: default;
+}
+
 .tg__day:last-child {
   border-right: 0;
 }

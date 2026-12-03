@@ -75,6 +75,7 @@ export const ES_TRANSLATIONS: Record<string, string> = {
   'shell.workspaceCreated': 'Espacio de trabajo «{$PH}» creado.',
   'shell.workspaceCreateError': 'No se pudo crear el espacio de trabajo. Prueba con otro nombre.',
   'shell.superAdmin': 'Superadministrador',
+  'shell.adminConsole': 'Consola de administración',
   'shell.noGroup': 'Sin grupo',
   'shell.workspaceNameError': 'Ponle un nombre al espacio de trabajo.',
 
@@ -315,6 +316,14 @@ export const ES_TRANSLATIONS: Record<string, string> = {
   'people.loading': 'Cargando miembros',
   'people.loadingText': 'Leyendo la plantilla del espacio de trabajo…',
   'people.roster': 'Plantilla',
+  'people.managersKicker': 'Titulares de acceso',
+  'people.workspaceManagers': 'Gestores del espacio de trabajo',
+  'people.managersHint':
+    'Los propietarios, los gestores asignados explícitamente y los gestores del tenant tienen acceso total aunque no siempre sean miembros del espacio. La plantilla inferior solo muestra membresías.',
+  'people.managersEmpty':
+    'No hay titulares de acceso total registrados en este espacio de trabajo.',
+  'people.managerAssigned': 'asignado',
+  'people.managerTenant': 'gestor del tenant',
   'people.membersCount': 'Miembros: {$INTERPOLATION}',
   'people.groupsCount': 'Grupos: {$INTERPOLATION}',
   'people.owner': 'propietario',

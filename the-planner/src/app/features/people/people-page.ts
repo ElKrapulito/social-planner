@@ -16,7 +16,7 @@ import {
   groupDisplayName as translateGroupDisplayName,
   groupNameLabel as translateGroupName,
 } from '../../core/group-labels';
-import type { MemberView, Permission, PermissionGroup } from '../../core/models';
+import type { MemberView, Permission, PermissionGroup, WorkspaceManager } from '../../core/models';
 import { PERMISSION_GROUPS, PERMISSION_OPTIONS, permissionLabel } from '../../core/permissions';
 import { ToastService } from '../../core/toast.service';
 import { WorkspaceStore } from '../../core/workspace.store';
@@ -45,6 +45,7 @@ export class PeoplePage {
   private readonly toasts = inject(ToastService);
 
   protected readonly members = signal<MemberView[]>([]);
+  protected readonly managers = signal<WorkspaceManager[]>([]);
   protected readonly groups = signal<PermissionGroup[]>([]);
   protected readonly groupOptions = computed(() =>
     this.groups().map((group) => ({ value: group.id, label: this.groupDisplayName(group) })),
@@ -60,6 +61,9 @@ export class PeoplePage {
   protected readonly savingGroup = signal(false);
   protected readonly groupError = signal('');
   protected readonly groupPermissions = signal<Permission[]>([]);
+
+  protected readonly accessDialogOpen = signal(false);
+  protected readonly accessMember = signal<MemberView | null>(null);
 
   protected readonly canManageMembers = computed(() => this.store.has('members:manage'));
   protected readonly canManageRoles = computed(() => this.store.has('roles:manage'));
@@ -97,11 +101,13 @@ export class PeoplePage {
     this.loading.set(true);
     this.error.set('');
     try {
-      const [members, groups] = await Promise.all([
+      const [members, managers, groups] = await Promise.all([
         firstValueFrom(this.api.listMembers(workspaceId)),
+        firstValueFrom(this.api.listManagers(workspaceId)),
         firstValueFrom(this.api.listGroups(workspaceId)),
       ]);
       this.members.set(members);
+      this.managers.set(managers);
       this.groups.set(groups);
       const currentGroup = this.addForm.controls.groupId.value;
       if (!currentGroup || !groups.some((group) => group.id === currentGroup)) {
@@ -182,6 +188,43 @@ export class PeoplePage {
       this.toasts.show(this.describeError(error), 'error');
     } finally {
       this.busyMember.set(null);
+    }
+  }
+
+  protected openAccess(member: MemberView): void {
+    this.accessMember.set(member);
+    this.accessDialogOpen.set(true);
+  }
+
+  protected accessHeading(): string {
+    const member = this.accessMember();
+    return member
+      ? $localize`:@@people.accessTitle:Access for ${member.user.displayName}`
+      : $localize`:@@people.accessTitleFallback:Workspace access`;
+  }
+
+  protected accessActionLabel(displayName: string): string {
+    return $localize`:@@people.accessAction:Access for ${displayName}`;
+  }
+
+  protected effectiveLabel(member: MemberView): string {
+    return $localize`:@@people.effectiveCount:${member.effectivePermissions.length} effective`;
+  }
+
+  protected roleGrantLabel(member: MemberView): string {
+    return $localize`:@@people.roleGrantCount:+${member.roleGrantedPermissions.length} via role`;
+  }
+
+  protected platformRoleLabel(role: string): string {
+    switch (role) {
+      case 'superadmin':
+        return $localize`:@@people.platformRoleSuperadmin:Super admin`;
+      case 'manager':
+        return $localize`:@@people.platformRoleManager:Manager`;
+      case 'worker':
+        return $localize`:@@people.platformRoleWorker:Worker`;
+      default:
+        return role;
     }
   }
 

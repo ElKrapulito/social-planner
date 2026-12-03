@@ -27,6 +27,57 @@
     <span i18n="@@people.loadingText">Reading the workspace roster…</span>
   </div>
 } @else {
+  <section class="panel managers-panel" aria-labelledby="managers-title">
+    <div class="panel__head">
+      <div>
+        <p class="people-head__kicker">
+          <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+          <ng-container i18n="@@people.managersKicker">Access holders</ng-container>
+        </p>
+        <h2 id="managers-title" i18n="@@people.workspaceManagers">Workspace managers</h2>
+      </div>
+      <lib-badge tone="highlight" size="sm">{{ managers().length }}</lib-badge>
+    </div>
+
+    <p class="managers-panel__lead" i18n="@@people.managersHint">
+      Owners, explicitly assigned managers and tenant managers get full access without always being
+      workspace members. The roster below only lists memberships.
+    </p>
+
+    @if (managers().length === 0) {
+      <p class="panel__note" i18n="@@people.managersEmpty">
+        No full-access holders are recorded for this workspace.
+      </p>
+    } @else {
+      <ul class="manager-list" role="list">
+        @for (manager of managers(); track manager.user.id) {
+          <li class="manager-row">
+            <lib-avatar [name]="manager.user.displayName" tone="highlight"></lib-avatar>
+            <div class="manager-row__identity">
+              <span class="manager-row__name">{{ manager.user.displayName }}</span>
+              <span class="manager-row__email">{{ manager.user.email }}</span>
+            </div>
+            <div class="manager-row__sources">
+              @if (manager.isOwner) {
+                <lib-badge tone="highlight" size="sm" i18n="@@people.owner">owner</lib-badge>
+              }
+              @if (manager.source === 'assigned') {
+                <lib-badge tone="accent" size="sm" i18n="@@people.managerAssigned"
+                  >assigned</lib-badge
+                >
+              }
+              @if (manager.isTenantManager) {
+                <lib-badge tone="surface" size="sm" i18n="@@people.managerTenant"
+                  >tenant manager</lib-badge
+                >
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
   <div class="people-grid">
     <section class="panel" aria-labelledby="members-title">
       <div class="panel__head">
@@ -54,6 +105,12 @@
                 }
               </span>
               <span class="member-row__email">{{ member.user.email }}</span>
+              <span class="member-row__grants">
+                <lib-badge tone="accent" size="sm">{{ effectiveLabel(member) }}</lib-badge>
+                @if (member.roleGrantedPermissions.length > 0) {
+                  <lib-badge tone="highlight" size="sm">{{ roleGrantLabel(member) }}</lib-badge>
+                }
+              </span>
             </div>
 
             <div class="member-row__access">
@@ -72,6 +129,17 @@
                   groupNameLabel(member.groupName)
                 }}</lib-badge>
               }
+              <button
+                libButton
+                size="sm"
+                variant="ghost"
+                type="button"
+                [attr.aria-label]="accessActionLabel(member.user.displayName)"
+                (click)="openAccess(member)"
+              >
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <ng-container i18n="@@people.access">Access</ng-container>
+              </button>
             </div>
 
             @if (canManageMembers() && !member.isOwner) {
@@ -282,5 +350,86 @@
   >
     <i class="bi bi-check2" aria-hidden="true"></i>
     {{ groupSaveLabel() }}
+  </button>
+</lib-dialog>
+
+<lib-dialog
+  [(open)]="accessDialogOpen"
+  [heading]="accessHeading()"
+  closeLabel="Close access dialog"
+  i18n-closeLabel="@@people.closeAccessDialog"
+>
+  @if (accessMember(); as member) {
+    <dl class="access-summary">
+      <div>
+        <dt i18n="@@people.platformRole">Platform role</dt>
+        <dd>{{ platformRoleLabel(member.platformRole) }}</dd>
+      </div>
+      <div>
+        <dt i18n="@@people.workspaceGroup">Workspace group</dt>
+        <dd>{{ groupNameLabel(member.groupName) }}</dd>
+      </div>
+    </dl>
+
+    <div class="access-sections">
+      <section class="access-section" aria-labelledby="group-permissions-title">
+        <h3 id="group-permissions-title" i18n="@@people.groupPermissionsHeading">
+          Group permissions ({{ member.groupPermissions.length }})
+        </h3>
+        @if (member.groupPermissions.length > 0) {
+          <ul class="access-list" role="list">
+            @for (permission of member.groupPermissions; track permission) {
+              <li>{{ label(permission) }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="access-section__empty" i18n="@@people.noGroupPermissions">
+            This workspace group grants no permissions.
+          </p>
+        }
+      </section>
+
+      <section class="access-section" aria-labelledby="role-permissions-title">
+        <h3 id="role-permissions-title" i18n="@@people.rolePermissionsHeading">
+          Role baseline additions ({{ member.roleGrantedPermissions.length }})
+        </h3>
+        <p class="access-section__hint" i18n="@@people.rolePermissionsHint">
+          Additive tenant-role permissions not already in the group. They only apply when this
+          workspace and the user belong to the same tenant.
+        </p>
+        @if (member.roleGrantedPermissions.length > 0) {
+          <ul class="access-list" role="list">
+            @for (permission of member.roleGrantedPermissions; track permission) {
+              <li>{{ label(permission) }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="access-section__empty" i18n="@@people.noRolePermissions">
+            No additional tenant-role permissions apply to this member.
+          </p>
+        }
+      </section>
+
+      <section class="access-section" aria-labelledby="effective-permissions-title">
+        <h3 id="effective-permissions-title" i18n="@@people.effectivePermissionsHeading">
+          Effective access ({{ member.effectivePermissions.length }})
+        </h3>
+        @if (member.effectivePermissions.length > 0) {
+          <ul class="access-list" role="list">
+            @for (permission of member.effectivePermissions; track permission) {
+              <li>{{ label(permission) }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="access-section__empty" i18n="@@people.noEffectivePermissions">
+            This member has no workspace permissions.
+          </p>
+        }
+      </section>
+    </div>
+  }
+
+  <button libButton libDialogActions variant="ghost" (click)="accessDialogOpen.set(false)">
+    <ng-container i18n="@@common.close">Close</ng-container>
   </button>
 </lib-dialog>

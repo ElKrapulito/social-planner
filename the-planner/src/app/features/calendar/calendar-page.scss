@@ -336,6 +336,10 @@
   background: var(--background-hover);
 }
 
+.month__cell--static {
+  cursor: default;
+}
+
 .month__cell--out {
   background: var(--background);
   opacity: 0.55;

@@ -5,12 +5,14 @@
     <p class="cal-head__range">{{ rangeLabel() }}</p>
   </div>
 
-  <div class="cal-head__actions">
-    <button libButton size="lg" (click)="openComposer()">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-      <ng-container i18n="@@calendar.newPost">New post</ng-container>
-    </button>
-  </div>
+  @if (canCreate()) {
+    <div class="cal-head__actions">
+      <button libButton size="lg" (click)="openComposer()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <ng-container i18n="@@calendar.newPost">New post</ng-container>
+      </button>
+    </div>
+  }
 </header>
 
 <section class="stats" i18n-aria-label="@@calendar.summary" aria-label="Calendar summary">
@@ -205,6 +207,7 @@
               class="month__cell"
               [class.month__cell--out]="!cell.inMonth"
               [class.month__cell--today]="cell.isToday"
+              [class.month__cell--static]="!canCreate()"
               (click)="addOnDay(cell.date)"
             >
               <div class="month__cell-head">
@@ -216,14 +219,16 @@
                 >
                   {{ cell.date.getDate() }}
                 </button>
-                <button
-                  type="button"
-                  class="month__add"
-                  [attr.aria-label]="addPostLabel(cell.date)"
-                  (click)="addOnDay(cell.date); $event.stopPropagation()"
-                >
-                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                </button>
+                @if (canCreate()) {
+                  <button
+                    type="button"
+                    class="month__add"
+                    [attr.aria-label]="addPostLabel(cell.date)"
+                    (click)="addOnDay(cell.date); $event.stopPropagation()"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </button>
+                }
               </div>
 
               <div class="month__events">
@@ -263,6 +268,7 @@
         [days]="weekDays()"
         [posts]="scheduledPosts()"
         [today]="today()"
+        [canAdd]="canCreate()"
         (postSelected)="openDetail($event)"
         (addRequested)="openComposer($event)"
         (daySelected)="openDay($event)"
@@ -275,6 +281,7 @@
           [days]="dayArray()"
           [posts]="scheduledPosts()"
           [today]="today()"
+          [canAdd]="canCreate()"
           (postSelected)="openDetail($event)"
           (addRequested)="openComposer($event)"
         />
@@ -285,10 +292,12 @@
               <p class="cal-head__kicker" i18n="@@calendar.agenda">Agenda</p>
               <h2 i18n="@@calendar.scheduledCount">{{ dayPosts().length }} scheduled</h2>
             </div>
-            <button type="button" class="today-btn" (click)="openComposer(dayArray()[0])">
-              <i class="bi bi-plus-lg" aria-hidden="true"></i>
-              <ng-container i18n="@@calendar.add">Add</ng-container>
-            </button>
+            @if (canCreate()) {
+              <button type="button" class="today-btn" (click)="openComposer(dayArray()[0])">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <ng-container i18n="@@calendar.add">Add</ng-container>
+              </button>
+            }
           </div>
 
           @if (dayPosts().length === 0) {

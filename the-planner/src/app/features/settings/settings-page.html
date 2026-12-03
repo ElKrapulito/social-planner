@@ -23,14 +23,14 @@
 
       <form class="settings-form" [formGroup]="workspaceForm" (ngSubmit)="saveWorkspace()">
         <lib-field label="Display name" i18n-label="@@settings.displayName" required>
-          <input libFieldControl formControlName="name" [disabled]="!canManageWorkspace" />
+          <input libFieldControl formControlName="name" [readonly]="!canManageWorkspace" />
         </lib-field>
         <lib-field label="Description" i18n-label="@@common.description">
           <textarea
             libFieldControl
             formControlName="description"
             rows="3"
-            [disabled]="!canManageWorkspace"
+            [readonly]="!canManageWorkspace"
           ></textarea>
         </lib-field>
 

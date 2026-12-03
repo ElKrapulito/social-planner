@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  afterNextRender,
   computed,
   effect,
   inject,
   signal,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Alert, Badge, Button, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
@@ -55,7 +57,11 @@ interface MonthCell {
 })
 export class CalendarPage {
   private readonly api = inject(ApiService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   protected readonly store = inject(WorkspaceStore);
+
+  private readonly workspaceReady = signal(false);
 
   protected readonly view = signal<CalendarView>('month');
   protected readonly cursor = signal(startOfDay(new Date()));
@@ -74,6 +80,7 @@ export class CalendarPage {
   protected readonly detailOpen = signal(false);
   protected readonly selectedPost = signal<Post | null>(null);
 
+  protected readonly canCreate = computed(() => this.store.has('posts:create'));
   protected readonly platformShort = PLATFORM_SHORT;
   protected readonly statusMeta = STATUS_META;
   protected readonly statusOptions = [
@@ -194,11 +201,53 @@ export class CalendarPage {
 
   constructor() {
     effect(() => {
+      if (!this.workspaceReady()) {
+        return;
+      }
       const workspaceId = this.store.currentId();
       if (workspaceId) {
         void this.load(workspaceId);
       }
     });
+
+    afterNextRender(() => {
+      void this.applyWorkspaceDeepLink();
+    });
+  }
+
+  /**
+   * Applies `?workspace=<id>` from cross-app links once the workspace list is
+   * available. Unknown ids keep the preferred workspace instead of failing.
+   */
+  private async applyWorkspaceDeepLink(): Promise<void> {
+    const requested = this.route.snapshot.queryParamMap.get('workspace');
+    if (!requested) {
+      this.workspaceReady.set(true);
+      return;
+    }
+
+    try {
+      await this.store.ensureLoaded();
+      const hasAccess = this.store.workspaces().some((entry) => entry.workspace.id === requested);
+      if (hasAccess && this.store.currentId() !== requested) {
+        await this.store.select(requested);
+      }
+    } catch {
+      // Keep the preferred workspace when the workspace list cannot be loaded.
+    } finally {
+      this.workspaceReady.set(true);
+    }
+
+    try {
+      await this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { workspace: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    } catch {
+      // The deep link already applied; failing to tidy the URL must not block the page.
+    }
   }
 
   protected async load(workspaceId = this.store.currentId()): Promise<void> {
@@ -209,9 +258,13 @@ export class CalendarPage {
     this.error.set('');
     try {
       const posts = await firstValueFrom(this.api.listPosts(workspaceId));
-      this.posts.set(posts);
+      if (this.store.currentId() === workspaceId) {
+        this.posts.set(posts);
+      }
     } catch (error) {
-      this.error.set(this.describeError(error));
+      if (this.store.currentId() === workspaceId) {
+        this.error.set(this.describeError(error));
+      }
     } finally {
       this.loading.set(false);
     }
@@ -247,12 +300,18 @@ export class CalendarPage {
   }
 
   protected openComposer(date: Date | null = null): void {
+    if (!this.canCreate()) {
+      return;
+    }
     this.editingPost.set(null);
     this.composerDate.set(date);
     this.composerOpen.set(true);
   }
 
   protected editFromDetail(post: Post): void {
+    if (!this.store.has('posts:edit')) {
+      return;
+    }
     this.detailOpen.set(false);
     this.editingPost.set(post);
     this.composerDate.set(null);
@@ -283,6 +342,9 @@ export class CalendarPage {
   }
 
   protected addOnDay(date: Date): void {
+    if (!this.canCreate()) {
+      return;
+    }
     const value = new Date(date);
     value.setHours(9, 0, 0, 0);
     this.openComposer(value);

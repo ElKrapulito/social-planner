@@ -11,14 +11,16 @@
           </span>
           <span class="tg__date">{{ day.getDate() }}</span>
         </button>
-        <button
-          type="button"
-          class="tg__add"
-          [attr.aria-label]="addLabel(day)"
-          (click)="onAdd(day, $event)"
-        >
-          <i class="bi bi-plus-lg" aria-hidden="true"></i>
-        </button>
+        @if (canAdd()) {
+          <button
+            type="button"
+            class="tg__add"
+            [attr.aria-label]="addLabel(day)"
+            (click)="onAdd(day, $event)"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </button>
+        }
       </div>
     }
   </div>
@@ -36,6 +38,7 @@
       <div
         class="tg__day"
         [class.tg__day--today]="isToday(day)"
+        [class.tg__day--static]="!canAdd()"
         [style.height.px]="gridHeight"
         (click)="onColumnClick(day, $event)"
       >

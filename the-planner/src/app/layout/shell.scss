@@ -191,6 +191,12 @@
   box-shadow: var(--shadow-sm);
 }
 
+.nav-link--admin {
+  margin-top: var(--space-2);
+  border-top: 2px dashed rgb(241 231 209 / 0.35);
+  border-radius: 0;
+}
+
 .nav-link__mark {
   display: grid;
   place-items: center;

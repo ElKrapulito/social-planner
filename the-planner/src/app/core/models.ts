@@ -64,6 +64,16 @@ export interface WorkspaceContext {
   group: PermissionGroup | null;
   permissions: Permission[];
   isSuperadmin: boolean;
+  isManager: boolean;
+}
+
+export type WorkspaceManagerSource = 'owner' | 'assigned' | 'tenant';
+
+export interface WorkspaceManager {
+  user: User;
+  source: WorkspaceManagerSource;
+  isOwner: boolean;
+  isTenantManager: boolean;
 }
 
 export type SocialPlatform = 'instagram' | 'tiktok';
@@ -83,8 +93,12 @@ export interface SocialAccount {
 
 export interface MemberView {
   user: User;
+  platformRole: string;
   groupId: string;
   groupName: string | null;
+  groupPermissions: Permission[];
+  roleGrantedPermissions: Permission[];
+  effectivePermissions: Permission[];
   addedAt: string;
   isOwner: boolean;
 }

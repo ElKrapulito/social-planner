@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 import type { Post } from '../../core/models';
 import {
   APP_LOCALE,
@@ -25,6 +32,7 @@ export class TimeGrid {
   readonly days = input.required<Date[]>();
   readonly posts = input.required<Post[]>();
   readonly today = input(new Date());
+  readonly canAdd = input(true, { transform: booleanAttribute });
 
   readonly postSelected = output<Post>();
   readonly addRequested = output<Date>();
@@ -85,7 +93,7 @@ export class TimeGrid {
   }
 
   protected onColumnClick(day: Date, event: MouseEvent): void {
-    if ((event.target as HTMLElement).closest('.tg-event')) {
+    if (!this.canAdd() || (event.target as HTMLElement).closest('.tg-event')) {
       return;
     }
     const element = event.currentTarget as HTMLElement;
@@ -101,6 +109,9 @@ export class TimeGrid {
 
   protected onAdd(day: Date, event: MouseEvent): void {
     event.stopPropagation();
+    if (!this.canAdd()) {
+      return;
+    }
     const date = new Date(day);
     date.setHours(9, 0, 0, 0);
     this.addRequested.emit(date);

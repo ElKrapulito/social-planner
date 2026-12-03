@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   inject,
@@ -10,7 +11,9 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, firstValueFrom } from 'rxjs';
 import { Avatar, Badge, Button, Dialog, Field, FieldControl, Select, Spinner } from 'ui-lib';
+import { AccessRefresh } from '../core/access-refresh';
 import { ApiService } from '../core/api.service';
+import { readAdminUrl } from '../core/app-links';
 import { AuthService } from '../core/auth.service';
 import { groupNameLabel } from '../core/group-labels';
 import { SUPPORTED_LOCALES, readLocale, setLocale, type AppLocale } from '../core/locale';
@@ -52,12 +55,13 @@ const readNavCollapsed = (): boolean => {
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Shell implements OnInit {
+export class Shell implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly store = inject(WorkspaceStore);
   protected readonly toasts = inject(ToastService);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+  private readonly accessRefresh = new AccessRefresh();
 
   protected readonly navItems: NavItem[] = [
     { path: '/calendar', label: $localize`:@@nav.calendar:Calendar`, icon: 'bi-calendar3' },
@@ -86,6 +90,8 @@ export class Shell implements OnInit {
   protected readonly collapseNavLabel = $localize`:@@shell.collapseNav:Collapse sidebar`;
   protected readonly expandNavLabel = $localize`:@@shell.expandNav:Expand sidebar`;
   protected readonly signOutLabel = $localize`:@@shell.signOut:Sign out`;
+  protected readonly adminUrl = readAdminUrl();
+  protected readonly adminConsoleLabel = $localize`:@@shell.adminConsole:Admin console`;
 
   protected readonly workspaceForm = new FormGroup({
     name: new FormControl('', {
@@ -102,15 +108,32 @@ export class Shell implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    if (this.store.workspaces().length === 0) {
-      try {
-        await this.store.load();
-      } catch {
-        this.toasts.show(
-          $localize`:@@shell.workspacesError:Could not load your workspaces. Check the API connection.`,
-          'error',
-        );
-      }
+    this.accessRefresh.start(() => this.refreshAccess());
+    try {
+      await this.store.ensureLoaded();
+    } catch {
+      this.toasts.show(
+        $localize`:@@shell.workspacesError:Could not load your workspaces. Check the API connection.`,
+        'error',
+      );
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.accessRefresh.stop();
+  }
+
+  /**
+   * Silent background refresh: updates the current user and the workspace
+   * list/permissions/groups/accounts/metrics. WorkspaceStore.load() dedupes
+   * in-flight calls, and its global loading state stays off so the current
+   * view remains visible.
+   */
+  private async refreshAccess(): Promise<void> {
+    try {
+      await Promise.all([this.auth.restore(), this.store.load({ silent: true })]);
+    } catch {
+      // Keep the current view; a foreground action will surface errors.
     }
   }
 
@@ -183,10 +206,14 @@ export class Shell implements OnInit {
   }
 
   protected roleLabel(): string {
-    if (this.store.current()?.isSuperadmin) {
+    const current = this.store.current();
+    if (current?.isSuperadmin) {
       return $localize`:@@shell.superAdmin:Super admin`;
     }
-    return groupNameLabel(this.store.current()?.group?.name);
+    if (current?.isManager) {
+      return groupNameLabel('Managers');
+    }
+    return groupNameLabel(current?.group?.name);
   }
 
   protected workspaceNameError(): string {

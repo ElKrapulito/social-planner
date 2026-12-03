@@ -57,6 +57,13 @@ select[libFieldControl]:disabled {
   box-shadow: none;
 }
 
+input[libFieldControl][readonly],
+textarea[libFieldControl][readonly] {
+  opacity: 0.65;
+  cursor: default;
+  box-shadow: none;
+}
+
 textarea[libFieldControl] {
   min-height: 8rem;
   resize: vertical;

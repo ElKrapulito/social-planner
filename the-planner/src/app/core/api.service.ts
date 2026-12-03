@@ -17,6 +17,7 @@ import type {
   User,
   Workspace,
   WorkspaceContext,
+  WorkspaceManager,
 } from './models';
 
 const API = '/api';
@@ -54,6 +55,10 @@ export class ApiService {
 
   listMembers(workspaceId: string): Observable<MemberView[]> {
     return this.http.get<MemberView[]>(`${API}/workspaces/${workspaceId}/members`);
+  }
+
+  listManagers(workspaceId: string): Observable<WorkspaceManager[]> {
+    return this.http.get<WorkspaceManager[]>(`${API}/workspaces/${workspaceId}/managers`);
   }
 
   addMember(workspaceId: string, input: { email: string; groupId: string }): Observable<MemberView> {
