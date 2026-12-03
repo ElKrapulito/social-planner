@@ -14,9 +14,7 @@ import { AdminGuard } from '../../../auth/adapters/http/admin.guard.js';
 import { RequireAdminPermissions } from '../../../auth/adapters/http/admin-permissions.decorator.js';
 import { PERMISSION_CATALOG } from '../../../workspaces/domain/permission.js';
 import { RolesService } from '../../../roles/application/roles.service.js';
-import { DeleteRoleUseCase } from '../../application/use-cases/delete-role.use-case.js';
-import { ListAdminRolesUseCase } from '../../application/use-cases/list-admin-roles.use-case.js';
-import { ListAdminTenantsUseCase } from '../../application/use-cases/list-admin-tenants.use-case.js';
+import { AdminRoleTenantService } from '../../application/admin-role-tenant.service.js';
 import {
   AdminTenantPresenter,
   RolePresenter,
@@ -33,9 +31,7 @@ import {
 export class RolesController {
   constructor(
     private readonly roles: RolesService,
-    private readonly listRoles: ListAdminRolesUseCase,
-    private readonly deleteRole: DeleteRoleUseCase,
-    private readonly listTenants: ListAdminTenantsUseCase,
+    private readonly roleTenants: AdminRoleTenantService,
     private readonly rolePresenter: RolePresenter,
     private readonly tenantPresenter: AdminTenantPresenter,
   ) {}
@@ -43,7 +39,7 @@ export class RolesController {
   @Get('roles')
   @RequireAdminPermissions('roles:view')
   async list(@CurrentUser() actor: User) {
-    const roles = await this.listRoles.execute(actor);
+    const roles = await this.roleTenants.listRoles(actor);
     return this.rolePresenter.toListResponse(roles);
   }
 
@@ -77,7 +73,7 @@ export class RolesController {
   @Delete('roles/:id')
   @RequireAdminPermissions('roles:manage')
   async remove(@CurrentUser() actor: User, @Param('id') id: string) {
-    await this.deleteRole.execute(actor, id);
+    await this.roleTenants.deleteRole(actor, id);
     return { ok: true };
   }
 
@@ -100,7 +96,7 @@ export class RolesController {
   @Get('tenants')
   @RequireAdminPermissions('tenants:view')
   async tenants(@CurrentUser() actor: User) {
-    const rows = await this.listTenants.execute(actor);
+    const rows = await this.roleTenants.listTenants(actor);
     return this.tenantPresenter.toListResponse(rows);
   }
 }

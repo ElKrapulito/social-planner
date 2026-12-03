@@ -15,10 +15,7 @@ import type { AdminRegistryPort } from '../domain/admin-registry.port.js';
 import { AdminRoleAssignmentService } from './collaborators/admin-role-assignment.service.js';
 import { AdminUserTenantService } from './collaborators/admin-user-tenant.service.js';
 import { AdminWorkspaceAssignmentService } from './collaborators/admin-workspace-assignment.service.js';
-import { CreateAdminUserUseCase } from './use-cases/create-admin-user.use-case.js';
-import { ListAdminUsersUseCase } from './use-cases/list-admin-users.use-case.js';
-import { ListAdminWorkspacesUseCase } from './use-cases/list-admin-workspaces.use-case.js';
-import { UpdateAdminUserUseCase } from './use-cases/update-admin-user.use-case.js';
+import { AdminUserService } from './admin-user.service.js';
 
 const workerRole = new Role({
   id: 'role-worker',
@@ -256,43 +253,23 @@ function makeHarness(options: {
     users as never,
     registry,
   );
-  const createUser = new CreateAdminUserUseCase(
+  const userService = new AdminUserService(
     users as never,
     roleAssignment,
     userTenants,
     assignments,
-  );
-  const updateUser = new UpdateAdminUserUseCase(
-    users as never,
-    roleAssignment,
-    userTenants,
-    assignments,
-  );
-  const listUsers = new ListAdminUsersUseCase(
-    users as never,
-    roles as never,
-    tenants as never,
-    registry,
-  );
-  const listWorkspaces = new ListAdminWorkspacesUseCase(
-    users as never,
-    tenants as never,
-    registry,
   );
 
   const service = {
     createUser: (
       actor: User,
-      input: Parameters<typeof createUser.execute>[1],
-    ) => createUser.execute(actor, input),
+      input: Parameters<AdminUserService['create']>[1],
+    ) => userService.create(actor, input),
     updateUser: (
       actor: User,
       id: string,
-      input: Parameters<typeof updateUser.execute>[2],
-    ) => updateUser.execute(actor, id, input),
-    listUsers: (actor: User, search?: string) =>
-      listUsers.execute(actor, search),
-    listWorkspaces: (actor: User) => listWorkspaces.execute(actor),
+      input: Parameters<AdminUserService['update']>[2],
+    ) => userService.update(actor, id, input),
   };
 
   return { service, users, workspacesRepo, groupsRepo };
@@ -309,7 +286,7 @@ const createInput = (input: {
   ...input,
 });
 
-describe('CreateAdminUserUseCase worker workspace assignments', () => {
+describe('AdminUserService.create worker workspace assignments', () => {
   it('assigns the selected group, derives the tenant and creates no Workers group', async () => {
     const workspace = makeWorkspace({
       id: 'workspace-1',
@@ -572,185 +549,7 @@ describe('CreateAdminUserUseCase worker workspace assignments', () => {
     expect(worker.tenantId).toBeNull();
   });
 });
-
-describe('Admin registry list use cases', () => {
-  it('includes workspace groups and user workspace memberships', async () => {
-    const worker = makeUser({
-      id: 'worker-1',
-      roleId: workerRole.id,
-      tenantId: 'tenant-1',
-    });
-    const creators = makeGroup({
-      id: 'group-creators',
-      workspaceId: 'workspace-1',
-      name: 'Creators',
-      permissions: ['posts:create'],
-    });
-    const workspace = makeWorkspace({
-      id: 'workspace-1',
-      tenantId: 'tenant-1',
-      memberships: [
-        {
-          userId: worker.id,
-          groupId: creators.id,
-          addedAt: new Date(0),
-          addedBy: 'owner-1',
-        },
-      ],
-    });
-    const harness = makeHarness({
-      worker,
-      workspaces: [workspace],
-      groups: [creators],
-    });
-
-    const workspaceRows = await harness.service.listWorkspaces(superadmin);
-    expect(workspaceRows[0].groups).toEqual([
-      {
-        id: creators.id,
-        name: 'Creators',
-        system: true,
-        permissions: ['posts:create'],
-      },
-    ]);
-
-    const userRows = await harness.service.listUsers(superadmin);
-    expect(userRows[0].workspaceMemberships).toEqual([
-      {
-        workspaceId: workspace.id,
-        groupId: creators.id,
-        groupName: 'Creators',
-      },
-    ]);
-    expect(userRows[0].workspaceIds).toEqual([workspace.id]);
-  });
-});
-
-describe('Admin registry list use cases', () => {
-  it('counts the owner, assigned managers and tenant managers for a workspace', async () => {
-    const owner = makeUser({ id: 'owner-1', tenantId: 'tenant-1' });
-    const assigned = makeUser({
-      id: 'manager-assigned',
-      globalRole: 'manager',
-      tenantId: 'tenant-1',
-    });
-    const tenantOnly = makeUser({
-      id: 'manager-tenant',
-      globalRole: 'manager',
-      tenantId: 'tenant-1',
-    });
-    const otherTenant = makeUser({
-      id: 'manager-other',
-      globalRole: 'manager',
-      tenantId: 'tenant-2',
-    });
-    const inactiveManager = makeUser({
-      id: 'manager-inactive',
-      globalRole: 'manager',
-      tenantId: 'tenant-1',
-      active: false,
-    });
-    const workspace = makeWorkspace({
-      id: 'workspace-1',
-      tenantId: 'tenant-1',
-      ownerId: owner.id,
-      managerIds: [assigned.id],
-    });
-    const harness = makeHarness({
-      worker: owner,
-      users: [owner, assigned, tenantOnly, otherTenant, inactiveManager],
-      workspaces: [workspace],
-      groups: [],
-    });
-
-    const [row] = await harness.service.listWorkspaces(superadmin);
-
-    expect(row.managerCount).toBe(3);
-    expect(row.managerIds).toEqual([assigned.id]);
-  });
-
-  it('counts owned, assigned, tenant and member workspaces for managers but not workers', async () => {
-    const manager = makeUser({
-      id: 'manager-1',
-      globalRole: 'manager',
-      tenantId: 'tenant-1',
-    });
-    const worker = makeUser({
-      id: 'worker-1',
-      roleId: workerRole.id,
-      tenantId: 'tenant-1',
-    });
-    const tenantWorkspace = makeWorkspace({
-      id: 'workspace-tenant',
-      tenantId: 'tenant-1',
-      ownerId: 'owner-1',
-    });
-    const ownedWorkspace = makeWorkspace({
-      id: 'workspace-owned',
-      tenantId: null,
-      ownerId: manager.id,
-    });
-    const assignedWorkspace = makeWorkspace({
-      id: 'workspace-assigned',
-      tenantId: 'tenant-2',
-      ownerId: 'owner-2',
-      managerIds: [manager.id],
-    });
-    const memberWorkspace = makeWorkspace({
-      id: 'workspace-member',
-      tenantId: 'tenant-2',
-      ownerId: 'owner-2',
-      memberships: [
-        {
-          userId: manager.id,
-          groupId: 'group-creators',
-          addedAt: new Date(0),
-          addedBy: 'owner-2',
-        },
-      ],
-    });
-    const workerWorkspace = makeWorkspace({
-      id: 'workspace-worker',
-      tenantId: 'tenant-2',
-      ownerId: 'owner-2',
-      memberships: [
-        {
-          userId: worker.id,
-          groupId: 'group-viewers',
-          addedAt: new Date(0),
-          addedBy: 'owner-2',
-        },
-      ],
-    });
-    const unrelated = makeWorkspace({
-      id: 'workspace-unrelated',
-      tenantId: 'tenant-2',
-      ownerId: 'owner-2',
-    });
-    const harness = makeHarness({
-      worker,
-      users: [manager, worker],
-      workspaces: [
-        tenantWorkspace,
-        ownedWorkspace,
-        assignedWorkspace,
-        memberWorkspace,
-        workerWorkspace,
-        unrelated,
-      ],
-      groups: [],
-    });
-
-    const rows = await harness.service.listUsers(superadmin);
-    const managerRow = rows.find((row) => row.user.id === manager.id);
-    const workerRow = rows.find((row) => row.user.id === worker.id);
-
-    expect(managerRow?.workspaceCount).toBe(4);
-    expect(workerRow?.workspaceCount).toBe(1);
-  });
-});
-
-describe('UpdateAdminUserUseCase tenant reconciliation', () => {
+describe('AdminUserService.update tenant reconciliation', () => {
   it('removes memberships in workspaces outside the new tenant', async () => {
     const worker = makeUser({ id: 'worker-1', tenantId: 'tenant-1' });
     const oldTenantWorkspace = makeWorkspace({

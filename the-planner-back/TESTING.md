@@ -52,7 +52,8 @@ The suite concentrates on the critical paths rather than a numeric target:
   uniqueness and update/delete scoping, member access composition.
 - Admin: scope helpers, role assignment/tenant resolution, tenant
   reconciliation and the ownership-move guard, worker/manager workspace
-  assignment policy, stats composition, tenant/workspace detail commands.
+  assignment policy, stats composition, query/user/workspace/role-tenant
+  application services.
 - Auth/users/roles: scrypt hashing and malformed hashes, login/session-version
   and JWT/admin guards, role hydration, role catalog seeding and the
   create/update/delete/assignability rules.

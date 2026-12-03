@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PlatformPermission } from '../../roles/domain/permission.js';
-import {
-  makeUser,
-  makeWorkspace,
-} from '../../../../../test/support/fakes.js';
+import type { PlatformPermission } from '../../../roles/domain/permission.js';
+import { makeUser, makeWorkspace } from '../../../../../test/support/fakes.js';
 import {
   assertWorkspaceAccess,
   requirePlatformPermission,
@@ -19,7 +16,10 @@ const managedWorkspace = makeWorkspace({
   tenantId: 'tenant-2',
   managerIds: ['manager-1'],
 });
-const unrelated = makeWorkspace({ id: 'workspace-other', tenantId: 'tenant-3' });
+const unrelated = makeWorkspace({
+  id: 'workspace-other',
+  tenantId: 'tenant-3',
+});
 const all = [tenantWorkspace, managedWorkspace, unrelated];
 
 describe('admin scope helpers', () => {
@@ -80,7 +80,9 @@ describe('admin scope helpers', () => {
 
     expect(() => assertWorkspaceAccess(admin, unrelated)).not.toThrow();
     expect(() => assertWorkspaceAccess(manager, tenantWorkspace)).not.toThrow();
-    expect(() => assertWorkspaceAccess(explicit, managedWorkspace)).not.toThrow();
+    expect(() =>
+      assertWorkspaceAccess(explicit, managedWorkspace),
+    ).not.toThrow();
     expect(() => assertWorkspaceAccess(outsider, unrelated)).toThrow(
       'You do not manage this workspace.',
     );
@@ -92,9 +94,7 @@ describe('admin scope helpers', () => {
       permissions: ['users:view'],
     });
 
-    expect(() =>
-      requirePlatformPermission(actor, 'users:view'),
-    ).not.toThrow();
+    expect(() => requirePlatformPermission(actor, 'users:view')).not.toThrow();
     expect(() =>
       requirePlatformPermission(
         actor,

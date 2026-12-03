@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PLATFORM_PERMISSIONS } from '../../../roles/domain/permission.js';
+import { ALL_PLATFORM_PERMISSIONS } from '../../roles/domain/permission.js';
 import {
   FakeRoleCatalog,
   InMemoryAdminRegistry,
@@ -9,12 +9,11 @@ import {
   makeRole,
   makeSystemRoles,
   makeUser,
-} from '../../../../../test/support/fakes.js';
-import { AdminRoleAssignmentService } from '../collaborators/admin-role-assignment.service.js';
-import { AdminUserTenantService } from '../collaborators/admin-user-tenant.service.js';
-import { AdminWorkspaceAssignmentService } from '../collaborators/admin-workspace-assignment.service.js';
-import { CreateAdminUserUseCase } from './create-admin-user.use-case.js';
-import { UpdateAdminUserUseCase } from './update-admin-user.use-case.js';
+} from '../../../../test/support/fakes.js';
+import { AdminRoleAssignmentService } from './collaborators/admin-role-assignment.service.js';
+import { AdminUserTenantService } from './collaborators/admin-user-tenant.service.js';
+import { AdminWorkspaceAssignmentService } from './collaborators/admin-workspace-assignment.service.js';
+import { AdminUserService } from './admin-user.service.js';
 
 const contentLead = makeRole({
   id: 'role-content-t1',
@@ -75,11 +74,7 @@ function harness() {
     globalRole: 'worker',
   });
 
-  const roles = [
-    ...makeSystemRoles(),
-    contentLead,
-    foreignContentLead,
-  ];
+  const roles = [...makeSystemRoles(), contentLead, foreignContentLead];
   const catalog = new FakeRoleCatalog(roles);
   const users = createUsersService({
     users: [
@@ -95,9 +90,7 @@ function harness() {
   });
   const tenants = createTenantsService([]);
   const registry = new InMemoryAdminRegistry(new InMemoryWorkspaceRepository());
-  const roleAssignment = new AdminRoleAssignmentService(
-    catalog as never,
-  );
+  const roleAssignment = new AdminRoleAssignmentService(catalog as never);
   const userTenants = new AdminUserTenantService(
     users.service,
     tenants.service,
@@ -117,13 +110,13 @@ function harness() {
     managerTarget,
     otherTenantWorker,
     users,
-    service: new UpdateAdminUserUseCase(
+    service: new AdminUserService(
       users.service,
       roleAssignment,
       userTenants,
       assignments,
     ),
-    createService: new CreateAdminUserUseCase(
+    createService: new AdminUserService(
       users.service,
       roleAssignment,
       userTenants,
@@ -132,12 +125,12 @@ function harness() {
   };
 }
 
-describe('UpdateAdminUserUseCase authorization guards', () => {
+describe('AdminUserService.update authorization guards', () => {
   it('blocks non-superadmins without a tenant and cross-tenant updates', async () => {
     const h = harness();
 
     await expect(
-      h.service.execute(h.detachedManager, h.worker.id, {
+      h.service.update(h.detachedManager, h.worker.id, {
         displayName: 'Nope',
       }),
     ).rejects.toMatchObject({
@@ -146,7 +139,7 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
     });
 
     await expect(
-      h.service.execute(h.manager, h.otherTenantWorker.id, {
+      h.service.update(h.manager, h.otherTenantWorker.id, {
         displayName: 'Nope',
       }),
     ).rejects.toMatchObject({
@@ -165,7 +158,7 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
     await h.users.repository.save(superadminTarget);
 
     await expect(
-      h.service.execute(h.manager, h.managerTarget.id, {
+      h.service.update(h.manager, h.managerTarget.id, {
         displayName: 'Nope',
       }),
     ).rejects.toMatchObject({
@@ -173,7 +166,7 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
       message: 'You cannot update this account.',
     });
     await expect(
-      h.service.execute(h.manager, superadminTarget.id, {
+      h.service.update(h.manager, superadminTarget.id, {
         displayName: 'Nope',
       }),
     ).rejects.toMatchObject({
@@ -186,13 +179,13 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
     const h = harness();
 
     await expect(
-      h.service.execute(h.manager, h.worker.id, { tenantId: 'tenant-2' }),
+      h.service.update(h.manager, h.worker.id, { tenantId: 'tenant-2' }),
     ).rejects.toMatchObject({
       code: 'forbidden',
       message: 'You cannot move users to another tenant.',
     });
     await expect(
-      h.service.execute(h.manager, h.worker.id, { managedWorkspaceIds: [] }),
+      h.service.update(h.manager, h.worker.id, { managedWorkspaceIds: [] }),
     ).rejects.toMatchObject({
       code: 'forbidden',
       message: 'Only super admins can assign managers to workspaces.',
@@ -203,14 +196,14 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
     const h = harness();
 
     await expect(
-      h.service.execute(h.admin, h.admin.id, { active: false }),
+      h.service.update(h.admin, h.admin.id, { active: false }),
     ).rejects.toMatchObject({
       code: 'conflict',
       message: 'You cannot disable your own account.',
     });
 
     await expect(
-      h.service.execute(h.admin, h.admin.id, {
+      h.service.update(h.admin, h.admin.id, {
         roleId: 'role-worker',
         globalRole: 'worker',
       }),
@@ -224,7 +217,7 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
     const h = harness();
 
     await expect(
-      h.service.execute(h.managerWithoutDeactivate, h.worker.id, {
+      h.service.update(h.managerWithoutDeactivate, h.worker.id, {
         active: false,
       }),
     ).rejects.toMatchObject({
@@ -238,7 +231,7 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
     const h = harness();
 
     await expect(
-      h.service.execute(h.admin, h.worker.id, {
+      h.service.update(h.admin, h.worker.id, {
         roleId: foreignContentLead.id,
         globalRole: foreignContentLead.key,
         tenantId: 'tenant-1',
@@ -250,11 +243,11 @@ describe('UpdateAdminUserUseCase authorization guards', () => {
   });
 });
 
-describe('UpdateAdminUserUseCase role and state changes', () => {
+describe('AdminUserService.update role and state changes', () => {
   it('changes the role, tenant and hydrated permissions', async () => {
     const h = harness();
 
-    const updated = await h.service.execute(h.admin, h.worker.id, {
+    const updated = await h.service.update(h.admin, h.worker.id, {
       roleId: contentLead.id,
       globalRole: contentLead.key,
     });
@@ -274,7 +267,7 @@ describe('UpdateAdminUserUseCase role and state changes', () => {
   it('deactivates a worker and increments the session version', async () => {
     const h = harness();
 
-    const updated = await h.service.execute(h.manager, h.worker.id, {
+    const updated = await h.service.update(h.manager, h.worker.id, {
       active: false,
     });
 
@@ -286,7 +279,7 @@ describe('UpdateAdminUserUseCase role and state changes', () => {
   it('renames a user without touching the tenant', async () => {
     const h = harness();
 
-    const updated = await h.service.execute(h.manager, h.worker.id, {
+    const updated = await h.service.update(h.manager, h.worker.id, {
       displayName: '  Renamed Worker  ',
     });
 
@@ -296,12 +289,12 @@ describe('UpdateAdminUserUseCase role and state changes', () => {
   });
 });
 
-describe('CreateAdminUserUseCase guards and tenant provisioning', () => {
+describe('AdminUserService.create guards and tenant provisioning', () => {
   it('blocks non-superadmins from assigning workspace managers', async () => {
     const h = harness();
 
     await expect(
-      h.createService.execute(h.manager, {
+      h.createService.create(h.manager, {
         email: 'new@example.com',
         displayName: 'New User',
         password: 'Password123!',
@@ -317,7 +310,7 @@ describe('CreateAdminUserUseCase guards and tenant provisioning', () => {
   it('creates a worker in the manager tenant with hydrated role permissions', async () => {
     const h = harness();
 
-    const created = await h.createService.execute(h.manager, {
+    const created = await h.createService.create(h.manager, {
       email: 'new.worker@example.com',
       displayName: '  New Worker  ',
       password: 'Password123!',
@@ -339,7 +332,7 @@ describe('CreateAdminUserUseCase guards and tenant provisioning', () => {
   it('provisions a personal tenant when a superadmin creates a manager', async () => {
     const h = harness();
 
-    const created = await h.createService.execute(h.admin, {
+    const created = await h.createService.create(h.admin, {
       email: 'new.manager@example.com',
       displayName: 'New Manager',
       password: 'Password123!',

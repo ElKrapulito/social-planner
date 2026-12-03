@@ -13,14 +13,9 @@ import { UserPresenter } from '../../../../shared/adapters/http/presenters/user.
 import type { User } from '../../../users/domain/user.js';
 import { AdminGuard } from '../../../auth/adapters/http/admin.guard.js';
 import { RequireAdminPermissions } from '../../../auth/adapters/http/admin-permissions.decorator.js';
-import { CreateAdminUserUseCase } from '../../application/use-cases/create-admin-user.use-case.js';
-import { CreateAdminWorkspaceUseCase } from '../../application/use-cases/create-admin-workspace.use-case.js';
-import { GetAdminStatsUseCase } from '../../application/use-cases/get-admin-stats.use-case.js';
-import { GetAdminWorkspaceUseCase } from '../../application/use-cases/get-admin-workspace.use-case.js';
-import { ListAdminUsersUseCase } from '../../application/use-cases/list-admin-users.use-case.js';
-import { ListAdminWorkspacesUseCase } from '../../application/use-cases/list-admin-workspaces.use-case.js';
-import { SetWorkspaceManagersUseCase } from '../../application/use-cases/set-workspace-managers.use-case.js';
-import { UpdateAdminUserUseCase } from '../../application/use-cases/update-admin-user.use-case.js';
+import { AdminQueryService } from '../../application/admin-query.service.js';
+import { AdminUserService } from '../../application/admin-user.service.js';
+import { AdminWorkspaceService } from '../../application/admin-workspace.service.js';
 import { AdminStatsPresenter } from './presenters/admin-stats.presenter.js';
 import { AdminUserPresenter } from './presenters/admin-user.presenter.js';
 import { AdminWorkspacePresenter } from './presenters/admin-workspace.presenter.js';
@@ -41,14 +36,9 @@ import {
 @UseGuards(AdminGuard)
 export class AdminController {
   constructor(
-    private readonly stats: GetAdminStatsUseCase,
-    private readonly listUsers: ListAdminUsersUseCase,
-    private readonly createUser: CreateAdminUserUseCase,
-    private readonly updateUser: UpdateAdminUserUseCase,
-    private readonly listWorkspaces: ListAdminWorkspacesUseCase,
-    private readonly createWorkspace: CreateAdminWorkspaceUseCase,
-    private readonly workspaceDetail: GetAdminWorkspaceUseCase,
-    private readonly setManagers: SetWorkspaceManagersUseCase,
+    private readonly query: AdminQueryService,
+    private readonly userCommands: AdminUserService,
+    private readonly workspaceCommands: AdminWorkspaceService,
     private readonly userPresenter: UserPresenter,
     private readonly statsPresenter: AdminStatsPresenter,
     private readonly adminUserPresenter: AdminUserPresenter,
@@ -58,7 +48,7 @@ export class AdminController {
   @Get('stats')
   @RequireAdminPermissions('stats:view')
   async getStats(@CurrentUser() actor: User) {
-    const stats = await this.stats.execute(actor);
+    const stats = await this.query.getStats(actor);
     return this.statsPresenter.toResponse(stats);
   }
 
@@ -68,7 +58,7 @@ export class AdminController {
     @CurrentUser() actor: User,
     @Query({ schema: listUsersQuerySchema }) query: ListUsersQuery,
   ) {
-    const rows = await this.listUsers.execute(actor, query.search);
+    const rows = await this.query.listUsers(actor, query.search);
     return this.adminUserPresenter.toListResponse(rows);
   }
 
@@ -78,7 +68,7 @@ export class AdminController {
     @CurrentUser() actor: User,
     @Body({ schema: createAdminUserSchema }) body: CreateAdminUserDto,
   ) {
-    const user = await this.createUser.execute(actor, body);
+    const user = await this.userCommands.create(actor, body);
     return this.userPresenter.toResponse(user);
   }
 
@@ -89,14 +79,14 @@ export class AdminController {
     @Param('id') id: string,
     @Body({ schema: updateAdminUserSchema }) body: UpdateAdminUserDto,
   ) {
-    const user = await this.updateUser.execute(actor, id, body);
+    const user = await this.userCommands.update(actor, id, body);
     return this.userPresenter.toResponse(user);
   }
 
   @Get('workspaces')
   @RequireAdminPermissions('workspaces:view')
   async workspaces(@CurrentUser() actor: User) {
-    const rows = await this.listWorkspaces.execute(actor);
+    const rows = await this.query.listWorkspaces(actor);
     return this.adminWorkspacePresenter.toListResponse(rows);
   }
 
@@ -107,14 +97,14 @@ export class AdminController {
     @Body({ schema: createAdminWorkspaceSchema })
     body: CreateAdminWorkspaceDto,
   ) {
-    const workspace = await this.createWorkspace.execute(actor, body);
+    const workspace = await this.workspaceCommands.create(actor, body);
     return this.adminWorkspacePresenter.toCreated(workspace);
   }
 
   @Get('workspaces/:id')
   @RequireAdminPermissions('workspaces:view')
   async workspace(@CurrentUser() actor: User, @Param('id') id: string) {
-    const detail = await this.workspaceDetail.execute(actor, id);
+    const detail = await this.query.getWorkspace(actor, id);
     return this.adminWorkspacePresenter.toDetail(detail);
   }
 
@@ -126,6 +116,6 @@ export class AdminController {
     @Body({ schema: setWorkspaceManagersSchema })
     body: SetWorkspaceManagersDto,
   ) {
-    return this.setManagers.execute(actor, id, body);
+    return this.workspaceCommands.setManagers(actor, id, body);
   }
 }

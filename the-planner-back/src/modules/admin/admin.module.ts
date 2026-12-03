@@ -6,20 +6,13 @@ import { RolesModule } from '../roles/roles.module.js';
 import { TenantsModule } from '../tenants/tenants.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
+import { AdminQueryService } from './application/admin-query.service.js';
+import { AdminRoleTenantService } from './application/admin-role-tenant.service.js';
+import { AdminUserService } from './application/admin-user.service.js';
+import { AdminWorkspaceService } from './application/admin-workspace.service.js';
 import { AdminRoleAssignmentService } from './application/collaborators/admin-role-assignment.service.js';
 import { AdminUserTenantService } from './application/collaborators/admin-user-tenant.service.js';
 import { AdminWorkspaceAssignmentService } from './application/collaborators/admin-workspace-assignment.service.js';
-import { CreateAdminUserUseCase } from './application/use-cases/create-admin-user.use-case.js';
-import { CreateAdminWorkspaceUseCase } from './application/use-cases/create-admin-workspace.use-case.js';
-import { DeleteRoleUseCase } from './application/use-cases/delete-role.use-case.js';
-import { GetAdminStatsUseCase } from './application/use-cases/get-admin-stats.use-case.js';
-import { GetAdminWorkspaceUseCase } from './application/use-cases/get-admin-workspace.use-case.js';
-import { ListAdminRolesUseCase } from './application/use-cases/list-admin-roles.use-case.js';
-import { ListAdminTenantsUseCase } from './application/use-cases/list-admin-tenants.use-case.js';
-import { ListAdminUsersUseCase } from './application/use-cases/list-admin-users.use-case.js';
-import { ListAdminWorkspacesUseCase } from './application/use-cases/list-admin-workspaces.use-case.js';
-import { SetWorkspaceManagersUseCase } from './application/use-cases/set-workspace-managers.use-case.js';
-import { UpdateAdminUserUseCase } from './application/use-cases/update-admin-user.use-case.js';
 import { ADMIN_REGISTRY } from './domain/admin-registry.port.js';
 import { AdminRegistryAdapter } from './infrastructure/persistence/admin-registry.adapter.js';
 import { AdminController } from './adapters/http/admin.controller.js';
@@ -43,17 +36,10 @@ import { RolesController } from './adapters/http/roles.controller.js';
   ],
   controllers: [AdminController, RolesController],
   providers: [
-    GetAdminStatsUseCase,
-    ListAdminUsersUseCase,
-    CreateAdminUserUseCase,
-    UpdateAdminUserUseCase,
-    ListAdminWorkspacesUseCase,
-    GetAdminWorkspaceUseCase,
-    CreateAdminWorkspaceUseCase,
-    SetWorkspaceManagersUseCase,
-    ListAdminRolesUseCase,
-    DeleteRoleUseCase,
-    ListAdminTenantsUseCase,
+    AdminQueryService,
+    AdminUserService,
+    AdminWorkspaceService,
+    AdminRoleTenantService,
     AdminRoleAssignmentService,
     AdminUserTenantService,
     AdminWorkspaceAssignmentService,

@@ -8,7 +8,8 @@ feature-module layout.
 src/
   modules/<bounded-context>/
     domain/            entities, value rules, repository/output ports
-    application/       focused use cases, orchestrating collaborators, input/result types
+    application/       focused use cases or cohesive application services,
+                       orchestrating collaborators, input/result types
       use-cases/
       collaborators/
     infrastructure/    Mongoose/in-memory repositories, external adapters, scheduling
@@ -38,16 +39,16 @@ framework code.
 
 ## Bounded contexts and modules
 
-| Context      | Responsibility                                                | Main collaborators                                                                     |
-| ------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `auth`       | Login, JWT guard, admin guard                                 | `UsersService`, `PasswordHasherPort`                                                   |
-| `users`      | User write model and role hydration                           | `UserRepositoryPort`, `RolesService`, `PasswordHasherPort`                             |
-| `roles`      | Role/permission catalog, system-role seeding                  | `RoleRepositoryPort`, `PermissionRepositoryPort`                                       |
-| `tenants`    | Tenant lifecycle                                              | `TenantRepositoryPort`                                                                 |
-| `workspaces` | Workspaces, members, permission groups, social accounts       | workspace/group/account ports, `WorkspaceAccessService`                                |
-| `posts`      | Post state machine, workflow, feedback, publishing, metrics   | post/account ports, publisher registry, media storage                                  |
-| `admin`      | Admin console queries and user/workspace/role/tenant commands | `AdminRegistryPort`, user/role/tenant application services, focused workspace use case |
-| `seed`       | Demo data bootstrap                                           | repositories, focused workspace/user use cases                                         |
+| Context      | Responsibility                                                | Main collaborators                                                                                              |
+| ------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `auth`       | Login, JWT guard, admin guard                                 | `UsersService`, `PasswordHasherPort`                                                                            |
+| `users`      | User write model and role hydration                           | `UserRepositoryPort`, `RolesService`, `PasswordHasherPort`                                                      |
+| `roles`      | Role/permission catalog, system-role seeding                  | `RoleRepositoryPort`, `PermissionRepositoryPort`                                                                |
+| `tenants`    | Tenant lifecycle                                              | `TenantRepositoryPort`                                                                                          |
+| `workspaces` | Workspaces, members, permission groups, social accounts       | workspace/group/account ports, `WorkspaceAccessService`                                                         |
+| `posts`      | Post state machine, workflow, feedback, publishing, metrics   | post/account ports, publisher registry, media storage                                                           |
+| `admin`      | Admin console queries and user/workspace/role/tenant commands | `AdminRegistryPort`, `AdminQueryService`, `AdminUserService`, `AdminWorkspaceService`, `AdminRoleTenantService` |
+| `seed`       | Demo data bootstrap                                           | repositories, focused workspace/user use cases                                                                  |
 
 Nest module imports form a directed acyclic graph:
 
@@ -62,6 +63,24 @@ SeedModule -> Users, Workspaces, Posts, Tenants
 `AdminModule` is the only consumer that aggregates several contexts. It does not
 own those contexts and is never imported by them.
 
+## Module profiles
+
+The hexagonal shape is applied at different depths depending on what each module
+actually protects:
+
+- Core rich domains (`users`, `roles`, `tenants`, `workspaces`, `posts`) use the
+  full treatment: domain rules/entities, focused use cases, ports and
+  infrastructure adapters.
+- `admin` is a console over other contexts. Its application layer is pragmatic:
+  four cohesive services (`AdminQueryService` for read models,
+  `AdminUserService`, `AdminWorkspaceService` and `AdminRoleTenantService` for
+  commands) sequence real policy collaborators and cross-context services. It
+  keeps the `AdminRegistryPort` for cross-context reads and the HTTP presenters,
+  but does not grow an admin domain model or one class per operation.
+- `seed` is bootstrap infrastructure. It reuses application services to write
+  demo data and intentionally has no domain/application ports or presenters of
+  its own.
+
 ### Cross-context orchestration
 
 Repository access across contexts is always hidden behind a consumer-owned port
@@ -70,9 +89,9 @@ are limited to narrow, already focused services:
 
 - Workspace member/creation use cases call `UsersService` for user lookup and
   tenant attachment.
-- Admin use cases call `UsersService`, `RolesService` and `TenantsService`, plus
-  `CreateWorkspaceForOwnerUseCase` to reuse the default-group/owner-membership
-  policy.
+- Admin application services call `UsersService`, `RolesService` and
+  `TenantsService`, plus `CreateWorkspaceForOwnerUseCase` to reuse the
+  default-group/owner-membership policy.
 
 Those calls are preferable to duplicating identity or workspace-creation rules.
 If a new consumer appears, promote the shared operation to a dedicated
@@ -104,12 +123,12 @@ adapters. The HTTP/application behavior is identical.
 The former `AdminService` used to inject the post, workspace, permission-group
 and social account repositories of other contexts. Those reads now go through
 the admin-owned `AdminRegistryPort`. The adapter is the only place where admin
-infrastructure touches other contexts' repository tokens. Admin use cases still
-call narrow application services for user/role/tenant operations and the
-focused `CreateWorkspaceForOwnerUseCase` for workspace creation. That small
-amount of application-to-application orchestration is intentional: it reuses
-the same workspace creation policy (default groups + owner membership) instead
-of duplicating it or defining a write port for one call site.
+infrastructure touches other contexts' repository tokens. Admin application
+services still call narrow application services for user/role/tenant operations
+and the focused `CreateWorkspaceForOwnerUseCase` for workspace creation. That
+small amount of application-to-application orchestration is intentional: it
+reuses the same workspace creation policy (default groups + owner membership)
+instead of duplicating it or defining a write port for one call site.
 
 ### Password hashing
 
@@ -126,19 +145,19 @@ collaborator. The application layer contains no `@nestjs/schedule` import.
 
 ## Focused use cases
 
-### Admin (`application/use-cases`)
+### Admin (`application`)
 
-- `GetAdminStatsUseCase`
-- `ListAdminUsersUseCase`
-- `CreateAdminUserUseCase`
-- `UpdateAdminUserUseCase`
-- `ListAdminWorkspacesUseCase`
-- `GetAdminWorkspaceUseCase`
-- `CreateAdminWorkspaceUseCase`
-- `SetWorkspaceManagersUseCase`
-- `ListAdminRolesUseCase`
-- `DeleteRoleUseCase`
-- `ListAdminTenantsUseCase`
+The admin console groups related operations into cohesive services instead of
+one class per route:
+
+- `AdminQueryService` — dashboard stats, user list, workspace list, workspace
+  detail.
+- `AdminUserService` — create/update user, sequencing role, tenant and
+  workspace assignment policy.
+- `AdminWorkspaceService` — create workspace and set workspace managers.
+- `AdminRoleTenantService` — list/delete roles and list tenants.
+
+Role create/update and the permission catalog stay on `RolesService`.
 
 Shared policy lives in `application/collaborators`:
 
@@ -185,8 +204,9 @@ unchanged.
 
 ## HTTP layer
 
-Controllers validate input with Zod schemas and call focused use cases.
-Presenters convert application/domain results into JSON responses:
+Controllers validate input with Zod schemas and call application services or
+focused use cases. Presenters convert application/domain results into JSON
+responses:
 
 - `AuthPresenter` + shared `UserPresenter`.
 - `AdminUserPresenter`, `AdminWorkspacePresenter`, `AdminStatsPresenter`,
@@ -208,7 +228,7 @@ such as `updatedAt`, `workspaceId` or `tenantName`).
 - `test/module-wiring.spec.ts` compiles `AppModule` to catch missing providers or
   circular module dependencies.
 - `src/modules/posts/domain/post.spec.ts` continues to cover the state machine.
-- Existing admin and workspace assignment tests were adapted to the new use-case
+- Existing admin and workspace assignment tests were adapted to the new service
   graph without changing their assertions about behavior.
 - Broad end-to-end coverage remains in `test/app.e2e-spec.ts` and the Playwright
   suite outside this project.
