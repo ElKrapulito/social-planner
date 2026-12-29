@@ -1,0 +1,356 @@
+<header class="page-head">
+  <div>
+    <p class="tui-kicker">// organizations</p>
+    <h1>Workspaces</h1>
+    <p class="page-head__lead">
+      Every workspace on the platform, its tenant, owner, member count and publishing volume.
+      Managers can create and inspect workspaces inside their tenant.
+    </p>
+  </div>
+  @if (canCreate()) {
+    <button type="button" class="tui-btn tui-btn--primary" (click)="openCreate()">
+      [ + new workspace ]
+    </button>
+  }
+</header>
+
+<div class="summary">
+  <span>{{ workspaces().length }} workspaces</span>
+  <span>{{ totalMembers() }} memberships</span>
+  <span>{{ totalPosts() }} posts</span>
+</div>
+
+@if (error()) {
+  <div class="tui-inline-error" role="alert">[!] {{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loader">&gt; reading organizations ...</div>
+} @else if (workspaces().length === 0) {
+  <div class="tui-empty workspace-empty">
+    No workspaces yet. Create one and assign an owner by email.
+  </div>
+} @else {
+  <section class="workspace-grid" aria-label="Workspaces">
+    @for (workspace of workspaces(); track workspace.id) {
+      <article class="workspace-card">
+        <header class="workspace-card__head">
+          <div>
+            <h2>{{ workspace.name }}</h2>
+            <p class="workspace-card__slug">{{ workspace.slug }}</p>
+          </div>
+          <span class="tui-badge">{{ shortId(workspace.id) }}</span>
+        </header>
+
+        <p class="workspace-card__description">
+          {{ workspace.description || 'No description.' }}
+        </p>
+
+        <dl class="workspace-card__facts">
+          <div>
+            <dt>TENANT</dt>
+            <dd>{{ workspace.tenantName ?? 'platform' }}</dd>
+          </div>
+          <div>
+            <dt>OWNER</dt>
+            <dd>{{ workspace.owner?.displayName ?? 'unknown' }}</dd>
+          </div>
+          <div>
+            <dt>EMAIL</dt>
+            <dd>{{ workspace.owner?.email ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>CREATED</dt>
+            <dd>{{ formatDate(workspace.createdAt) }}</dd>
+          </div>
+        </dl>
+
+        <div class="workspace-card__counts">
+          <span
+            ><strong>{{ workspace.memberCount }}</strong> members</span
+          >
+          <span
+            ><strong>{{ workspace.managerCount }}</strong> managers</span
+          >
+          <span
+            ><strong>{{ workspace.postCount }}</strong> posts</span
+          >
+        </div>
+
+        <button type="button" class="tui-btn tui-btn--block" (click)="inspect(workspace)">
+          [ inspect workspace ]
+        </button>
+      </article>
+    }
+  </section>
+}
+
+<app-tui-modal [(open)]="createOpen" heading="Create workspace">
+  <form class="create-form" [formGroup]="createForm" (ngSubmit)="create()">
+    <label class="field">
+      <span class="tui-label">Workspace name</span>
+      <input class="tui-input" type="text" formControlName="name" placeholder="Northlight Studio" />
+    </label>
+    <label class="field">
+      <span class="tui-label">Description (optional)</span>
+      <textarea
+        class="tui-textarea"
+        formControlName="description"
+        rows="3"
+        placeholder="What does this team publish?"
+      ></textarea>
+    </label>
+    @if (isSuperadmin()) {
+      <label class="field">
+        <span class="tui-label">Owner email (optional)</span>
+        <input
+          class="tui-input"
+          type="email"
+          formControlName="ownerEmail"
+          placeholder="owner@example.com"
+        />
+        <span class="field__hint">
+          Leave empty to own the workspace yourself. A manager owner brings their tenant with them.
+        </span>
+      </label>
+    } @else {
+      <p class="field__hint">
+        The workspace is created inside your tenant and you become its owner.
+      </p>
+    }
+
+    @if (formError()) {
+      <div class="tui-inline-error" role="alert">[!] {{ formError() }}</div>
+    }
+  </form>
+
+  <button dialogFooter type="button" class="tui-btn tui-btn--ghost" (click)="createOpen.set(false)">
+    [ cancel ]
+  </button>
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--primary"
+    [disabled]="creating()"
+    (click)="create()"
+  >
+    {{ creating() ? '> creating…' : '[ create workspace ]' }}
+  </button>
+</app-tui-modal>
+
+<app-tui-modal [(open)]="detailOpen" heading="Workspace inspector" [wide]="true">
+  @if (detailLoading()) {
+    <div class="loader">&gt; loading workspace detail ...</div>
+  } @else if (detailError()) {
+    <div class="tui-inline-error" role="alert">[!] {{ detailError() }}</div>
+  } @else if (detail(); as d) {
+    <div class="detail">
+      <header class="detail__head">
+        <div>
+          <p class="tui-kicker">{{ d.workspace.slug }}</p>
+          <h2>{{ d.workspace.name }}</h2>
+          <p class="detail__desc">{{ d.workspace.description || 'No description.' }}</p>
+          <a
+            class="tui-btn tui-btn--ghost detail__planner-link"
+            [href]="plannerWorkspaceLink(d.workspace.id)"
+            target="_blank"
+            rel="noopener"
+          >
+            [ open in planner ]
+          </a>
+        </div>
+        <dl class="detail__facts">
+          <div>
+            <dt>ID</dt>
+            <dd>{{ d.workspace.id }}</dd>
+          </div>
+          <div>
+            <dt>TENANT</dt>
+            <dd>{{ d.tenant?.name ?? 'platform' }}</dd>
+          </div>
+          <div>
+            <dt>OWNER</dt>
+            <dd>{{ d.owner?.displayName ?? d.workspace.ownerId }}</dd>
+          </div>
+          <div>
+            <dt>CREATED</dt>
+            <dd>{{ formatDate(d.workspace.createdAt) }}</dd>
+          </div>
+          <div>
+            <dt>POSTS</dt>
+            <dd>{{ d.postCount }}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <div class="detail__grid">
+        <section class="detail__panel detail__panel--full" aria-labelledby="detail-managers">
+          <header class="detail__panel-head">
+            <h3 id="detail-managers">Workspace managers</h3>
+            <span class="detail__panel-actions">
+              <span class="tui-badge">{{ d.managers.length }}</span>
+              @if (canAssignManagers()) {
+                <button type="button" class="tui-btn tui-btn--ghost" (click)="openManagers()">
+                  [ manage ]
+                </button>
+              }
+            </span>
+          </header>
+          @if (d.managers.length === 0) {
+            <div class="tui-empty">
+              No extra managers. The owner ({{ d.owner?.displayName ?? 'unknown' }}) is always a
+              manager.
+            </div>
+          } @else {
+            <ul class="channel-list" role="list">
+              @for (manager of d.managers; track manager.id) {
+                <li>
+                  <span class="tui-badge tui-badge--accent">manager</span>
+                  <span class="channel-list__handle">{{ manager.displayName }}</span>
+                  <span class="channel-list__status">{{ manager.email }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="detail__panel" aria-labelledby="detail-members">
+          <header class="detail__panel-head">
+            <h3 id="detail-members">Members</h3>
+            <span class="tui-badge">{{ d.members.length }}</span>
+          </header>
+          <div class="tui-table-wrap">
+            <table class="tui-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Group</th>
+                  <th>Since</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (member of d.members; track member.user?.id ?? member.groupId) {
+                  <tr>
+                    <td>
+                      {{ member.user?.displayName ?? 'unknown' }}
+                      @if (member.isOwner) {
+                        <span class="tui-badge tui-badge--sand">owner</span>
+                      }
+                    </td>
+                    <td class="mono">{{ member.user?.email ?? '—' }}</td>
+                    <td>
+                      <span class="tui-badge tui-badge--accent">{{
+                        member.groupName ?? 'none'
+                      }}</span>
+                    </td>
+                    <td class="mono">{{ formatDate(member.addedAt) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="detail__panel" aria-labelledby="detail-channels">
+          <header class="detail__panel-head">
+            <h3 id="detail-channels">Linked channels</h3>
+            <span class="tui-badge">{{ d.accounts.length }}</span>
+          </header>
+          @if (d.accounts.length === 0) {
+            <div class="tui-empty">No social accounts linked.</div>
+          } @else {
+            <ul class="channel-list" role="list">
+              @for (account of d.accounts; track account.id) {
+                <li>
+                  <span
+                    class="tui-badge"
+                    [class.tui-badge--accent]="account.platform === 'instagram'"
+                  >
+                    {{ account.platform === 'instagram' ? 'IG' : 'TT' }}
+                  </span>
+                  <span class="channel-list__handle">&#64;{{ account.handle }}</span>
+                  <span class="channel-list__status">{{ account.status }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="detail__panel detail__panel--full" aria-labelledby="detail-groups">
+          <header class="detail__panel-head">
+            <h3 id="detail-groups">Permission groups</h3>
+            <span class="tui-badge">{{ d.groups.length }}</span>
+          </header>
+          <div class="group-grid">
+            @for (group of d.groups; track group.id) {
+              <article class="group">
+                <header class="group__head">
+                  <h4>{{ group.name }}</h4>
+                  <span class="tui-badge" [class.tui-badge--sand]="group.system">
+                    {{ group.system ? 'default' : 'custom' }}
+                  </span>
+                </header>
+                <p class="group__desc">{{ group.description || 'No description.' }}</p>
+                <ul class="group__permissions" role="list">
+                  @for (permission of group.permissions; track permission) {
+                    <li>{{ permission }}</li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+
+  <button dialogFooter type="button" class="tui-btn tui-btn--ghost" (click)="detailOpen.set(false)">
+    [ close ]
+  </button>
+</app-tui-modal>
+
+<app-tui-modal [(open)]="managersOpen" heading="Workspace managers">
+  <div class="managers-form">
+    @if (managersError()) {
+      <div class="tui-inline-error" role="alert">[!] {{ managersError() }}</div>
+    }
+    @if (managerCandidates().length === 0) {
+      <p class="field__hint">No manager accounts are available. Create a manager user first.</p>
+    } @else {
+      <div class="workspace-picker__grid">
+        @for (manager of managerCandidates(); track manager.id) {
+          <label class="tui-check workspace-picker__option">
+            <input
+              type="checkbox"
+              [checked]="isManagerSelected(manager.id)"
+              (change)="toggleManager(manager.id, $event)"
+            />
+            <span>
+              {{ manager.displayName }}
+              <small>{{ manager.email }}</small>
+            </span>
+          </label>
+        }
+      </div>
+    }
+  </div>
+
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--ghost"
+    (click)="managersOpen.set(false)"
+  >
+    [ cancel ]
+  </button>
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--primary"
+    [disabled]="managersSaving()"
+    (click)="saveManagers()"
+  >
+    {{ managersSaving() ? '> saving…' : '[ save managers ]' }}
+  </button>
+</app-tui-modal>

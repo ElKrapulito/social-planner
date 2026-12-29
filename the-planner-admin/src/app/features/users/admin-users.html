@@ -1,0 +1,307 @@
+<header class="page-head">
+  <div>
+    <p class="tui-kicker">// identity & access</p>
+    <h1>Users</h1>
+    <p class="page-head__lead">
+      Create accounts, assign tenant roles and attach workers to the workspaces they can use.
+      Managers are tenant owners; custom tenant roles can carry admin and planner permissions.
+    </p>
+  </div>
+  @if (canCreate()) {
+    <button type="button" class="tui-btn tui-btn--primary" (click)="openCreate()">
+      [ + new user ]
+    </button>
+  }
+</header>
+
+<div class="toolbar">
+  <form class="search" [formGroup]="searchForm" (ngSubmit)="applySearch()">
+    <span class="search__prompt" aria-hidden="true">&gt;</span>
+    <input
+      class="tui-input"
+      type="search"
+      formControlName="search"
+      placeholder="search email or display name"
+      aria-label="Search users"
+    />
+    <button type="submit" class="tui-btn">[ find ]</button>
+    @if (appliedSearch()) {
+      <button type="button" class="tui-btn tui-btn--ghost" (click)="clearSearch()">
+        [ clear ]
+      </button>
+    }
+  </form>
+  <div class="toolbar__meta">
+    <span>{{ users().length }} records</span>
+    @if (auth.isSuperadmin()) {
+      <span>{{ superadminCount() }} superadmin</span>
+    }
+    <span>{{ managerCount() }} manager</span>
+    <span>{{ workerCount() }} tenant users</span>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="tui-inline-error" role="alert">[!] {{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loader">&gt; querying users ...</div>
+} @else {
+  <section class="tui-panel users-panel" aria-label="Users">
+    <div class="tui-panel__head">
+      <span class="tui-panel__title">user registry</span>
+      <span class="tui-badge">{{ appliedSearch() ? 'filtered' : 'all users' }}</span>
+    </div>
+
+    @if (users().length === 0) {
+      <div class="tui-empty">No users match this query.</div>
+    } @else {
+      <div class="tui-table-wrap">
+        <table class="tui-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Display name</th>
+              <th>Role</th>
+              <th>Tenant</th>
+              <th>Status</th>
+              <th>Workspaces</th>
+              <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>
+                  <span class="user-email">{{ user.email }}</span>
+                  <span class="user-meta">
+                    #{{ shortId(user.id) }} · joined {{ formatShortDate(user.createdAt) }}
+                  </span>
+                  @if (isSelf(user)) {
+                    <span class="tui-badge tui-badge--sand user-tag">you</span>
+                  }
+                </td>
+                <td>{{ user.displayName }}</td>
+                <td>
+                  @if (user.globalRole === 'superadmin') {
+                    <span class="tui-badge tui-badge--sand">{{ user.roleName }}</span>
+                  } @else if (user.globalRole === 'manager') {
+                    <span class="tui-badge tui-badge--accent">{{ user.roleName }}</span>
+                  } @else {
+                    <span class="tui-badge">{{ user.roleName }}</span>
+                  }
+                </td>
+                <td class="mono">{{ user.tenantName ?? '—' }}</td>
+                <td>
+                  @if (user.active) {
+                    <span class="tui-badge tui-badge--success"
+                      ><span class="tui-dot"></span> active</span
+                    >
+                  } @else {
+                    <span class="tui-badge tui-badge--danger"
+                      ><span class="tui-dot"></span> disabled</span
+                    >
+                  }
+                </td>
+                <td class="mono">{{ user.workspaceCount }}</td>
+                <td class="actions">
+                  @if (canEdit(user)) {
+                    <button type="button" class="tui-btn tui-btn--ghost" (click)="openEdit(user)">
+                      [ edit ]
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
+
+<app-tui-modal [(open)]="dialogOpen" [heading]="dialogHeading()" [wide]="true">
+  <form class="user-form" [formGroup]="userForm" (ngSubmit)="save()">
+    <div class="user-form__grid">
+      <label class="field">
+        <span class="tui-label">Email</span>
+        <input
+          class="tui-input"
+          type="email"
+          formControlName="email"
+          [readonly]="isEditing()"
+          autocomplete="off"
+        />
+        @if (isEditing()) {
+          <span class="field__hint">Email is the account key and cannot be changed.</span>
+        }
+      </label>
+
+      <label class="field">
+        <span class="tui-label">Display name</span>
+        <input class="tui-input" type="text" formControlName="displayName" />
+      </label>
+
+      <label class="field">
+        <span class="tui-label">{{ isEditing() ? 'New password (optional)' : 'Password' }}</span>
+        <input
+          class="tui-input"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [placeholder]="isEditing() ? 'leave empty to keep current' : 'minimum 8 characters'"
+        />
+      </label>
+
+      <app-tui-select
+        label="Role"
+        formControlName="roleId"
+        [options]="roleSelectOptions()"
+        placeholder="select a role"
+        [hint]="selectedRole()?.description ?? ''"
+      />
+    </div>
+
+    <div class="user-form__grid">
+      @if (showTenantPicker()) {
+        <app-tui-select
+          label="Tenant"
+          formControlName="tenantId"
+          [options]="tenantSelectOptions()"
+          placeholder="choose a tenant"
+          hint="Workers and custom roles are scoped to one tenant."
+        />
+      }
+
+      @if (showTenantName()) {
+        <label class="field">
+          <span class="tui-label">Tenant name (optional)</span>
+          <input
+            class="tui-input"
+            type="text"
+            formControlName="tenantName"
+            placeholder="Defaults to the manager's name"
+          />
+          <span class="field__hint">A manager owns exactly one tenant.</span>
+        </label>
+      }
+
+      @if (!auth.isSuperadmin()) {
+        <div class="tenant-note">
+          <span class="tui-label">Tenant scope</span>
+          <p>You are creating users inside your own tenant. Other tenants stay invisible.</p>
+        </div>
+      }
+    </div>
+
+    @if (isEditing()) {
+      <label class="tui-check">
+        <input type="checkbox" formControlName="active" />
+        <span>Account active</span>
+      </label>
+    }
+
+    @if (needsWorkspaceAssignments() && canAssignWorkspaces()) {
+      <fieldset class="workspace-picker">
+        <legend class="tui-label">Workspace assignments</legend>
+        @if (workspaces().length === 0) {
+          <p class="field__hint">No workspaces are available yet.</p>
+        } @else {
+          <div class="workspace-picker__grid">
+            @for (workspace of workspaces(); track workspace.id) {
+              <div class="workspace-picker__item">
+                <label class="tui-check workspace-picker__option">
+                  <input
+                    type="checkbox"
+                    [checked]="isWorkspaceSelected(workspace.id)"
+                    (change)="toggleWorkspace(workspace.id, $event)"
+                  />
+                  <span>
+                    {{ workspace.name }}
+                    <small>{{ workspace.tenantName ?? 'no tenant' }}</small>
+                  </span>
+                </label>
+                @if (isWorkspaceSelected(workspace.id)) {
+                  <app-tui-select
+                    class="workspace-picker__group"
+                    [label]="'Permission group · ' + workspace.name"
+                    [options]="workspaceGroupOptions(workspace.id)"
+                    [ngModel]="selectedWorkspaceGroupId(workspace.id)"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setWorkspaceGroup(workspace.id, $event)"
+                    placeholder="select a permission group"
+                  />
+                  @if (workspaceAccessById().get(workspace.id); as access) {
+                    <p class="workspace-picker__access">
+                      <span class="tui-badge tui-badge--accent"
+                        >{{ access.effectiveCount }} effective</span
+                      >
+                      <span
+                        >{{ access.groupCount }} group + {{ access.roleCount }} role baseline</span
+                      >
+                      @if (access.baselineIgnored) {
+                        <span class="workspace-picker__warning"
+                          >{{ access.roleTotal }} role baseline ignored · tenant mismatch</span
+                        >
+                      }
+                    </p>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </fieldset>
+    }
+
+    @if (showManagedWorkspaces()) {
+      <fieldset class="workspace-picker">
+        <legend class="tui-label">Managed workspaces</legend>
+        <p class="field__hint">
+          A manager already sees every workspace in their tenant. Add extra workspaces here for
+          cross-tenant assignments.
+        </p>
+        <div class="workspace-picker__grid">
+          @for (workspace of workspaces(); track workspace.id) {
+            <label class="tui-check workspace-picker__option">
+              <input
+                type="checkbox"
+                [checked]="isManagedWorkspaceSelected(workspace.id)"
+                (change)="toggleManagedWorkspace(workspace.id, $event)"
+              />
+              <span>
+                {{ workspace.name }}
+                <small>{{ workspace.tenantName ?? 'no tenant' }}</small>
+              </span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+
+    <p class="user-form__note">
+      Role permissions are managed in Roles &amp; permissions. Pick the workspace permission group
+      for each assignment here; groups themselves are still edited inside the planner. Role
+      workspace permissions are an additive baseline and only count when the workspace tenant
+      matches the selected tenant.
+    </p>
+
+    @if (formError()) {
+      <div class="tui-inline-error" role="alert">[!] {{ formError() }}</div>
+    }
+  </form>
+
+  <button dialogFooter type="button" class="tui-btn tui-btn--ghost" (click)="dialogOpen.set(false)">
+    [ cancel ]
+  </button>
+  <button
+    dialogFooter
+    type="button"
+    class="tui-btn tui-btn--primary"
+    [disabled]="saving()"
+    (click)="save()"
+  >
+    {{ saving() ? '> saving…' : isEditing() ? '[ save changes ]' : '[ create user ]' }}
+  </button>
+</app-tui-modal>

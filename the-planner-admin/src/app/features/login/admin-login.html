@@ -1,0 +1,121 @@
+<main class="login">
+  <header class="login__bar">
+    <span class="login__dot" aria-hidden="true"></span>
+    <span>THE PLANNER // ADMIN CONSOLE</span>
+    <span class="login__bar-right">SECURE CHANNEL · v0.1</span>
+  </header>
+
+  <div class="login__grid">
+    <section class="login__intro" aria-labelledby="login-title">
+      <p class="tui-kicker">tenant control · role matrix</p>
+      <h1 id="login-title" class="login__title">
+        ADMIN<br />
+        CONSOLE
+      </h1>
+      <p class="login__lead">
+        Manage tenants, custom roles, workers and workspaces. Super admins see the whole platform;
+        managers stay scoped to their own tenant.
+      </p>
+
+      <div class="login__spec" role="list">
+        <div role="listitem">
+          <span>TENANTS</span>
+          <span>managers · scopes · workspaces</span>
+        </div>
+        <div role="listitem">
+          <span>ROLES</span>
+          <span>custom · admin · planner</span>
+        </div>
+        <div role="listitem">
+          <span>ACCESS</span>
+          <span>workers · assignments · audit</span>
+        </div>
+      </div>
+
+      <pre class="login__ascii" aria-hidden="true">
++-------------------------------+
+|   TENANT / ROLE MATRIX        |
+|  ___________________________  |
+| /                           \ |
+| |  SCOPED ACCESS IS LOGGED  | |
+| \___________________________/ |
++-------------------------------+</pre>
+    </section>
+
+    <section class="login__terminal" aria-labelledby="auth-title">
+      <div class="login__terminal-bar">
+        <span>root&#64;the-planner:~$</span>
+        <span class="login__terminal-status">AWAITING AUTH</span>
+      </div>
+
+      <div class="login__terminal-body">
+        <p class="login__prompt">&gt; authenticate --console admin</p>
+        <h2 id="auth-title" class="login__terminal-title">Sign in to the console</h2>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="login__form">
+          <label class="login__field">
+            <span class="tui-label">Email</span>
+            <input
+              class="tui-input"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              spellcheck="false"
+            />
+            @if (form.controls.email.invalid && form.controls.email.touched) {
+              <span class="login__field-error">! enter a valid email</span>
+            }
+          </label>
+
+          <label class="login__field">
+            <span class="tui-label">Password</span>
+            <input
+              class="tui-input"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+            />
+            @if (form.controls.password.invalid && form.controls.password.touched) {
+              <span class="login__field-error">! password required</span>
+            }
+          </label>
+
+          @if (error()) {
+            <p class="login__error" role="alert">
+              <span aria-hidden="true">[!]</span> {{ error() }}
+            </p>
+          }
+
+          <button
+            class="tui-btn tui-btn--primary tui-btn--block login__submit"
+            type="submit"
+            [disabled]="submitting()"
+          >
+            {{ submitting() ? '> authenticating…' : '> enter console' }}
+          </button>
+        </form>
+
+        <div class="login__demo">
+          <p class="tui-label">Demo access</p>
+          <button
+            type="button"
+            class="login__demo-btn"
+            (click)="fill('admin@theplanner.dev', 'Admin123!')"
+          >
+            <span>superadmin</span>
+            <span>admin&#64;theplanner.dev / Admin123!</span>
+          </button>
+          <p class="login__hint">
+            Managers and custom tenant roles can sign in when their role includes platform access.
+          </p>
+        </div>
+      </div>
+
+      <footer class="login__terminal-footer">
+        <span>IP 127.0.0.1</span>
+        <span>SESSION NONE</span>
+        <span>ENCRYPTED</span>
+      </footer>
+    </section>
+  </div>
+</main>

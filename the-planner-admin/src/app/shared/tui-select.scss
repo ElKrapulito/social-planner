@@ -1,0 +1,116 @@
+:host {
+  display: block;
+}
+
+.tui-select-field {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.tui-select__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  text-align: left;
+  background: var(--bg-deep);
+  border: 1px solid var(--control-border);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.tui-select__button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.tui-select__button:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tui-select__button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tui-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tui-select__value--placeholder {
+  color: var(--muted);
+}
+
+.tui-select__caret {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.tui-select__list {
+  z-index: 2000;
+  max-height: 18rem;
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.45);
+}
+
+.tui-select__option {
+  display: grid;
+  gap: 3px;
+  padding: 9px 11px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+
+.tui-select__option:hover,
+.tui-select__option--active {
+  background: rgb(126 186 181 / 0.12);
+  border-left-color: var(--accent);
+}
+
+.tui-select__option--selected {
+  color: var(--highlight);
+  background: rgb(126 186 181 / 0.08);
+}
+
+.tui-select__option--selected .tui-select__option-label::before {
+  content: '> ';
+  color: var(--sand);
+}
+
+.tui-select__option--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tui-select__option-description {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.tui-select__hint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
