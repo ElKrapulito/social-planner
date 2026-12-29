@@ -1,0 +1,25 @@
+<label class="checkbox" [class.checkbox--disabled]="isDisabled()">
+  <span class="checkbox__control">
+    <input
+      class="checkbox__input"
+      type="checkbox"
+      [checked]="checked()"
+      [disabled]="isDisabled()"
+      [required]="required()"
+      (change)="handleChange($event)"
+      (blur)="handleBlur()"
+    />
+    <span class="checkbox__box" aria-hidden="true">
+      <svg class="checkbox__check" viewBox="0 0 20 20" fill="none">
+        <path
+          d="M4 10.5 8 14.5 16 5.5"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  </span>
+  <span class="checkbox__label"><ng-content /></span>
+</label>

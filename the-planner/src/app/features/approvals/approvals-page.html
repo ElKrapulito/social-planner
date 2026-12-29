@@ -1,0 +1,140 @@
+<header class="review-head">
+  <div>
+    <p class="review-head__kicker" i18n="@@approvals.kicker">Review desk</p>
+    <h1 i18n="@@approvals.title">Approvals</h1>
+    <p class="review-head__lead" i18n="@@approvals.lead">
+      Posts waiting for a decision, and revisions that were sent back to their authors.
+    </p>
+  </div>
+  <button libButton variant="ghost" (click)="load()">
+    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    <ng-container i18n="@@approvals.refresh">Refresh</ng-container>
+  </button>
+</header>
+
+<section class="review-stats" i18n-aria-label="@@approvals.summary" aria-label="Review summary">
+  <div class="review-stat">
+    <span
+      ><i class="bi bi-hourglass-split" aria-hidden="true"></i>
+      <ng-container i18n="@@approvals.waiting">Waiting</ng-container></span
+    >
+    <strong>{{ pendingCount() }}</strong>
+  </div>
+  <div class="review-stat">
+    <span
+      ><i class="bi bi-arrow-return-left" aria-hidden="true"></i>
+      <ng-container i18n="@@approvals.needsChanges">Needs changes</ng-container></span
+    >
+    <strong>{{ changesCount() }}</strong>
+  </div>
+  <div class="review-stat">
+    <span
+      ><i class="bi bi-chat-left-text" aria-hidden="true"></i>
+      <ng-container i18n="@@approvals.openNotes">Open notes</ng-container></span
+    >
+    <strong>{{ openFeedback() }}</strong>
+  </div>
+</section>
+
+@if (error()) {
+  <lib-alert tone="error" title="Review queue unavailable" i18n-title="@@approvals.unavailable">{{
+    error()
+  }}</lib-alert>
+}
+
+@if (loading()) {
+  <div class="review-loading">
+    <lib-spinner label="Loading approval queue" i18n-label="@@approvals.loading"></lib-spinner>
+    <span i18n="@@approvals.loadingText">Reading the review queue…</span>
+  </div>
+} @else if (reviewPosts().length === 0) {
+  <div class="review-empty">
+    <i class="bi bi-check2-circle review-empty__mark" aria-hidden="true"></i>
+    <h2 i18n="@@approvals.emptyTitle">Nothing waiting for review.</h2>
+    <p i18n="@@approvals.emptyBody">
+      When a teammate submits a post, it will land here with its full history.
+    </p>
+  </div>
+} @else {
+  <ul class="review-list" role="list">
+    @for (post of reviewPosts(); track post.id) {
+      <li>
+        <button type="button" class="review-row" (click)="openDetail(post)">
+          <span class="review-row__media">
+            @if (post.media[0]; as media) {
+              <img [src]="media.url" [alt]="mediaAlt(media.altText)" />
+            } @else {
+              <span i18n="@@common.noMedia">[ no media ]</span>
+            }
+          </span>
+
+          <span class="review-row__main">
+            <span class="review-row__top">
+              <lib-badge [tone]="statusMeta[post.status].tone" size="sm" dot>
+                {{ statusMeta[post.status].label }}
+              </lib-badge>
+              <span class="review-row__id">#{{ post.id.slice(0, 8) }}</span>
+            </span>
+            <span class="review-row__caption">{{ caption(post.caption) }}</span>
+            <span class="review-row__meta" i18n="@@approvals.rowMeta"
+              >{{ post.authorName }} · updated {{ relativeTime(post.updatedAt) }} ·
+              {{ post.targets.length }} account(s)</span
+            >
+            <span class="review-row__tags">
+              @for (target of post.targets; track target.accountId) {
+                <span class="review-row__tag">
+                  <i
+                    class="bi"
+                    [class.bi-instagram]="target.platform === 'instagram'"
+                    [class.bi-tiktok]="target.platform === 'tiktok'"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="visually-hidden">{{ platformLabels[target.platform] }}</span>
+                  &#64;{{ target.handle }}
+                </span>
+              }
+              @if (post.hashtags.length) {
+                <span class="review-row__tag">
+                  <i class="bi bi-hash" aria-hidden="true"></i>
+                  <ng-container i18n="@@approvals.hashtags"
+                    >{{ post.hashtags.length }} hashtags</ng-container
+                  >
+                </span>
+              }
+            </span>
+          </span>
+
+          <span class="review-row__side">
+            <span class="review-row__note">
+              @if (post.feedback.length) {
+                <ng-container i18n="@@approvals.notesOpen"
+                  >{{ post.feedback.length }} note(s) · {{ openNotes(post) }} open</ng-container
+                >
+              } @else {
+                <ng-container i18n="@@approvals.noFeedback">no feedback yet</ng-container>
+              }
+            </span>
+            <span class="review-row__date">{{ formatDateTime(post.scheduledAt) }}</span>
+            <span class="review-row__open">
+              <ng-container i18n="@@approvals.openReview">Open review</ng-container>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </span>
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+<app-composer-dialog
+  [(open)]="composerOpen"
+  [post]="editingPost()"
+  (saved)="composerSaved($event)"
+/>
+
+<app-post-detail-dialog
+  [(open)]="detailOpen"
+  [post]="selectedPost()"
+  (changed)="detailChanged($event)"
+  (editRequested)="editFromDetail($event)"
+/>

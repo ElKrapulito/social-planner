@@ -1,0 +1,409 @@
+<section class="tenant-panel" aria-labelledby="tenant-people-title">
+  <header class="tenant-panel__head">
+    <div>
+      <p class="tenant-kicker">
+        <i class="bi bi-buildings" aria-hidden="true"></i>
+        <ng-container i18n="@@tenantPeople.kicker">Tenant directory</ng-container>
+      </p>
+      <h2 id="tenant-people-title">{{ tenantName() }}</h2>
+    </div>
+    <div class="tenant-panel__actions">
+      @if (directory()) {
+        <lib-badge tone="highlight" size="sm" i18n="@@tenantPeople.userCount"
+          >{{ filteredUsers().length }} users</lib-badge
+        >
+        @if (canCreateUser()) {
+          <button libButton type="button" (click)="openCreate()">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
+            <ng-container i18n="@@tenantPeople.newUser">New user</ng-container>
+          </button>
+        }
+      }
+    </div>
+  </header>
+
+  <div class="tenant-toolbar">
+    <lib-field label="Search people" i18n-label="@@tenantPeople.searchLabel" labelHidden>
+      <input
+        libFieldControl
+        type="search"
+        autocomplete="off"
+        [value]="search()"
+        (input)="onSearch($event)"
+        placeholder="Search by name or email"
+        i18n-placeholder="@@tenantPeople.searchPlaceholder"
+      />
+    </lib-field>
+  </div>
+
+  @if (loading() && !directory()) {
+    <div class="tenant-loading">
+      <lib-spinner label="Loading tenant people" i18n-label="@@tenantPeople.loading" />
+      <span i18n="@@tenantPeople.loadingText">Reading the tenant directory…</span>
+    </div>
+  }
+
+  @if (error()) {
+    <lib-alert
+      tone="error"
+      title="Could not load tenant people"
+      i18n-title="@@tenantPeople.loadErrorTitle"
+      >{{ error() }}</lib-alert
+    >
+  }
+
+  @if (directory()) {
+    @if (users().length === 0) {
+      <p class="tenant-panel__note" i18n="@@tenantPeople.empty">This tenant has no users yet.</p>
+    } @else if (filteredUsers().length === 0) {
+      <p class="tenant-panel__note" i18n="@@tenantPeople.emptySearch">
+        No users match this search.
+      </p>
+    } @else {
+      <ul class="tenant-list" role="list">
+        @for (user of filteredUsers(); track user.id) {
+          <li class="tenant-row">
+            <div class="tenant-row__identity">
+              <lib-avatar
+                [src]="user.avatarUrl ?? undefined"
+                [name]="user.displayName"
+                tone="highlight"
+              ></lib-avatar>
+              <div class="tenant-row__text">
+                <span class="tenant-row__name">
+                  {{ user.displayName }}
+                  @if (user.id === currentUserId()) {
+                    <lib-badge tone="surface" size="sm" i18n="@@tenantPeople.you">you</lib-badge>
+                  }
+                </span>
+                <span class="tenant-row__email">{{ user.email }}</span>
+              </div>
+            </div>
+
+            <div class="tenant-row__meta">
+              @if (user.active) {
+                <lib-badge tone="accent" size="sm" i18n="@@tenantPeople.active">Active</lib-badge>
+              } @else {
+                <lib-badge tone="natural2" size="sm" i18n="@@tenantPeople.disabled"
+                  >Disabled</lib-badge
+                >
+              }
+              <lib-badge tone="surface" size="sm">{{ user.roleName }}</lib-badge>
+              @if (isPrivileged(user)) {
+                <lib-badge tone="highlight" size="sm" i18n="@@tenantPeople.readOnly"
+                  >read only</lib-badge
+                >
+              }
+            </div>
+
+            <div class="tenant-row__workspaces">
+              @for (membership of user.workspaceMemberships; track membership.workspaceId) {
+                <span class="tenant-chip"
+                  >{{ workspaceName(membership.workspaceId) }} ·
+                  {{ membershipLabel(membership.groupName) }}</span
+                >
+              } @empty {
+                <span class="tenant-row__no-workspaces" i18n="@@tenantPeople.noWorkspaces"
+                  >No workspaces</span
+                >
+              }
+            </div>
+
+            <div class="tenant-row__actions">
+              @if (canEdit(user)) {
+                <button
+                  libButton
+                  size="sm"
+                  variant="ghost"
+                  type="button"
+                  [attr.aria-label]="editActionLabel(user.displayName)"
+                  (click)="openEdit(user)"
+                >
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                  <ng-container i18n="@@tenantPeople.edit">Edit</ng-container>
+                </button>
+              }
+              @if (canAssignWorkspaces(user)) {
+                <button
+                  libButton
+                  size="sm"
+                  variant="secondary"
+                  type="button"
+                  [attr.aria-label]="workspacesActionLabel(user.displayName)"
+                  (click)="openWorkspaces(user)"
+                >
+                  <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                  <ng-container i18n="@@tenantPeople.workspaces">Workspaces</ng-container>
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+  }
+</section>
+
+<lib-dialog
+  [(open)]="createDialogOpen"
+  [heading]="createHeading"
+  closeLabel="Close new user dialog"
+  i18n-closeLabel="@@tenantPeople.closeCreate"
+>
+  <form class="tenant-form" [formGroup]="createForm" (ngSubmit)="submitCreate()">
+    <p class="tenant-dialog__intro" i18n="@@tenantPeople.createIntro">
+      Create an account with an email, display name and temporary password. The person signs in with
+      these credentials.
+    </p>
+
+    <div class="tenant-form__row">
+      <lib-field label="Email" i18n-label="@@common.email" required [error]="createEmailError()">
+        <input
+          libFieldControl
+          type="email"
+          autocomplete="off"
+          formControlName="email"
+          placeholder="person@studio.com"
+          i18n-placeholder="@@people.emailPlaceholder"
+        />
+      </lib-field>
+      <lib-field
+        label="Display name"
+        i18n-label="@@tenantPeople.displayName"
+        required
+        [error]="createNameError()"
+      >
+        <input
+          libFieldControl
+          type="text"
+          autocomplete="off"
+          formControlName="displayName"
+          placeholder="Ada Lovelace"
+          i18n-placeholder="@@tenantPeople.displayNamePlaceholder"
+        />
+      </lib-field>
+    </div>
+
+    <div class="tenant-form__row">
+      <lib-field
+        label="Temporary password"
+        i18n-label="@@tenantPeople.temporaryPassword"
+        hint="At least 8 characters."
+        i18n-hint="@@tenantPeople.passwordHint"
+        required
+        [error]="createPasswordError()"
+      >
+        <input
+          libFieldControl
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+          placeholder="••••••••"
+        />
+      </lib-field>
+      <lib-field
+        label="Role"
+        i18n-label="@@tenantPeople.role"
+        hint="Managers and super admins are not assignable here."
+        i18n-hint="@@tenantPeople.createRoleHint"
+      >
+        <lib-select
+          formControlName="roleId"
+          [options]="roleOptions()"
+          placeholder="Choose a role"
+          i18n-placeholder="@@tenantPeople.chooseRole"
+        />
+      </lib-field>
+    </div>
+
+    @if (createError()) {
+      <lib-alert
+        tone="error"
+        title="Could not create user"
+        i18n-title="@@tenantPeople.createErrorTitle"
+        >{{ createError() }}</lib-alert
+      >
+    }
+  </form>
+
+  <button libButton libDialogActions variant="ghost" (click)="createDialogOpen.set(false)">
+    <ng-container i18n="@@common.cancel">Cancel</ng-container>
+  </button>
+  <button
+    libButton
+    libDialogActions
+    [loading]="creating()"
+    [disabled]="creating()"
+    (click)="submitCreate()"
+  >
+    <i class="bi bi-person-plus" aria-hidden="true"></i>
+    <ng-container i18n="@@tenantPeople.createAction">Create user</ng-container>
+  </button>
+</lib-dialog>
+
+<lib-dialog
+  [(open)]="editDialogOpen"
+  [heading]="editHeading"
+  closeLabel="Close edit user dialog"
+  i18n-closeLabel="@@tenantPeople.closeEdit"
+>
+  @if (editTarget(); as target) {
+    <form class="tenant-form" [formGroup]="editForm" (ngSubmit)="submitEdit()">
+      <p class="tenant-dialog__intro">{{ target.email }}</p>
+
+      <div class="tenant-form__row">
+        <lib-field
+          label="Display name"
+          i18n-label="@@tenantPeople.displayName"
+          required
+          [error]="editNameError()"
+        >
+          <input libFieldControl type="text" autocomplete="off" formControlName="displayName" />
+        </lib-field>
+        <lib-field label="Role" i18n-label="@@tenantPeople.role">
+          <lib-select
+            formControlName="roleId"
+            [options]="roleOptions()"
+            placeholder="Choose a role"
+            i18n-placeholder="@@tenantPeople.chooseRole"
+          />
+        </lib-field>
+      </div>
+
+      <lib-field
+        label="New password"
+        i18n-label="@@tenantPeople.newPassword"
+        optionalText="(optional)"
+        i18n-optionalText="@@common.optional"
+        hint="Leave blank to keep the current password."
+        i18n-hint="@@tenantPeople.passwordKeep"
+        [error]="editPasswordError()"
+      >
+        <input
+          libFieldControl
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+          placeholder="••••••••"
+        />
+      </lib-field>
+
+      @if (canDeactivateUser()) {
+        <div class="tenant-active">
+          <lib-checkbox formControlName="active" i18n="@@tenantPeople.accountActive"
+            >Account active</lib-checkbox
+          >
+          <p class="tenant-active__hint" i18n="@@tenantPeople.accountActiveHint">
+            Disabled accounts cannot sign in.
+          </p>
+        </div>
+      }
+
+      @if (editError()) {
+        <lib-alert
+          tone="error"
+          title="Could not update user"
+          i18n-title="@@tenantPeople.updateErrorTitle"
+          >{{ editError() }}</lib-alert
+        >
+      }
+    </form>
+  }
+
+  <button libButton libDialogActions variant="ghost" (click)="editDialogOpen.set(false)">
+    <ng-container i18n="@@common.cancel">Cancel</ng-container>
+  </button>
+  <button
+    libButton
+    libDialogActions
+    [loading]="savingEdit()"
+    [disabled]="savingEdit()"
+    (click)="submitEdit()"
+  >
+    <i class="bi bi-check2" aria-hidden="true"></i>
+    <ng-container i18n="@@tenantPeople.saveChanges">Save changes</ng-container>
+  </button>
+</lib-dialog>
+
+<lib-dialog
+  [(open)]="workspaceDialogOpen"
+  [heading]="workspaceHeading()"
+  closeLabel="Close workspace access dialog"
+  i18n-closeLabel="@@tenantPeople.closeWorkspaces"
+  size="lg"
+>
+  @if (workspaceTarget(); as target) {
+    <p class="tenant-dialog__intro" i18n="@@tenantPeople.workspaceIntro">
+      Choose one permission group per workspace. Unchecking a workspace removes the membership.
+    </p>
+
+    <div class="workspace-access">
+      @for (workspace of workspaces(); track workspace.id) {
+        @let selected = workspaceSelection(workspace.id);
+        <div
+          class="workspace-access__row"
+          [class.workspace-access__row--locked]="isOwnerWorkspace(workspace)"
+        >
+          <div class="workspace-access__main">
+            <lib-checkbox
+              [checked]="selected !== null"
+              [disabled]="isOwnerWorkspace(workspace) || workspace.groups.length === 0"
+              (checkedChange)="toggleWorkspace(workspace, $event)"
+            >
+              <span class="workspace-access__name">{{ workspace.name }}</span>
+              <span class="workspace-access__slug">{{ workspace.slug }}</span>
+            </lib-checkbox>
+            @if (isOwnerWorkspace(workspace)) {
+              <span class="workspace-access__locked">
+                <i class="bi bi-lock" aria-hidden="true"></i>
+                <ng-container i18n="@@tenantPeople.ownerLocked"
+                  >Owner workspace · locked to Managers</ng-container
+                >
+              </span>
+            }
+          </div>
+
+          @if (selected !== null) {
+            @if (workspace.groups.length > 0) {
+              <lib-select
+                size="sm"
+                [options]="workspaceGroupOptions(workspace)"
+                [value]="selected"
+                [disabled]="isOwnerWorkspace(workspace)"
+                [ariaLabel]="workspaceGroupLabel(workspace.name)"
+                (valueChange)="setWorkspaceGroup(workspace.id, $event)"
+              />
+            } @else {
+              <span class="workspace-access__missing" i18n="@@tenantPeople.noGroups"
+                >No permission groups</span
+              >
+            }
+          }
+        </div>
+      } @empty {
+        <p class="tenant-panel__note" i18n="@@tenantPeople.noWorkspacesAvailable">
+          No workspaces are available to assign.
+        </p>
+      }
+    </div>
+
+    @if (workspaceError()) {
+      <p class="tenant-dialog__error" role="alert">{{ workspaceError() }}</p>
+    }
+  }
+
+  <button libButton libDialogActions variant="ghost" (click)="workspaceDialogOpen.set(false)">
+    <ng-container i18n="@@common.cancel">Cancel</ng-container>
+  </button>
+  <button
+    libButton
+    libDialogActions
+    [loading]="savingWorkspaces()"
+    [disabled]="savingWorkspaces()"
+    (click)="submitWorkspaces()"
+  >
+    <i class="bi bi-check2" aria-hidden="true"></i>
+    <ng-container i18n="@@tenantPeople.saveWorkspaces">Save access</ng-container>
+  </button>
+</lib-dialog>

@@ -1,0 +1,74 @@
+:host {
+  --card-bg: var(--background);
+  --card-tilt: 0deg;
+  --focus-ring: var(--text);
+
+  position: relative;
+  display: block;
+  padding: var(--space-3);
+  color: var(--text);
+  background: var(--card-bg);
+  border: var(--line-thick) solid var(--text);
+  border-radius: var(--radius-wobble);
+  box-shadow: var(--shadow-lg);
+  transform: rotate(var(--card-tilt));
+}
+
+:host(.card--highlight) {
+  --card-bg: var(--highlight);
+}
+
+:host(.card--accent) {
+  --card-bg: var(--accent);
+}
+
+:host(.card--natural1) {
+  --card-bg: var(--natural1);
+}
+
+:host(.card--pinned) {
+  margin-top: var(--space-4);
+}
+
+:host(.card--interactive) {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+:host(.card--interactive:hover) {
+  transform: translate(-2px, -2px) rotate(calc(var(--card-tilt) - 1deg));
+  box-shadow: var(--shadow-lift);
+}
+
+.card__pin {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  background: var(--natural2);
+  border: var(--line) solid var(--text);
+  border-radius: 50%;
+  box-shadow: inset -5px -5px 0 rgb(32 43 41 / 0.25);
+  transform: translateX(-50%);
+}
+
+.card__pin::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--background);
+}
+
+.card__inner {
+  position: relative;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+}

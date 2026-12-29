@@ -1,0 +1,411 @@
+<header class="cal-head">
+  <div class="cal-head__copy">
+    <p class="cal-head__kicker" i18n="@@calendar.kicker">Calendar / {{ viewLabel() }} view</p>
+    <h1 class="cal-head__title">{{ title() }}</h1>
+    <p class="cal-head__range">{{ rangeLabel() }}</p>
+  </div>
+
+  @if (canCreate()) {
+    <div class="cal-head__actions">
+      <button libButton size="lg" (click)="openComposer()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <ng-container i18n="@@calendar.newPost">New post</ng-container>
+      </button>
+    </div>
+  }
+</header>
+
+<section class="stats" i18n-aria-label="@@calendar.summary" aria-label="Calendar summary">
+  <article class="stat">
+    <span class="stat__label">
+      <i class="bi bi-collection" aria-hidden="true"></i>
+      <ng-container i18n="@@calendar.allPosts">All posts</ng-container>
+    </span>
+    <strong class="stat__value">{{ stats().total }}</strong>
+    <span class="stat__note" i18n="@@calendar.inWorkspace">in this workspace</span>
+  </article>
+  <article class="stat stat--draft">
+    <span class="stat__label">
+      <i class="bi bi-pencil" aria-hidden="true"></i>
+      <ng-container i18n="@@calendar.drafts">Drafts</ng-container>
+    </span>
+    <strong class="stat__value">{{ stats().draft }}</strong>
+    <span class="stat__note" i18n="@@calendar.notSubmitted">not submitted</span>
+  </article>
+  <article class="stat stat--review">
+    <span class="stat__label"
+      ><i class="bi bi-chat-square-text" aria-hidden="true"></i>
+      <ng-container i18n="@@calendar.inReview">In review</ng-container></span
+    >
+    <strong class="stat__value">{{ stats().review }}</strong>
+    <span class="stat__note" i18n="@@calendar.openNotes">{{ stats().feedback }} open notes</span>
+  </article>
+  <article class="stat stat--scheduled">
+    <span class="stat__label">
+      <i class="bi bi-calendar-check" aria-hidden="true"></i>
+      <ng-container i18n="@@calendar.queued">Queued</ng-container>
+    </span>
+    <strong class="stat__value">{{ stats().scheduled }}</strong>
+    <span class="stat__note" i18n="@@calendar.approvedOrScheduled">approved or scheduled</span>
+  </article>
+  <article class="stat stat--live">
+    <span class="stat__label">
+      <i class="bi bi-broadcast" aria-hidden="true"></i>
+      <ng-container i18n="@@calendar.published">Published</ng-container>
+    </span>
+    <strong class="stat__value">{{ stats().published }}</strong>
+    <span class="stat__note" i18n="@@calendar.allTime">all time</span>
+  </article>
+</section>
+
+<div class="cal-toolbar">
+  <div
+    class="view-switch"
+    role="group"
+    i18n-aria-label="@@calendar.view"
+    aria-label="Calendar view"
+  >
+    <button
+      type="button"
+      class="view-switch__btn"
+      [class.view-switch__btn--active]="view() === 'day'"
+      [attr.aria-pressed]="view() === 'day'"
+      (click)="setView('day')"
+      i18n="@@calendar.day"
+    >
+      Day
+    </button>
+    <button
+      type="button"
+      class="view-switch__btn"
+      [class.view-switch__btn--active]="view() === 'week'"
+      [attr.aria-pressed]="view() === 'week'"
+      (click)="setView('week')"
+      i18n="@@calendar.week"
+    >
+      Week
+    </button>
+    <button
+      type="button"
+      class="view-switch__btn"
+      [class.view-switch__btn--active]="view() === 'month'"
+      [attr.aria-pressed]="view() === 'month'"
+      (click)="setView('month')"
+      i18n="@@calendar.month"
+    >
+      Month
+    </button>
+  </div>
+
+  <div class="cal-toolbar__nav">
+    <button
+      type="button"
+      class="round-btn"
+      i18n-aria-label="@@calendar.previous"
+      aria-label="Previous period"
+      (click)="move(-1)"
+    >
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="today-btn" (click)="goToday()" i18n="@@calendar.today">
+      Today
+    </button>
+    <button
+      type="button"
+      class="round-btn"
+      i18n-aria-label="@@calendar.next"
+      aria-label="Next period"
+      (click)="move(1)"
+    >
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="cal-toolbar__filters">
+    <div
+      class="platform-filter"
+      role="group"
+      i18n-aria-label="@@calendar.filterPlatform"
+      aria-label="Filter by platform"
+    >
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="platformFilter() === 'all'"
+        (click)="onPlatformFilter('all')"
+        i18n="@@calendar.all"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="chip chip--ig"
+        [class.chip--active]="platformFilter() === 'instagram'"
+        (click)="onPlatformFilter('instagram')"
+      >
+        <i class="bi bi-instagram chip__mark" aria-hidden="true"></i> Instagram
+      </button>
+      <button
+        type="button"
+        class="chip chip--tt"
+        [class.chip--active]="platformFilter() === 'tiktok'"
+        (click)="onPlatformFilter('tiktok')"
+      >
+        <i class="bi bi-tiktok chip__mark" aria-hidden="true"></i> TikTok
+      </button>
+    </div>
+
+    <div class="status-filter">
+      <i class="bi bi-funnel" aria-hidden="true"></i>
+      <span i18n="@@calendar.status">Status</span>
+      <lib-select
+        class="status-select"
+        size="sm"
+        i18n-ariaLabel="@@calendar.filterStatus"
+        ariaLabel="Filter by status"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        (valueChange)="onStatusFilter($event)"
+      />
+    </div>
+
+    @if (platformFilter() !== 'all' || statusFilter() !== 'all') {
+      <button type="button" class="reset-filter" (click)="resetFilters()">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        <ng-container i18n="@@calendar.reset">Reset</ng-container>
+      </button>
+    }
+  </div>
+</div>
+
+@if (error()) {
+  <lib-alert tone="error" title="Calendar unavailable" i18n-title="@@calendar.unavailable">
+    {{ error() }}
+    <button type="button" class="retry-btn" (click)="load()">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+      <ng-container i18n="@@common.retry">Retry</ng-container>
+    </button>
+  </lib-alert>
+}
+
+@if (loading()) {
+  <div class="calendar-loading">
+    <lib-spinner size="lg" label="Loading calendar" i18n-label="@@calendar.loading"></lib-spinner>
+    <p i18n="@@calendar.loadingText">Reading the posting programme…</p>
+  </div>
+} @else {
+  @switch (view()) {
+    @case ('month') {
+      <div class="month-wrap">
+        <div class="month">
+          @for (label of weekdayLabels; track label) {
+            <div class="month__weekday">{{ label }}</div>
+          }
+
+          @for (cell of monthCells(); track cell.key) {
+            <div
+              class="month__cell"
+              [class.month__cell--out]="!cell.inMonth"
+              [class.month__cell--today]="cell.isToday"
+              [class.month__cell--static]="!canCreate()"
+              (click)="addOnDay(cell.date)"
+            >
+              <div class="month__cell-head">
+                <button
+                  type="button"
+                  class="month__daynum"
+                  [attr.aria-label]="openDayLabel(cell.date)"
+                  (click)="openDay(cell.date); $event.stopPropagation()"
+                >
+                  {{ cell.date.getDate() }}
+                </button>
+                @if (canCreate()) {
+                  <button
+                    type="button"
+                    class="month__add"
+                    [attr.aria-label]="addPostLabel(cell.date)"
+                    (click)="addOnDay(cell.date); $event.stopPropagation()"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </button>
+                }
+              </div>
+
+              <div class="month__events">
+                @for (post of monthPostsFor(cell, 3); track post.id) {
+                  <button
+                    type="button"
+                    class="month-event"
+                    [class]="'month-event month-event--' + post.status"
+                    [attr.title]="post.caption || null"
+                    (click)="openDetail(post); $event.stopPropagation()"
+                  >
+                    <span class="month-event__time">{{ postTime(post) }}</span>
+                    <span class="month-event__platform">{{ platformOf(post) }}</span>
+                    <span class="month-event__caption">{{ caption(post.caption) }}</span>
+                  </button>
+                }
+                @if (cell.posts.length > 3) {
+                  <button
+                    type="button"
+                    class="month__more"
+                    (click)="openDay(cell.date); $event.stopPropagation()"
+                  >
+                    <ng-container i18n="@@calendar.more"
+                      >+{{ cell.posts.length - 3 }} more</ng-container
+                    >
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @case ('week') {
+      <app-time-grid
+        [days]="weekDays()"
+        [posts]="scheduledPosts()"
+        [today]="today()"
+        [canAdd]="canCreate()"
+        (postSelected)="openDetail($event)"
+        (addRequested)="openComposer($event)"
+        (daySelected)="openDay($event)"
+      />
+    }
+
+    @case ('day') {
+      <div class="day-view">
+        <app-time-grid
+          [days]="dayArray()"
+          [posts]="scheduledPosts()"
+          [today]="today()"
+          [canAdd]="canCreate()"
+          (postSelected)="openDetail($event)"
+          (addRequested)="openComposer($event)"
+        />
+
+        <aside class="day-aside" i18n-aria-label="@@calendar.dayAgenda" aria-label="Day agenda">
+          <div class="day-aside__head">
+            <div>
+              <p class="cal-head__kicker" i18n="@@calendar.agenda">Agenda</p>
+              <h2 i18n="@@calendar.scheduledCount">{{ dayPosts().length }} scheduled</h2>
+            </div>
+            @if (canCreate()) {
+              <button type="button" class="today-btn" (click)="openComposer(dayArray()[0])">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <ng-container i18n="@@calendar.add">Add</ng-container>
+              </button>
+            }
+          </div>
+
+          @if (dayPosts().length === 0) {
+            <p class="day-aside__empty" i18n="@@calendar.nothingScheduled">
+              Nothing scheduled. Click a time slot to add a post to this day.
+            </p>
+          } @else {
+            <ol class="day-list">
+              @for (post of dayPosts(); track post.id) {
+                <li>
+                  <button type="button" class="day-list__item" (click)="openDetail(post)">
+                    <span class="day-list__time">{{ postTime(post) }}</span>
+                    <span class="day-list__body">
+                      <span class="day-list__status">{{ statusLabel(post.status) }}</span>
+                      <span class="day-list__caption">{{ caption(post.caption) }}</span>
+                      <span class="day-list__meta"
+                        >{{ platformOf(post) }} · {{ post.authorName }}</span
+                      >
+                    </span>
+                  </button>
+                </li>
+              }
+            </ol>
+          }
+
+          <div class="day-aside__queue">
+            <div class="day-aside__head">
+              <div>
+                <p class="cal-head__kicker" i18n="@@calendar.unscheduled">Unscheduled</p>
+                <h2 i18n="@@calendar.inQueue">{{ unscheduledPosts().length }} in queue</h2>
+              </div>
+            </div>
+            @for (post of unscheduledPosts().slice(0, 4); track post.id) {
+              <button type="button" class="day-queue-item" (click)="openDetail(post)">
+                <lib-badge [tone]="statusMeta[post.status].tone" size="sm">
+                  {{ statusMeta[post.status].short }}
+                </lib-badge>
+                <span>{{ caption(post.caption) }}</span>
+              </button>
+            }
+            @if (unscheduledPosts().length > 4) {
+              <p class="day-aside__empty" i18n="@@calendar.moreBelow">
+                +{{ unscheduledPosts().length - 4 }} more below.
+              </p>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  }
+
+  <section class="queue" aria-labelledby="queue-title">
+    <header class="queue__head">
+      <div>
+        <p class="cal-head__kicker" i18n="@@calendar.waitingRoom">Waiting room</p>
+        <h2 id="queue-title" i18n="@@calendar.unscheduledPosts">Unscheduled posts</h2>
+      </div>
+      <span class="queue__count">{{ unscheduledPosts().length }}</span>
+    </header>
+
+    @if (unscheduledPosts().length === 0) {
+      <div class="queue__empty">
+        <i class="bi bi-check2-circle queue__empty-icon" aria-hidden="true"></i>
+        <p i18n="@@calendar.emptyQueue">No unscheduled posts. Every idea has a date.</p>
+      </div>
+    } @else {
+      <div class="queue__grid">
+        @for (post of unscheduledPosts(); track post.id) {
+          <button type="button" class="queue-card" (click)="openDetail(post)">
+            <span class="queue-card__media">
+              @if (post.media[0]; as media) {
+                <img [src]="media.url" [alt]="mediaAlt(media.altText)" />
+              } @else {
+                <span class="queue-card__no-media" aria-hidden="true">
+                  <i class="bi bi-image"></i>
+                </span>
+              }
+            </span>
+            <span class="queue-card__body">
+              <span class="queue-card__top">
+                <lib-badge [tone]="statusMeta[post.status].tone" size="sm" dot>
+                  {{ statusMeta[post.status].label }}
+                </lib-badge>
+                <span class="queue-card__platform">{{ platformOf(post) }}</span>
+              </span>
+              <span class="queue-card__caption">{{ caption(post.caption) }}</span>
+              <span class="queue-card__meta" i18n="@@calendar.queueMeta"
+                >{{ post.authorName }} · {{ post.hashtags.length }} tags ·
+                {{ post.feedback.length }} notes</span
+              >
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+}
+
+<app-composer-dialog
+  [(open)]="composerOpen"
+  [post]="editingPost()"
+  [defaultDate]="composerDate()"
+  (saved)="composerSaved($event)"
+/>
+
+<app-post-detail-dialog
+  [(open)]="detailOpen"
+  [post]="selectedPost()"
+  (changed)="detailChanged($event)"
+  (editRequested)="editFromDetail($event)"
+/>

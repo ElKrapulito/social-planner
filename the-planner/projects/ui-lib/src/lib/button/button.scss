@@ -1,0 +1,145 @@
+:host {
+  --btn-bg: var(--highlight);
+  --btn-fg: var(--text);
+  --btn-shadow: var(--shadow-sm);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-5);
+  justify-self: start;
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: var(--outline);
+  border-radius: var(--radius-wobble);
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+  appearance: none;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+:host(:not(:disabled):not([aria-disabled='true']):not(.is-loading):hover) {
+  transform: translate(-1px, -1px) rotate(-1deg);
+  box-shadow: 4px 4px 0 var(--text);
+}
+
+:host(:not(:disabled):not([aria-disabled='true']):not(.is-loading):active) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--text);
+}
+
+:host(:disabled),
+:host([aria-disabled='true']),
+:host(.is-loading) {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Variants — every fg/bg pair below is >=4.5:1 */
+:host(.btn--primary) {
+  --btn-bg: var(--highlight);
+  --btn-fg: var(--text);
+}
+
+:host(.btn--primary:not(:disabled):not([aria-disabled='true']):hover) {
+  --btn-bg: var(--highlight-hover);
+}
+
+:host(.btn--secondary) {
+  --btn-bg: var(--natural2);
+  --btn-fg: var(--color-white);
+}
+
+:host(.btn--secondary:not(:disabled):not([aria-disabled='true']):hover) {
+  --btn-bg: var(--natural2-hover);
+}
+
+:host(.btn--ghost) {
+  --btn-bg: var(--background);
+  --btn-fg: var(--text);
+}
+
+:host(.btn--ghost:not(:disabled):not([aria-disabled='true']):hover) {
+  --btn-bg: var(--background-hover);
+}
+
+:host(.btn--dark) {
+  --btn-bg: var(--primary);
+  --btn-fg: var(--background);
+}
+
+:host(.btn--dark:not(:disabled):not([aria-disabled='true']):hover) {
+  --btn-bg: var(--primary-hover);
+}
+
+/* Sizes */
+:host(.btn--sm) {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--fs-sm);
+}
+
+:host(.btn--lg) {
+  min-height: 52px;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--fs-md);
+  --btn-shadow: var(--shadow-md);
+}
+
+:host(.btn--lg:not(:disabled):not([aria-disabled='true']):hover) {
+  box-shadow: 6px 6px 0 var(--text);
+}
+
+:host(.btn--full) {
+  width: 100%;
+  justify-self: stretch;
+}
+
+/* Projected icons are outside emulated encapsulation, so scope via ::ng-deep */
+:host ::ng-deep svg,
+:host ::ng-deep img,
+:host ::ng-deep .bi {
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.btn__spinner {
+  display: none;
+  width: 1.1em;
+  height: 1.1em;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: lib-btn-spin 700ms linear infinite;
+}
+
+:host(.is-loading) .btn__spinner {
+  display: block;
+}
+
+@keyframes lib-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,92 @@
+<div class="tg" [class.tg--single]="days().length === 1">
+  <div class="tg__head" [style.grid-template-columns]="gridColumns()">
+    <div class="tg__gutter-head">
+      <span class="tg__gutter-kicker" i18n="@@calendar.time">TIME</span>
+    </div>
+    @for (day of days(); track day.getTime()) {
+      <div class="tg__day-head" [class.tg__day-head--today]="isToday(day)">
+        <button type="button" class="tg__day-button" (click)="selectDay(day)">
+          <span class="tg__weekday">
+            {{ weekday(day) }}
+          </span>
+          <span class="tg__date">{{ day.getDate() }}</span>
+        </button>
+        @if (canAdd()) {
+          <button
+            type="button"
+            class="tg__add"
+            [attr.aria-label]="addLabel(day)"
+            (click)="onAdd(day, $event)"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="tg__body" [style.grid-template-columns]="gridColumns()">
+    <div class="tg__gutter" [style.height.px]="gridHeight">
+      @for (hour of hours; track hour) {
+        <span class="tg__hour" [style.top.px]="(hour - hours[0]) * 52">
+          {{ hour.toString().padStart(2, '0') }}:00
+        </span>
+      }
+    </div>
+
+    @for (day of days(); track day.getTime()) {
+      <div
+        class="tg__day"
+        [class.tg__day--today]="isToday(day)"
+        [class.tg__day--static]="!canAdd()"
+        [style.height.px]="gridHeight"
+        (click)="onColumnClick(day, $event)"
+      >
+        @for (post of postsFor(day); track post.id; let index = $index) {
+          <button
+            type="button"
+            class="tg-event"
+            [class]="'tg-event tg-event--' + post.status"
+            [style.top.px]="postTop(post)"
+            [style.left.px]="4 + index * 7"
+            [style.z-index]="5 + index"
+            [attr.title]="eventLabel(post)"
+            (click)="postSelected.emit(post); $event.stopPropagation()"
+          >
+            <span class="tg-event__inner">
+              <span class="tg-event__media">
+                @if (post.media[0]; as media) {
+                  @if (media.mimeType.startsWith('video/')) {
+                    <i class="bi bi-play-fill tg-event__play" aria-hidden="true"></i>
+                  } @else {
+                    <img
+                      [src]="media.url"
+                      [alt]="mediaAlt(media.altText)"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  }
+                } @else {
+                  <i class="bi bi-image tg-event__fallback" aria-hidden="true"></i>
+                }
+              </span>
+
+              @if (days().length === 1) {
+                <span class="tg-event__scrim" aria-hidden="true"></span>
+                <span class="tg-event__content">
+                  <span class="tg-event__meta">
+                    <span class="tg-event__time">{{ timeOf(post) }}</span>
+                    <span class="tg-event__platform">{{ platformShort(post) }}</span>
+                  </span>
+                  <span class="tg-event__caption">{{ caption(post.caption) }}</span>
+                </span>
+              } @else {
+                <span class="visually-hidden">{{ eventLabel(post) }}</span>
+              }
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>

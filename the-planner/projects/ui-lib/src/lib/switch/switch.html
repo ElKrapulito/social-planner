@@ -1,0 +1,19 @@
+<label class="switch" [class.switch--disabled]="isDisabled()">
+  <span class="switch__control">
+    <input
+      class="switch__input"
+      type="checkbox"
+      role="switch"
+      [checked]="checked()"
+      [disabled]="isDisabled()"
+      [required]="required()"
+      [attr.aria-checked]="checked()"
+      (change)="handleChange($event)"
+      (blur)="handleBlur()"
+    />
+    <span class="switch__track" aria-hidden="true">
+      <span class="switch__thumb"></span>
+    </span>
+  </span>
+  <span class="switch__label"><ng-content /></span>
+</label>

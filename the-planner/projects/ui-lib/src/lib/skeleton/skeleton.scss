@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  max-width: 100%;
+  background-color: rgb(32 43 41 / 0.14);
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(241 231 209 / 0.5) 40%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+:host(.skeleton--text) {
+  border-radius: 4px;
+}
+
+:host(.skeleton--circle) {
+  border-radius: 50%;
+}
+
+:host(.skeleton--animated) {
+  animation: lib-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes lib-skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}

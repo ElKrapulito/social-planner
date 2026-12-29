@@ -1,0 +1,11 @@
+/*
+ * Global theme for the planner UI library.
+ *
+ * Usage in an Angular workspace:
+ *   angular.json -> stylePreprocessorOptions.includePaths
+ *   src/styles.scss -> @use 'ui';
+ */
+@use 'tokens';
+@use 'base';
+@use 'field-control';
+@use 'reveal';

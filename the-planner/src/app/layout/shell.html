@@ -1,0 +1,264 @@
+<a class="skip-link" href="#main" i18n="@@common.skipToContent">Skip to content</a>
+
+<div
+  class="shell"
+  [class.shell--nav-open]="mobileNavOpen()"
+  [class.shell--nav-collapsed]="navCollapsed()"
+>
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <span class="sidebar__mark" aria-hidden="true">TP</span>
+      <div class="sidebar__brand-text">
+        <p class="sidebar__name">The Planner</p>
+        <p class="sidebar__tag" i18n="@@shell.tagline">social desk</p>
+      </div>
+      <button
+        type="button"
+        class="sidebar__toggle"
+        [attr.aria-expanded]="mobileNavOpen()"
+        i18n-aria-label="@@shell.toggleNav"
+        aria-label="Toggle navigation"
+        (click)="mobileNavOpen.set(!mobileNavOpen())"
+      >
+        <i
+          class="bi"
+          [class.bi-list]="!mobileNavOpen()"
+          [class.bi-x-lg]="mobileNavOpen()"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </div>
+
+    <div class="sidebar__workspace">
+      <p class="sidebar__label" i18n="@@shell.workspace">Workspace</p>
+      @if (store.current(); as current) {
+        <lib-select
+          class="workspace-select"
+          size="sm"
+          i18n-ariaLabel="@@shell.switchWorkspace"
+          ariaLabel="Switch workspace"
+          [options]="workspaceOptions()"
+          [value]="current.workspace.id"
+          (valueChange)="selectWorkspace($event)"
+        />
+        <div class="sidebar__workspace-meta">
+          <lib-badge tone="highlight" size="sm">{{ roleLabel() }}</lib-badge>
+          @if (current.isSuperadmin) {
+            <lib-badge tone="natural1" size="sm" dot i18n="@@shell.global">global</lib-badge>
+          }
+        </div>
+      } @else {
+        <p class="sidebar__muted" i18n="@@shell.noWorkspace">No workspace yet.</p>
+      }
+      <button type="button" class="sidebar__new-ws" (click)="openWorkspaceDialog()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <ng-container i18n="@@shell.newWorkspace">New workspace</ng-container>
+      </button>
+    </div>
+
+    <div class="sidebar__nav-head">
+      <p class="sidebar__label" i18n="@@shell.menu">Menu</p>
+      <button
+        type="button"
+        class="sidebar__collapse"
+        [attr.aria-label]="navCollapsed() ? expandNavLabel : collapseNavLabel"
+        [attr.title]="navCollapsed() ? expandNavLabel : collapseNavLabel"
+        (click)="toggleNav()"
+      >
+        <i
+          class="bi"
+          [class.bi-chevron-double-left]="!navCollapsed()"
+          [class.bi-chevron-double-right]="navCollapsed()"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </div>
+
+    <nav class="sidebar__nav" i18n-aria-label="@@shell.mainNav" aria-label="Main">
+      @for (item of navItems; track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="nav-link--active"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="navCollapsed() ? item.label : null"
+          [attr.data-label]="navCollapsed() ? item.label : null"
+        >
+          <span class="nav-link__mark" aria-hidden="true">
+            <i [class]="'bi ' + item.icon"></i>
+          </span>
+          <span class="nav-link__label">{{ item.label }}</span>
+          <i class="bi bi-arrow-right nav-link__arrow" aria-hidden="true"></i>
+        </a>
+      }
+      @if (auth.isSuperadmin()) {
+        <a
+          class="nav-link nav-link--admin"
+          [href]="adminUrl"
+          target="_blank"
+          rel="noopener"
+          [attr.aria-label]="navCollapsed() ? adminConsoleLabel : null"
+          [attr.data-label]="navCollapsed() ? adminConsoleLabel : null"
+        >
+          <span class="nav-link__mark" aria-hidden="true">
+            <i class="bi bi-shield-lock" aria-hidden="true"></i>
+          </span>
+          <span class="nav-link__label">{{ adminConsoleLabel }}</span>
+          <i class="bi bi-box-arrow-up-right nav-link__arrow" aria-hidden="true"></i>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="sidebar__language">
+        <span class="sidebar__language-label">
+          <i class="bi bi-globe2" aria-hidden="true"></i>
+          <ng-container i18n="@@shell.language">Language</ng-container>
+        </span>
+        <lib-select
+          size="sm"
+          i18n-ariaLabel="@@shell.language"
+          ariaLabel="Language"
+          [options]="languages"
+          [value]="locale"
+          (valueChange)="changeLocale($event)"
+        />
+      </div>
+      @if (auth.user(); as user) {
+        <div class="sidebar__user">
+          <lib-avatar [name]="user.displayName" size="sm" tone="highlight"></lib-avatar>
+          <div class="sidebar__user-text">
+            <span class="sidebar__user-name">{{ user.displayName }}</span>
+            <span class="sidebar__user-email">{{ user.email }}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="sidebar__logout"
+          [attr.aria-label]="navCollapsed() ? signOutLabel : null"
+          [attr.title]="navCollapsed() ? signOutLabel : null"
+          (click)="logout()"
+        >
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+          <span class="sidebar__logout-text" i18n="@@shell.signOut">Sign out</span>
+        </button>
+      }
+      <p class="sidebar__build">v0.1 · instagram + tiktok</p>
+    </div>
+  </aside>
+
+  <div class="shell__body">
+    <header class="mobile-bar">
+      <span class="mobile-bar__brand">The Planner</span>
+      @if (store.current(); as current) {
+        <span class="mobile-bar__ws">{{ current.workspace.name }}</span>
+      }
+    </header>
+
+    <main id="main" class="shell__main" tabindex="-1">
+      @if (store.loading()) {
+        <div class="shell__loading">
+          <lib-spinner label="Loading workspace" i18n-label="@@shell.loading"></lib-spinner>
+          <p class="tui-label" i18n="@@shell.opening">Opening the desk…</p>
+        </div>
+      } @else if (store.workspaces().length === 0) {
+        <section class="no-workspace">
+          <p class="no-workspace__kicker" i18n="@@shell.emptyKicker">empty desk</p>
+          <h1 i18n="@@shell.emptyTitle">Create your first workspace.</h1>
+          <p i18n="@@shell.emptyBody">
+            A workspace keeps a team, its social accounts, permission groups and calendar in one
+            place.
+          </p>
+          <button
+            libButton
+            size="lg"
+            (click)="openWorkspaceDialog()"
+            i18n="@@shell.newWorkspaceAction"
+          >
+            New workspace
+          </button>
+        </section>
+      } @else {
+        <router-outlet />
+      }
+    </main>
+  </div>
+</div>
+
+<lib-dialog
+  [(open)]="workspaceOpen"
+  heading="New workspace"
+  i18n-heading="@@shell.newWorkspaceTitle"
+  closeLabel="Close workspace dialog"
+  i18n-closeLabel="@@shell.closeWorkspaceDialog"
+>
+  <form class="workspace-form" [formGroup]="workspaceForm" (ngSubmit)="createWorkspace()">
+    <p class="workspace-form__intro" i18n="@@shell.dialogIntro">
+      You will be the owner and land in the Managers group. Default groups for creators, approvers
+      and viewers are created automatically.
+    </p>
+    <lib-field
+      label="Workspace name"
+      i18n-label="@@shell.nameLabel"
+      hint="An organization, a client, or a brand."
+      i18n-hint="@@shell.nameHint"
+      required
+      [error]="workspaceNameError()"
+    >
+      <input libFieldControl formControlName="name" placeholder="Northlight Studio" />
+    </lib-field>
+    <lib-field
+      label="Description"
+      i18n-label="@@common.description"
+      optionalText="(optional)"
+      i18n-optionalText="@@common.optional"
+    >
+      <textarea
+        libFieldControl
+        formControlName="description"
+        rows="3"
+        placeholder="What does this team publish?"
+        i18n-placeholder="@@shell.descriptionPlaceholder"
+      ></textarea>
+    </lib-field>
+    @if (workspaceError()) {
+      <p class="workspace-form__error" role="alert">{{ workspaceError() }}</p>
+    }
+  </form>
+
+  <button libButton libDialogActions variant="ghost" (click)="workspaceOpen.set(false)">
+    <ng-container i18n="@@common.cancel">Cancel</ng-container>
+  </button>
+  <button
+    libButton
+    libDialogActions
+    [loading]="creating()"
+    [disabled]="creating()"
+    (click)="createWorkspace()"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    <ng-container i18n="@@shell.createWorkspace">Create workspace</ng-container>
+  </button>
+</lib-dialog>
+
+<div class="toasts" aria-live="polite" aria-atomic="false">
+  @for (toast of toasts.toasts(); track toast.id) {
+    <div
+      class="toast"
+      [class.toast--error]="toast.tone === 'error'"
+      [class.toast--success]="toast.tone === 'success'"
+    >
+      <span class="toast__mark" aria-hidden="true"></span>
+      <span class="toast__message">{{ toast.message }}</span>
+      <button
+        type="button"
+        class="toast__close"
+        i18n-aria-label="@@common.dismiss"
+        aria-label="Dismiss"
+        (click)="toasts.dismiss(toast.id)"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+  }
+</div>

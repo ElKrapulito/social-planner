@@ -1,0 +1,343 @@
+:host {
+  display: block;
+}
+
+.tg {
+  overflow-x: auto;
+  background: var(--field-bg);
+  border: var(--line-thick) solid var(--text);
+  border-radius: var(--radius-wobble-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.tg__head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 44rem;
+  background: var(--highlight);
+  border-bottom: var(--line-thick) solid var(--text);
+}
+
+.tg__gutter-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--space-2);
+  border-right: var(--line) solid var(--text);
+}
+
+.tg__gutter-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+}
+
+.tg__day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border-right: var(--line) solid var(--text);
+}
+
+.tg__day-head:last-child {
+  border-right: 0;
+}
+
+.tg__day-head--today {
+  background: var(--primary);
+  color: var(--background);
+}
+
+.tg__day-button {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tg__weekday {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tg__date {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.tg__add {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text);
+  background: var(--background);
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.tg__add .bi {
+  font-size: 0.7rem;
+}
+
+.tg__add:hover {
+  color: var(--background);
+  background: var(--secondary);
+}
+
+.tg__body {
+  display: grid;
+  min-width: 44rem;
+}
+
+.tg__gutter {
+  position: relative;
+  border-right: var(--line) solid var(--text);
+  background: var(--background);
+}
+
+.tg--single .tg__head,
+.tg--single .tg__body {
+  min-width: 0;
+}
+
+.tg__hour {
+  position: absolute;
+  right: var(--space-2);
+  transform: translateY(-0.6em);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  opacity: 0.65;
+}
+
+.tg__day {
+  position: relative;
+  border-right: var(--line) solid var(--text);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 51px,
+    rgb(32 43 41 / 0.18) 51px,
+    rgb(32 43 41 / 0.18) 52px
+  );
+  cursor: crosshair;
+}
+
+.tg__day--static {
+  cursor: default;
+}
+
+.tg__day:last-child {
+  border-right: 0;
+}
+
+.tg__day--today {
+  background-color: #fff8e8;
+}
+
+.tg-event {
+  --event-tone: var(--background);
+
+  position: absolute;
+  left: 4px;
+  display: block;
+  width: 5rem;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  color: var(--background);
+  background: var(--text);
+  border: 2px solid var(--text);
+  border-top: 4px solid var(--event-tone);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tg-event:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--text);
+}
+
+.tg-event__inner {
+  position: absolute;
+  inset: 0.3rem;
+  overflow: hidden;
+  background: var(--text);
+  border-radius: 3px;
+}
+
+.tg-event__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--text);
+}
+
+.tg-event__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tg-event__play,
+.tg-event__fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--background);
+  font-size: 1.4rem;
+  opacity: 0.9;
+  transform: translate(-50%, -50%);
+}
+
+.tg-event__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgb(32 43 41 / 0.35) 0%,
+    rgb(32 43 41 / 0.05) 38%,
+    rgb(32 43 41 / 0.9) 100%
+  );
+  pointer-events: none;
+}
+
+.tg-event__content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.45rem 0.55rem;
+}
+
+.tg-event__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  line-height: 1.1;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.tg-event__time {
+  font-weight: 700;
+}
+
+.tg-event__platform {
+  padding: 0 3px;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgb(241 231 209 / 0.22);
+  border-radius: 2px;
+}
+
+.tg-event__caption {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.tg--single .tg-event {
+  width: 8rem;
+  aspect-ratio: 9 / 16;
+}
+
+.tg--single .tg-event__content {
+  gap: 0.5rem;
+  padding: 0.65rem 0.6rem 0.7rem;
+}
+
+.tg--single .tg-event__meta {
+  font-size: 0.65rem;
+}
+
+.tg--single .tg-event__platform {
+  font-size: 0.55rem;
+}
+
+.tg--single .tg-event__caption {
+  font-size: 0.88rem;
+  line-height: 1.25;
+  -webkit-line-clamp: 3;
+}
+
+.tg--single .tg-event__play,
+.tg--single .tg-event__fallback {
+  font-size: 2rem;
+}
+
+.tg-event--draft {
+  --event-tone: var(--background);
+}
+
+.tg-event--pending_approval {
+  --event-tone: var(--highlight);
+}
+
+.tg-event--changes_requested {
+  --event-tone: var(--natural2);
+}
+
+.tg-event--approved {
+  --event-tone: var(--accent);
+}
+
+.tg-event--scheduled {
+  --event-tone: var(--secondary);
+}
+
+.tg-event--publishing {
+  --event-tone: var(--natural1);
+}
+
+.tg-event--published {
+  --event-tone: var(--primary);
+}
+
+.tg-event--failed {
+  --event-tone: var(--natural2);
+
+  border-style: dashed;
+  border-top-style: solid;
+}
+
+@media (max-width: 720px) {
+  .tg {
+    border-radius: var(--radius-md);
+  }
+}

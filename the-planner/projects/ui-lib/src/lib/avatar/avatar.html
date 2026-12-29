@@ -1,0 +1,9 @@
+<span [class]="classes()">
+  @if (imageVisible()) {
+    <img [src]="src()" [alt]="label()" (error)="onImageError()" />
+  } @else if (label(); as label) {
+    <span class="avatar__initials" role="img" [attr.aria-label]="label">{{ initials() }}</span>
+  } @else {
+    <span class="avatar__initials" aria-hidden="true">{{ initials() }}</span>
+  }
+</span>

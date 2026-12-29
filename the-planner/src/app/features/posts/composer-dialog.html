@@ -1,0 +1,239 @@
+<lib-dialog
+  [(open)]="open"
+  [heading]="title()"
+  closeLabel="Close composer"
+  i18n-closeLabel="@@composer.close"
+  size="lg"
+>
+  <form class="composer" [formGroup]="form" (ngSubmit)="save(false)">
+    @if (error()) {
+      <lib-alert tone="error" title="Check the post" i18n-title="@@composer.checkPost">{{
+        error()
+      }}</lib-alert>
+    }
+
+    @if (!hasAccounts()) {
+      <lib-alert
+        tone="warning"
+        title="No social accounts linked"
+        i18n-title="@@composer.noAccountsTitle"
+      >
+        <ng-container i18n="@@composer.noAccountsBody"
+          >This workspace has no Instagram or TikTok accounts yet.</ng-container
+        >
+        <a routerLink="/settings" (click)="open.set(false)" i18n="@@composer.linkSettings"
+          >Link one in Settings →</a
+        >
+      </lib-alert>
+    }
+
+    <div class="composer__grid">
+      <section class="composer__media" aria-labelledby="composer-media-title">
+        <div class="composer__section-head">
+          <h3 id="composer-media-title" i18n="@@composer.media">Media</h3>
+          <lib-badge tone="surface" size="sm">01</lib-badge>
+        </div>
+
+        @if (media(); as asset) {
+          <div class="composer__preview">
+            @if (asset.mimeType.startsWith('video/')) {
+              <video [src]="asset.url" controls playsinline></video>
+            } @else {
+              <img [src]="asset.url" [alt]="mediaAlt(asset.altText)" />
+            }
+            <div class="composer__preview-actions">
+              <label class="composer__file-button">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                <ng-container i18n="@@composer.replace">Replace</ng-container>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"
+                  (change)="onFile($event)"
+                  [disabled]="uploading()"
+                />
+              </label>
+              <button type="button" class="composer__remove" (click)="removeMedia()">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <ng-container i18n="@@common.remove">Remove</ng-container>
+              </button>
+            </div>
+          </div>
+        } @else {
+          <label class="composer__dropzone" [class.composer__dropzone--busy]="uploading()">
+            @if (uploading()) {
+              <lib-spinner
+                size="sm"
+                label="Uploading media"
+                i18n-label="@@composer.uploadingLabel"
+              ></lib-spinner>
+              <span i18n="@@composer.uploading">Uploading…</span>
+            } @else {
+              <i class="bi bi-cloud-arrow-up composer__dropzone-mark" aria-hidden="true"></i>
+              <span class="composer__dropzone-title" i18n="@@composer.chooseMedia"
+                >Choose an image or video</span
+              >
+              <span class="composer__dropzone-hint" i18n="@@composer.mediaHint"
+                >JPG, PNG, WebP, GIF, MP4 · up to 15 MB</span
+              >
+            }
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"
+              (change)="onFile($event)"
+              [disabled]="uploading()"
+            />
+          </label>
+        }
+
+        <lib-field
+          label="Alt text"
+          i18n-label="@@composer.altText"
+          optionalText="(optional)"
+          i18n-optionalText="@@common.optional"
+          hint="Describe the image for screen readers."
+          i18n-hint="@@composer.altTextHint"
+        >
+          <input
+            libFieldControl
+            formControlName="altText"
+            placeholder="A poster for the winter open studio"
+            i18n-placeholder="@@composer.altTextPlaceholder"
+          />
+        </lib-field>
+      </section>
+
+      <section class="composer__copy" aria-labelledby="composer-copy-title">
+        <div class="composer__section-head">
+          <h3 id="composer-copy-title" i18n="@@composer.copy">Copy</h3>
+          <lib-badge tone="surface" size="sm">02</lib-badge>
+        </div>
+
+        <lib-field
+          label="Caption"
+          i18n-label="@@composer.caption"
+          optionalText="(optional)"
+          i18n-optionalText="@@common.optional"
+          hint="Up to 2,200 characters. Keep the first line useful."
+          i18n-hint="@@composer.captionHint"
+        >
+          <textarea
+            libFieldControl
+            formControlName="caption"
+            rows="5"
+            maxlength="2200"
+            placeholder="The winter open studio is this Saturday. Bring a friend, take a print, stay for coffee."
+            i18n-placeholder="@@composer.captionPlaceholder"
+          ></textarea>
+        </lib-field>
+
+        <lib-field
+          label="Hashtags"
+          i18n-label="@@composer.hashtags"
+          optionalText="(optional)"
+          i18n-optionalText="@@common.optional"
+          hint="Separate with spaces or commas. Leave the # off."
+          i18n-hint="@@composer.hashtagsHint"
+        >
+          <input
+            libFieldControl
+            formControlName="hashtags"
+            placeholder="openstudio winterlight printmaking"
+            i18n-placeholder="@@composer.hashtagsPlaceholder"
+          />
+        </lib-field>
+
+        <lib-field
+          label="Schedule"
+          i18n-label="@@composer.schedule"
+          optionalText="(optional)"
+          i18n-optionalText="@@common.optional"
+          hint="Leave this date if you want it in the queue."
+          i18n-hint="@@composer.scheduleHint"
+        >
+          <input libFieldControl type="datetime-local" formControlName="scheduledAt" />
+        </lib-field>
+
+        <div class="composer__accounts">
+          <div class="composer__section-head">
+            <h3 i18n="@@composer.publishTo">Publish to</h3>
+            <lib-badge tone="surface" size="sm">03</lib-badge>
+          </div>
+          @if (hasAccounts()) {
+            <div class="composer__account-list">
+              @for (account of accounts(); track account.id) {
+                <button
+                  type="button"
+                  class="account-toggle"
+                  [class.account-toggle--selected]="isSelected(account.id)"
+                  [attr.aria-pressed]="isSelected(account.id)"
+                  (click)="toggleAccount(account.id)"
+                >
+                  <span
+                    class="account-toggle__platform"
+                    [class]="
+                      'account-toggle__platform account-toggle__platform--' + account.platform
+                    "
+                  >
+                    <i
+                      class="bi"
+                      [class.bi-instagram]="account.platform === 'instagram'"
+                      [class.bi-tiktok]="account.platform === 'tiktok'"
+                      aria-hidden="true"
+                    ></i>
+                    <span class="visually-hidden">{{ platformLabels[account.platform] }}</span>
+                  </span>
+                  <span class="account-toggle__text">
+                    <strong>{{ account.displayName }}</strong>
+                    <span>&#64;{{ account.handle }}</span>
+                  </span>
+                  <span class="account-toggle__check" aria-hidden="true">
+                    <i
+                      class="bi"
+                      [class.bi-check-square]="isSelected(account.id)"
+                      [class.bi-square]="!isSelected(account.id)"
+                    ></i>
+                  </span>
+                </button>
+              }
+            </div>
+            <p class="composer__hint" i18n="@@composer.selectedHint">
+              {{ selectedAccounts().length }} selected · {{ platformLabels['instagram'] }} and
+              {{ platformLabels['tiktok'] }} publish through their APIs.
+            </p>
+          } @else {
+            <p class="composer__hint" i18n="@@composer.noAccountsAvailable">
+              No accounts available for this workspace.
+            </p>
+          }
+        </div>
+      </section>
+    </div>
+  </form>
+
+  <button libButton libDialogActions variant="ghost" (click)="open.set(false)">
+    <ng-container i18n="@@common.cancel">Cancel</ng-container>
+  </button>
+  <button
+    libButton
+    libDialogActions
+    variant="ghost"
+    [loading]="submitting()"
+    [disabled]="submitting() || uploading()"
+    (click)="save(false)"
+  >
+    <i class="bi bi-floppy" aria-hidden="true"></i>
+    {{ saveDraftLabel() }}
+  </button>
+  @if (canSubmit()) {
+    <button
+      libButton
+      libDialogActions
+      [loading]="submitting()"
+      [disabled]="submitting() || uploading()"
+      (click)="save(true)"
+    >
+      <i class="bi bi-send" aria-hidden="true"></i>
+      {{ submitLabel() }}
+    </button>
+  }
+</lib-dialog>
