@@ -1,0 +1,11 @@
+# Local environment
+.env
+.env.local
+
+# Local tooling
+.opencode/
+.playwright-cli/
+
+# OS / editors
+.DS_Store
+Thumbs.db
