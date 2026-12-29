@@ -11,6 +11,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { firstValueFrom } from 'rxjs';
 import { Alert, Avatar, Badge, Button, Dialog, Field, FieldControl, Select, Spinner } from 'ui-lib';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import {
   groupDescriptionLabel,
   groupDisplayName as translateGroupDisplayName,
@@ -20,6 +21,8 @@ import type { MemberView, Permission, PermissionGroup, WorkspaceManager } from '
 import { PERMISSION_GROUPS, PERMISSION_OPTIONS, permissionLabel } from '../../core/permissions';
 import { ToastService } from '../../core/toast.service';
 import { WorkspaceStore } from '../../core/workspace.store';
+import { TenantPeoplePanel } from './tenant-people-panel';
+import { isTenantPeopleMode } from './tenant-people-access';
 
 @Component({
   selector: 'app-people-page',
@@ -34,6 +37,7 @@ import { WorkspaceStore } from '../../core/workspace.store';
     FieldControl,
     Select,
     Spinner,
+    TenantPeoplePanel,
   ],
   templateUrl: './people-page.html',
   styleUrl: './people-page.scss',
@@ -41,6 +45,7 @@ import { WorkspaceStore } from '../../core/workspace.store';
 })
 export class PeoplePage {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
   protected readonly store = inject(WorkspaceStore);
   private readonly toasts = inject(ToastService);
 
@@ -67,6 +72,7 @@ export class PeoplePage {
 
   protected readonly canManageMembers = computed(() => this.store.has('members:manage'));
   protected readonly canManageRoles = computed(() => this.store.has('roles:manage'));
+  protected readonly tenantMode = computed(() => isTenantPeopleMode(this.auth.user()));
   protected readonly permissionGroups = PERMISSION_GROUPS;
 
   protected readonly addForm = new FormGroup({
@@ -88,6 +94,7 @@ export class PeoplePage {
   constructor() {
     effect(() => {
       const id = this.store.currentId();
+      this.tenantMode();
       if (id) {
         void this.load(id);
       }
@@ -102,8 +109,12 @@ export class PeoplePage {
     this.error.set('');
     try {
       const [members, managers, groups] = await Promise.all([
-        firstValueFrom(this.api.listMembers(workspaceId)),
-        firstValueFrom(this.api.listManagers(workspaceId)),
+        this.tenantMode()
+          ? Promise.resolve<MemberView[]>([])
+          : firstValueFrom(this.api.listMembers(workspaceId)),
+        this.tenantMode()
+          ? Promise.resolve<WorkspaceManager[]>([])
+          : firstValueFrom(this.api.listManagers(workspaceId)),
         firstValueFrom(this.api.listGroups(workspaceId)),
       ]);
       this.members.set(members);

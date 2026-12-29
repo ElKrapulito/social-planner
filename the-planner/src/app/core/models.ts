@@ -1,4 +1,4 @@
-export type GlobalRole = 'superadmin' | 'user';
+export type GlobalRole = 'superadmin' | 'manager' | 'worker' | (string & {});
 
 export const PERMISSIONS = [
   'posts:view',
@@ -24,10 +24,90 @@ export interface User {
   email: string;
   displayName: string;
   globalRole: GlobalRole;
+  roleId: string | null;
+  tenantId: string | null;
   active: boolean;
   avatarUrl: string | null;
+  permissions: string[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface TenantDirectoryTenant {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface TenantDirectoryRole {
+  id: string;
+  name: string;
+  key: string;
+  tenantId: string | null;
+}
+
+export interface TenantDirectoryGroup {
+  id: string;
+  name: string;
+  system: boolean;
+  permissions: string[];
+}
+
+export interface TenantDirectoryWorkspace {
+  id: string;
+  name: string;
+  slug: string;
+  ownerId: string;
+  groups: TenantDirectoryGroup[];
+}
+
+export interface TenantDirectoryMembership {
+  workspaceId: string;
+  groupId: string;
+  groupName: string | null;
+}
+
+export interface TenantDirectoryUser {
+  id: string;
+  email: string;
+  displayName: string;
+  globalRole: string;
+  roleId: string | null;
+  tenantId: string | null;
+  active: boolean;
+  avatarUrl: string | null;
+  roleName: string;
+  workspaceMemberships: TenantDirectoryMembership[];
+}
+
+export interface TenantPeopleDirectory {
+  tenant: TenantDirectoryTenant;
+  roles: TenantDirectoryRole[];
+  workspaces: TenantDirectoryWorkspace[];
+  users: TenantDirectoryUser[];
+}
+
+export interface CreateTenantUserInput {
+  email: string;
+  displayName: string;
+  password: string;
+  roleId?: string;
+}
+
+export interface UpdateTenantUserInput {
+  displayName?: string;
+  password?: string;
+  roleId?: string;
+  active?: boolean;
+}
+
+export interface TenantWorkspaceAssignment {
+  workspaceId: string;
+  groupId: string;
+}
+
+export interface SetTenantUserWorkspacesInput {
+  workspaceAssignments: TenantWorkspaceAssignment[];
 }
 
 export interface Membership {

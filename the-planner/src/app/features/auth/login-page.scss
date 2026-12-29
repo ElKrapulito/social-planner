@@ -194,6 +194,10 @@
   background: var(--highlight);
 }
 
+.login__demo-btn--wide {
+  grid-column: 1 / -1;
+}
+
 .login__demo-note {
   font-size: 0.72rem;
   color: var(--muted-ink);

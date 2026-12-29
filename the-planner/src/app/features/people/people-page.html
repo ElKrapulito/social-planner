@@ -1,11 +1,25 @@
 <header class="people-head">
   <div>
-    <p class="people-head__kicker" i18n="@@people.kicker">Workspace / access</p>
+    @if (tenantMode()) {
+      <p class="people-head__kicker">
+        <i class="bi bi-buildings" aria-hidden="true"></i>
+        <ng-container i18n="@@people.tenantKicker">Tenant / people</ng-container>
+      </p>
+    } @else {
+      <p class="people-head__kicker" i18n="@@people.kicker">Workspace / access</p>
+    }
     <h1 i18n="@@people.title">People &amp; permissions</h1>
-    <p class="people-head__lead" i18n="@@people.lead">
-      Assign each teammate a permission group. Groups are reusable bundles, so access stays flexible
-      as the team grows.
-    </p>
+    @if (tenantMode()) {
+      <p class="people-head__lead" i18n="@@people.tenantLead">
+        Create accounts, assign roles and give people access to the workspaces they need. Permission
+        groups stay scoped to the current workspace.
+      </p>
+    } @else {
+      <p class="people-head__lead" i18n="@@people.lead">
+        Assign each teammate a permission group. Groups are reusable bundles, so access stays
+        flexible as the team grows.
+      </p>
+    }
   </div>
   @if (canManageRoles()) {
     <button libButton (click)="openCreateGroup()">
@@ -21,182 +35,199 @@
   }}</lib-alert>
 }
 
+@if (tenantMode()) {
+  <app-tenant-people-panel />
+}
+
 @if (loading()) {
   <div class="people-loading">
     <lib-spinner label="Loading members" i18n-label="@@people.loading"></lib-spinner>
-    <span i18n="@@people.loadingText">Reading the workspace roster…</span>
+    @if (tenantMode()) {
+      <span i18n="@@people.tenantLoadingText">Reading the current workspace groups…</span>
+    } @else {
+      <span i18n="@@people.loadingText">Reading the workspace roster…</span>
+    }
   </div>
 } @else {
-  <section class="panel managers-panel" aria-labelledby="managers-title">
-    <div class="panel__head">
-      <div>
-        <p class="people-head__kicker">
-          <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
-          <ng-container i18n="@@people.managersKicker">Access holders</ng-container>
-        </p>
-        <h2 id="managers-title" i18n="@@people.workspaceManagers">Workspace managers</h2>
-      </div>
-      <lib-badge tone="highlight" size="sm">{{ managers().length }}</lib-badge>
-    </div>
-
-    <p class="managers-panel__lead" i18n="@@people.managersHint">
-      Owners, explicitly assigned managers and tenant managers get full access without always being
-      workspace members. The roster below only lists memberships.
-    </p>
-
-    @if (managers().length === 0) {
-      <p class="panel__note" i18n="@@people.managersEmpty">
-        No full-access holders are recorded for this workspace.
-      </p>
-    } @else {
-      <ul class="manager-list" role="list">
-        @for (manager of managers(); track manager.user.id) {
-          <li class="manager-row">
-            <lib-avatar [name]="manager.user.displayName" tone="highlight"></lib-avatar>
-            <div class="manager-row__identity">
-              <span class="manager-row__name">{{ manager.user.displayName }}</span>
-              <span class="manager-row__email">{{ manager.user.email }}</span>
-            </div>
-            <div class="manager-row__sources">
-              @if (manager.isOwner) {
-                <lib-badge tone="highlight" size="sm" i18n="@@people.owner">owner</lib-badge>
-              }
-              @if (manager.source === 'assigned') {
-                <lib-badge tone="accent" size="sm" i18n="@@people.managerAssigned"
-                  >assigned</lib-badge
-                >
-              }
-              @if (manager.isTenantManager) {
-                <lib-badge tone="surface" size="sm" i18n="@@people.managerTenant"
-                  >tenant manager</lib-badge
-                >
-              }
-            </div>
-          </li>
-        }
-      </ul>
-    }
-  </section>
-
-  <div class="people-grid">
-    <section class="panel" aria-labelledby="members-title">
+  @if (!tenantMode()) {
+    <section class="panel managers-panel" aria-labelledby="managers-title">
       <div class="panel__head">
         <div>
           <p class="people-head__kicker">
-            <i class="bi bi-people" aria-hidden="true"></i>
-            <ng-container i18n="@@people.roster">Roster</ng-container>
+            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+            <ng-container i18n="@@people.managersKicker">Access holders</ng-container>
           </p>
-          <h2 id="members-title" i18n="@@people.membersCount">{{ members().length }} members</h2>
+          <h2 id="managers-title" i18n="@@people.workspaceManagers">Workspace managers</h2>
         </div>
-        <lib-badge tone="accent" size="sm" i18n="@@people.groupsCount"
-          >{{ groups().length }} groups</lib-badge
-        >
+        <lib-badge tone="highlight" size="sm">{{ managers().length }}</lib-badge>
       </div>
 
-      <ul class="member-list" role="list">
-        @for (member of members(); track member.user.id) {
-          <li class="member-row">
-            <lib-avatar [name]="member.user.displayName" tone="highlight"></lib-avatar>
-            <div class="member-row__identity">
-              <span class="member-row__name">
-                {{ member.user.displayName }}
-                @if (member.isOwner) {
+      <p class="managers-panel__lead" i18n="@@people.managersHint">
+        Owners, explicitly assigned managers and tenant managers get full access without always
+        being workspace members. The roster below only lists memberships.
+      </p>
+
+      @if (managers().length === 0) {
+        <p class="panel__note" i18n="@@people.managersEmpty">
+          No full-access holders are recorded for this workspace.
+        </p>
+      } @else {
+        <ul class="manager-list" role="list">
+          @for (manager of managers(); track manager.user.id) {
+            <li class="manager-row">
+              <lib-avatar [name]="manager.user.displayName" tone="highlight"></lib-avatar>
+              <div class="manager-row__identity">
+                <span class="manager-row__name">{{ manager.user.displayName }}</span>
+                <span class="manager-row__email">{{ manager.user.email }}</span>
+              </div>
+              <div class="manager-row__sources">
+                @if (manager.isOwner) {
                   <lib-badge tone="highlight" size="sm" i18n="@@people.owner">owner</lib-badge>
                 }
-              </span>
-              <span class="member-row__email">{{ member.user.email }}</span>
-              <span class="member-row__grants">
-                <lib-badge tone="accent" size="sm">{{ effectiveLabel(member) }}</lib-badge>
-                @if (member.roleGrantedPermissions.length > 0) {
-                  <lib-badge tone="highlight" size="sm">{{ roleGrantLabel(member) }}</lib-badge>
+                @if (manager.source === 'assigned') {
+                  <lib-badge tone="accent" size="sm" i18n="@@people.managerAssigned"
+                    >assigned</lib-badge
+                  >
                 }
-              </span>
-            </div>
-
-            <div class="member-row__access">
-              @if (canManageMembers() && !member.isOwner) {
-                <lib-select
-                  class="member-row__select"
-                  size="sm"
-                  [options]="groupOptions()"
-                  [value]="member.groupId"
-                  [disabled]="busyMember() === member.user.id"
-                  [ariaLabel]="permissionGroupLabel(member.user.displayName)"
-                  (valueChange)="changeMemberGroup(member, $event)"
-                />
-              } @else {
-                <lib-badge tone="surface" size="sm">{{
-                  groupNameLabel(member.groupName)
-                }}</lib-badge>
-              }
-              <button
-                libButton
-                size="sm"
-                variant="ghost"
-                type="button"
-                [attr.aria-label]="accessActionLabel(member.user.displayName)"
-                (click)="openAccess(member)"
-              >
-                <i class="bi bi-shield-check" aria-hidden="true"></i>
-                <ng-container i18n="@@people.access">Access</ng-container>
-              </button>
-            </div>
-
-            @if (canManageMembers() && !member.isOwner) {
-              <button
-                type="button"
-                class="member-row__remove"
-                [disabled]="busyMember() === member.user.id"
-                (click)="removeMember(member)"
-              >
-                <i class="bi bi-person-dash" aria-hidden="true"></i>
-                <ng-container i18n="@@people.remove">Remove</ng-container>
-              </button>
-            }
-          </li>
-        }
-      </ul>
-
-      @if (canManageMembers()) {
-        <div class="add-member">
-          <h3 class="add-member__title" i18n="@@people.addExisting">Add an existing user</h3>
-          <p class="add-member__hint" i18n="@@people.addHint">
-            Users are created from the admin dashboard. Add them here with the email on their
-            account.
-          </p>
-          <form class="add-member__form" [formGroup]="addForm" (ngSubmit)="addMember()">
-            <lib-field label="Email" i18n-label="@@common.email" required [error]="addEmailError()">
-              <input
-                libFieldControl
-                type="email"
-                formControlName="email"
-                placeholder="person@studio.com"
-                i18n-placeholder="@@people.emailPlaceholder"
-              />
-            </lib-field>
-            <lib-field label="Permission group" i18n-label="@@people.permissionGroup" required>
-              <lib-select
-                formControlName="groupId"
-                [options]="groupOptions()"
-                placeholder="Choose a group"
-                i18n-placeholder="@@people.chooseGroup"
-              />
-            </lib-field>
-            <button libButton type="submit" [loading]="adding()" [disabled]="adding()">
-              <i class="bi bi-person-plus" aria-hidden="true"></i>
-              <ng-container i18n="@@people.addMember">Add member</ng-container>
-            </button>
-          </form>
-          @if (addError()) {
-            <p class="add-member__error" role="alert">{{ addError() }}</p>
+                @if (manager.isTenantManager) {
+                  <lib-badge tone="surface" size="sm" i18n="@@people.managerTenant"
+                    >tenant manager</lib-badge
+                  >
+                }
+              </div>
+            </li>
           }
-        </div>
-      } @else {
-        <p class="panel__note" i18n="@@people.cannotManage">
-          Your group cannot add or remove members.
-        </p>
+        </ul>
       }
     </section>
+  }
+
+  <div class="people-grid" [class.people-grid--single]="tenantMode()">
+    @if (!tenantMode()) {
+      <section class="panel" aria-labelledby="members-title">
+        <div class="panel__head">
+          <div>
+            <p class="people-head__kicker">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <ng-container i18n="@@people.roster">Roster</ng-container>
+            </p>
+            <h2 id="members-title" i18n="@@people.membersCount">{{ members().length }} members</h2>
+          </div>
+          <lib-badge tone="accent" size="sm" i18n="@@people.groupsCount"
+            >{{ groups().length }} groups</lib-badge
+          >
+        </div>
+
+        <ul class="member-list" role="list">
+          @for (member of members(); track member.user.id) {
+            <li class="member-row">
+              <lib-avatar [name]="member.user.displayName" tone="highlight"></lib-avatar>
+              <div class="member-row__identity">
+                <span class="member-row__name">
+                  {{ member.user.displayName }}
+                  @if (member.isOwner) {
+                    <lib-badge tone="highlight" size="sm" i18n="@@people.owner">owner</lib-badge>
+                  }
+                </span>
+                <span class="member-row__email">{{ member.user.email }}</span>
+                <span class="member-row__grants">
+                  <lib-badge tone="accent" size="sm">{{ effectiveLabel(member) }}</lib-badge>
+                  @if (member.roleGrantedPermissions.length > 0) {
+                    <lib-badge tone="highlight" size="sm">{{ roleGrantLabel(member) }}</lib-badge>
+                  }
+                </span>
+              </div>
+
+              <div class="member-row__access">
+                @if (canManageMembers() && !member.isOwner) {
+                  <lib-select
+                    class="member-row__select"
+                    size="sm"
+                    [options]="groupOptions()"
+                    [value]="member.groupId"
+                    [disabled]="busyMember() === member.user.id"
+                    [ariaLabel]="permissionGroupLabel(member.user.displayName)"
+                    (valueChange)="changeMemberGroup(member, $event)"
+                  />
+                } @else {
+                  <lib-badge tone="surface" size="sm">{{
+                    groupNameLabel(member.groupName)
+                  }}</lib-badge>
+                }
+                <button
+                  libButton
+                  size="sm"
+                  variant="ghost"
+                  type="button"
+                  [attr.aria-label]="accessActionLabel(member.user.displayName)"
+                  (click)="openAccess(member)"
+                >
+                  <i class="bi bi-shield-check" aria-hidden="true"></i>
+                  <ng-container i18n="@@people.access">Access</ng-container>
+                </button>
+              </div>
+
+              @if (canManageMembers() && !member.isOwner) {
+                <button
+                  type="button"
+                  class="member-row__remove"
+                  [disabled]="busyMember() === member.user.id"
+                  (click)="removeMember(member)"
+                >
+                  <i class="bi bi-person-dash" aria-hidden="true"></i>
+                  <ng-container i18n="@@people.remove">Remove</ng-container>
+                </button>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (canManageMembers()) {
+          <div class="add-member">
+            <h3 class="add-member__title" i18n="@@people.addExisting">Add an existing user</h3>
+            <p class="add-member__hint" i18n="@@people.addHint">
+              Users are created from the admin dashboard. Add them here with the email on their
+              account.
+            </p>
+            <form class="add-member__form" [formGroup]="addForm" (ngSubmit)="addMember()">
+              <lib-field
+                label="Email"
+                i18n-label="@@common.email"
+                required
+                [error]="addEmailError()"
+              >
+                <input
+                  libFieldControl
+                  type="email"
+                  formControlName="email"
+                  placeholder="person@studio.com"
+                  i18n-placeholder="@@people.emailPlaceholder"
+                />
+              </lib-field>
+              <lib-field label="Permission group" i18n-label="@@people.permissionGroup" required>
+                <lib-select
+                  formControlName="groupId"
+                  [options]="groupOptions()"
+                  placeholder="Choose a group"
+                  i18n-placeholder="@@people.chooseGroup"
+                />
+              </lib-field>
+              <button libButton type="submit" [loading]="adding()" [disabled]="adding()">
+                <i class="bi bi-person-plus" aria-hidden="true"></i>
+                <ng-container i18n="@@people.addMember">Add member</ng-container>
+              </button>
+            </form>
+            @if (addError()) {
+              <p class="add-member__error" role="alert">{{ addError() }}</p>
+            }
+          </div>
+        } @else {
+          <p class="panel__note" i18n="@@people.cannotManage">
+            Your group cannot add or remove members.
+          </p>
+        }
+      </section>
+    }
 
     <section class="panel" aria-labelledby="groups-title">
       <div class="panel__head">

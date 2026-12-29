@@ -13,8 +13,13 @@ export class AuthService {
 
   readonly token = signal<string | null>(localStorage.getItem(TOKEN_KEY));
   readonly user = signal<User | null>(null);
+  readonly permissions = computed<string[]>(() => this.user()?.permissions ?? []);
   readonly isAuthenticated = computed(() => Boolean(this.token()));
   readonly isSuperadmin = computed(() => this.user()?.globalRole === 'superadmin');
+
+  can(permission: string): boolean {
+    return this.isSuperadmin() || this.permissions().includes(permission);
+  }
 
   async restore(): Promise<void> {
     const token = this.token();

@@ -56,6 +56,10 @@
   align-items: start;
 }
 
+.people-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .managers-panel {
   margin-top: var(--space-4);
   border-left: 10px solid var(--secondary);

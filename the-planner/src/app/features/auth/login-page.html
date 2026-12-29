@@ -110,6 +110,14 @@
             <div class="login__demo-row">
               <button
                 type="button"
+                class="login__demo-btn login__demo-btn--wide"
+                (click)="demoManagerLogin()"
+              >
+                <span i18n="@@login.tenantManager">Tenant manager</span>
+                <strong>manager&#64;theplanner.dev</strong>
+              </button>
+              <button
+                type="button"
                 class="login__demo-btn"
                 (click)="demoLogin('maya@theplanner.dev', 'Planner123!')"
               >
@@ -125,7 +133,9 @@
                 <strong>admin&#64;theplanner.dev</strong>
               </button>
             </div>
-            <p class="login__demo-note">Maya: Planner123! · Admin: Admin123!</p>
+            <p class="login__demo-note">
+              Manager: Manager123! · Maya: Planner123! · Admin: Admin123!
+            </p>
           </div>
         </div>
       </lib-card>

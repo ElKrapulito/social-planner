@@ -64,6 +64,27 @@ export class LoginPage {
     void this.submit();
   }
 
+  /**
+   * Opens the tenant People demo. The current seed has a dedicated manager
+   * account; older databases still use Maya as the Northlight manager, so that
+   * account is the fallback when the manager credentials are not present.
+   */
+  protected async demoManagerLogin(): Promise<void> {
+    this.form.setValue({
+      email: 'manager@theplanner.dev',
+      password: 'Manager123!',
+    });
+    await this.submit();
+
+    if (/incorrect/i.test(this.error())) {
+      this.form.setValue({
+        email: 'maya@theplanner.dev',
+        password: 'Planner123!',
+      });
+      await this.submit();
+    }
+  }
+
   protected async submit(): Promise<void> {
     this.showErrors.set(true);
     this.error.set('');

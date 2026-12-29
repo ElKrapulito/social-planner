@@ -62,8 +62,8 @@ export class WorkspaceStore {
       const stored = this.currentId();
       const exists = workspaces.some((entry) => entry.workspace.id === stored);
       const preferred =
-        workspaces.find((entry) => entry.isManager)?.workspace.id ??
         workspaces.find((entry) => entry.group?.name === 'Managers')?.workspace.id ??
+        workspaces.find((entry) => entry.isManager)?.workspace.id ??
         workspaces[0]?.workspace.id ??
         null;
       const id = exists ? stored : preferred;

@@ -4,16 +4,20 @@ import type { Observable } from 'rxjs';
 import type {
   AuthResult,
   CreatePostPayload,
+  CreateTenantUserInput,
   MemberView,
   MetricsOverview,
   PermissionGroup,
   Post,
   PostSection,
   PostStatus,
+  SetTenantUserWorkspacesInput,
   SocialAccount,
   SocialPlatform,
   StoredMedia,
+  TenantPeopleDirectory,
   UpdatePostPayload,
+  UpdateTenantUserInput,
   User,
   Workspace,
   WorkspaceContext,
@@ -32,6 +36,22 @@ export class ApiService {
 
   me(): Observable<{ user: User }> {
     return this.http.get<{ user: User }>(`${API}/auth/me`);
+  }
+
+  getTenantPeople(): Observable<TenantPeopleDirectory> {
+    return this.http.get<TenantPeopleDirectory>(`${API}/tenant/people`);
+  }
+
+  createTenantUser(input: CreateTenantUserInput): Observable<User> {
+    return this.http.post<User>(`${API}/tenant/users`, input);
+  }
+
+  updateTenantUser(id: string, input: UpdateTenantUserInput): Observable<User> {
+    return this.http.patch<User>(`${API}/tenant/users/${id}`, input);
+  }
+
+  setTenantUserWorkspaces(id: string, input: SetTenantUserWorkspacesInput): Observable<User> {
+    return this.http.put<User>(`${API}/tenant/users/${id}/workspaces`, input);
   }
 
   listWorkspaces(): Observable<WorkspaceContext[]> {
@@ -61,7 +81,10 @@ export class ApiService {
     return this.http.get<WorkspaceManager[]>(`${API}/workspaces/${workspaceId}/managers`);
   }
 
-  addMember(workspaceId: string, input: { email: string; groupId: string }): Observable<MemberView> {
+  addMember(
+    workspaceId: string,
+    input: { email: string; groupId: string },
+  ): Observable<MemberView> {
     return this.http.post<MemberView>(`${API}/workspaces/${workspaceId}/members`, input);
   }
 
@@ -113,16 +136,11 @@ export class ApiService {
       accessToken?: string;
     },
   ): Observable<SocialAccount> {
-    return this.http.post<SocialAccount>(
-      `${API}/workspaces/${workspaceId}/social-accounts`,
-      input,
-    );
+    return this.http.post<SocialAccount>(`${API}/workspaces/${workspaceId}/social-accounts`, input);
   }
 
   disconnectAccount(workspaceId: string, accountId: string): Observable<unknown> {
-    return this.http.delete(
-      `${API}/workspaces/${workspaceId}/social-accounts/${accountId}`,
-    );
+    return this.http.delete(`${API}/workspaces/${workspaceId}/social-accounts/${accountId}`);
   }
 
   listPosts(
@@ -182,17 +200,10 @@ export class ApiService {
     postId: string,
     input: { section: PostSection; message: string },
   ): Observable<Post> {
-    return this.http.post<Post>(
-      `${API}/workspaces/${workspaceId}/posts/${postId}/feedback`,
-      input,
-    );
+    return this.http.post<Post>(`${API}/workspaces/${workspaceId}/posts/${postId}/feedback`, input);
   }
 
-  resolveFeedback(
-    workspaceId: string,
-    postId: string,
-    feedbackId: string,
-  ): Observable<Post> {
+  resolveFeedback(workspaceId: string, postId: string, feedbackId: string): Observable<Post> {
     return this.http.post<Post>(
       `${API}/workspaces/${workspaceId}/posts/${postId}/feedback/${feedbackId}/resolve`,
       {},
@@ -200,17 +211,12 @@ export class ApiService {
   }
 
   metricsOverview(workspaceId: string): Observable<MetricsOverview> {
-    return this.http.get<MetricsOverview>(
-      `${API}/workspaces/${workspaceId}/metrics/overview`,
-    );
+    return this.http.get<MetricsOverview>(`${API}/workspaces/${workspaceId}/metrics/overview`);
   }
 
   uploadMedia(workspaceId: string, file: File): Observable<StoredMedia> {
     const body = new FormData();
     body.append('file', file);
-    return this.http.post<StoredMedia>(
-      `${API}/workspaces/${workspaceId}/media`,
-      body,
-    );
+    return this.http.post<StoredMedia>(`${API}/workspaces/${workspaceId}/media`, body);
   }
 }
