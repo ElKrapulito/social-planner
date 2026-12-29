@@ -107,16 +107,16 @@ test.describe('workspace switching', () => {
 
     await choosePlannerOption(page, workspaceSelect, 'Northlight Studio');
     await expect(workspaceSelect).toContainText('Northlight Studio');
-    if (meta.mayaGroups.northlight) {
+    if (meta.mayaRoles.northlight) {
       await expect(page.locator('.sidebar__workspace-meta')).toContainText(
-        meta.mayaGroups.northlight,
+        meta.mayaRoles.northlight,
       );
     }
 
     await choosePlannerOption(page, workspaceSelect, 'Andes Coffee');
     await expect(workspaceSelect).toContainText('Andes Coffee');
-    if (meta.mayaGroups.andes) {
-      await expect(page.locator('.sidebar__workspace-meta')).toContainText(meta.mayaGroups.andes);
+    if (meta.mayaRoles.andes) {
+      await expect(page.locator('.sidebar__workspace-meta')).toContainText(meta.mayaRoles.andes);
     }
   });
 

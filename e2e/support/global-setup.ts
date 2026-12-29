@@ -130,29 +130,42 @@ async function writeState(path: string, state: object): Promise<void> {
 interface WorkspaceEntry {
   workspace: { id: string; name: string };
   group: { name: string } | null;
+  isManager: boolean;
 }
 
 async function mayaWorkspaceMeta(
   api: APIRequestContext,
   token: string,
-): Promise<Pick<SeedMeta, 'mayaGroups' | 'mayaWorkspaceIds'>> {
+): Promise<Pick<SeedMeta, 'mayaGroups' | 'mayaRoles' | 'mayaWorkspaceIds'>> {
   const response = await api.get(`${API_URL}/workspaces`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok()) {
     return {
       mayaGroups: { northlight: null, andes: null },
+      mayaRoles: { northlight: null, andes: null },
       mayaWorkspaceIds: { northlight: null, andes: null },
     };
   }
 
   const workspaces = (await response.json()) as WorkspaceEntry[];
   const find = (name: string) => workspaces.find((entry) => entry.workspace.name === name);
+  const roleOf = (name: string) => {
+    const entry = find(name);
+    if (!entry) {
+      return null;
+    }
+    return entry.isManager ? 'Managers' : (entry.group?.name ?? null);
+  };
 
   return {
     mayaGroups: {
       northlight: find('Northlight Studio')?.group?.name ?? null,
       andes: find('Andes Coffee')?.group?.name ?? null,
+    },
+    mayaRoles: {
+      northlight: roleOf('Northlight Studio'),
+      andes: roleOf('Andes Coffee'),
     },
     mayaWorkspaceIds: {
       northlight: find('Northlight Studio')?.workspace.id ?? null,
@@ -212,6 +225,7 @@ export default async function globalSetup(): Promise<void> {
       },
       tenantName,
       mayaGroups: workspaceMeta.mayaGroups,
+      mayaRoles: workspaceMeta.mayaRoles,
       mayaWorkspaceIds: workspaceMeta.mayaWorkspaceIds,
     };
 

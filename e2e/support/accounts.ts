@@ -48,6 +48,10 @@ export interface SeedMeta {
     northlight: string | null;
     andes: string | null;
   };
+  mayaRoles: {
+    northlight: string | null;
+    andes: string | null;
+  };
   mayaWorkspaceIds: {
     northlight: string | null;
     andes: string | null;

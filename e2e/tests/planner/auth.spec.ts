@@ -25,6 +25,19 @@ test.describe('authentication', () => {
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   });
 
+  test('opens the tenant People demo as a tenant manager', async ({ page }) => {
+    await page.goto('/login');
+
+    await page.getByRole('button', { name: /Tenant manager/i }).click();
+
+    await expect(page).toHaveURL(/\/calendar$/);
+    await page.getByRole('link', { name: 'People' }).click();
+
+    await expect(page).toHaveURL(/\/people$/);
+    await expect(page.locator('.tenant-panel')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New user' })).toBeVisible();
+  });
+
   test('shows an error for invalid credentials', async ({ page }) => {
     await page.goto('/login');
 

@@ -16,6 +16,17 @@ test.describe('board', () => {
     await expect(page.getByRole('combobox', { name: 'Month' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Year' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Status' })).toBeVisible();
+
+    const cardBadges = page.locator('.kanban-card .badge');
+    await expect(cardBadges.first()).toBeVisible();
+    await expect(
+      cardBadges.filter({ hasText: /BORRADOR|REVISIÓN|CAMBIOS|APROBADO|COLA|ENVIANDO|PUBLICADO|FALLIDO/ }),
+    ).toHaveCount(0);
+    await expect(
+      cardBadges
+        .filter({ hasText: /DRAFT|REVIEW|CHANGES|APPROVED|QUEUED|SENDING|PUBLISHED|FAILED/ })
+        .first(),
+    ).toBeVisible();
   });
 
   test('filters the board by status and month', async ({ page }) => {

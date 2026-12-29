@@ -82,12 +82,13 @@ instead of repeating the login form.
 | `admin-superadmin.json` | `admin@theplanner.dev` / `Admin123!` | Admin project default |
 
 The setup detects which demo seed the database uses, because an existing database may predate
-seed v2:
+seed v3:
 
-- **Current seed (v2):** `manager@theplanner.dev` / `Manager123!` is the tenant manager; the API
-  records `seed_state` version 2.
+- **Current seed (v3):** `manager@theplanner.dev` / `Manager123!` is the tenant manager; both demo
+  workspaces and all demo users belong to that tenant and the API records `seed_state` version 3.
 - **Legacy seed (v1, no matching `seed_state` marker):** that account does not exist, so
-  `maya@theplanner.dev` is used as the manager.
+  `maya@theplanner.dev` is used as the manager. The suite normalizes expectations from the API
+  response rather than assuming a fixed role per workspace.
 
 The detected account, the tenant name, and Maya's workspace group names and ids are written to
 `.auth/seed.json` and reused by the tests.
@@ -105,7 +106,8 @@ Auth specs explicitly start without a storage state so the signed-out flows are 
 | `calendar.spec.ts` | Summary cards, month/week/day views, period navigation, platform/status filters, workspace switching, English ↔ Spanish |
 | `post-lifecycle.spec.ts` | Upload media, create draft, submit for approval, approve, publish now; media validation |
 | `pages.spec.ts` | Board filters, approval desk, metrics KPIs and refresh |
-| `people.spec.ts` | Roster, default groups, create + delete a custom permission group |
+| `people.spec.ts` | Tenant directory and default groups; viewer roster, workspace managers and effective access; custom permission groups |
+| `tenant-people.spec.ts` | Tenant user creation, workspace assignment, API sign-in, edit + deactivate, cleanup |
 | `settings.spec.ts` | Workspace profile, linked channels, link + disconnect a social account |
 | `permissions.spec.ts` | Viewer read-only UI, super admin access to every workspace |
 
@@ -128,8 +130,8 @@ The suite runs against the demo database, not an isolated fixture database.
   tests.
 - A post created by `post-lifecycle.spec.ts` is intentionally left published so the full lifecycle
   stays verifiable.
-- A user created by `users.spec.ts` is deactivated but cannot be deleted through the API, so it
-  remains in the registry with an `e2e.*@theplanner.dev` address.
+- A user created by `users.spec.ts` or `tenant-people.spec.ts` is deactivated but cannot be deleted
+  through the API, so it remains in the registry with an `e2e.*@theplanner.dev` address.
 - Assertions avoid hard-coded global counts; they check structure and the specific records created
   by each test.
 
