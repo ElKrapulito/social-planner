@@ -10,12 +10,14 @@ import { AdminQueryService } from './application/admin-query.service.js';
 import { AdminRoleTenantService } from './application/admin-role-tenant.service.js';
 import { AdminUserService } from './application/admin-user.service.js';
 import { AdminWorkspaceService } from './application/admin-workspace.service.js';
+import { TenantPeopleService } from './application/tenant-people.service.js';
 import { AdminRoleAssignmentService } from './application/collaborators/admin-role-assignment.service.js';
 import { AdminUserTenantService } from './application/collaborators/admin-user-tenant.service.js';
 import { AdminWorkspaceAssignmentService } from './application/collaborators/admin-workspace-assignment.service.js';
 import { ADMIN_REGISTRY } from './domain/admin-registry.port.js';
 import { AdminRegistryAdapter } from './infrastructure/persistence/admin-registry.adapter.js';
 import { AdminController } from './adapters/http/admin.controller.js';
+import { TenantPeopleController } from './adapters/http/tenant-people.controller.js';
 import { AdminStatsPresenter } from './adapters/http/presenters/admin-stats.presenter.js';
 import { AdminUserPresenter } from './adapters/http/presenters/admin-user.presenter.js';
 import { AdminWorkspacePresenter } from './adapters/http/presenters/admin-workspace.presenter.js';
@@ -23,6 +25,7 @@ import {
   AdminTenantPresenter,
   RolePresenter,
 } from './adapters/http/presenters/admin-role-tenant.presenter.js';
+import { TenantPeoplePresenter } from './adapters/http/presenters/tenant-people.presenter.js';
 import { RolesController } from './adapters/http/roles.controller.js';
 
 @Module({
@@ -34,12 +37,13 @@ import { RolesController } from './adapters/http/roles.controller.js';
     RolesModule,
     TenantsModule,
   ],
-  controllers: [AdminController, RolesController],
+  controllers: [AdminController, TenantPeopleController, RolesController],
   providers: [
     AdminQueryService,
     AdminUserService,
     AdminWorkspaceService,
     AdminRoleTenantService,
+    TenantPeopleService,
     AdminRoleAssignmentService,
     AdminUserTenantService,
     AdminWorkspaceAssignmentService,
@@ -54,6 +58,7 @@ import { RolesController } from './adapters/http/roles.controller.js';
     AdminStatsPresenter,
     RolePresenter,
     AdminTenantPresenter,
+    TenantPeoplePresenter,
   ],
 })
 export class AdminModule {}

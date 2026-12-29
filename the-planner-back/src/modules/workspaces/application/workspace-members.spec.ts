@@ -141,7 +141,7 @@ function harness(
 }
 
 describe('AddWorkspaceMemberUseCase', () => {
-  it('attaches a tenant-less worker to the manager tenant and adds the membership', async () => {
+  it('attaches a tenant-less worker to the workspace tenant and adds the membership', async () => {
     const h = harness();
 
     const view = await h.addMember.execute(h.actor, h.workspace.id, {
@@ -201,6 +201,45 @@ describe('AddWorkspaceMemberUseCase', () => {
       code: 'conflict',
       message: 'That account is disabled.',
     });
+  });
+
+  it('attaches a tenant-less worker to the workspace tenant, not the actor tenant', async () => {
+    const h = harness();
+    h.workspace.tenantId = 'tenant-2';
+    h.workspace.addManager(h.actor.id);
+    await h.workspaces.save(h.workspace);
+
+    const view = await h.addMember.execute(h.actor, h.workspace.id, {
+      email: 'worker@example.com',
+      groupId: 'group-viewers',
+    });
+
+    expect(view.user.tenantId).toBe('tenant-2');
+    expect(h.users.repository.items.get(h.targetWorker.id)?.tenantId).toBe(
+      'tenant-2',
+    );
+  });
+
+  it('rejects a member from another tenant even when the actor manages the workspace', async () => {
+    const h = harness();
+    h.workspace.tenantId = 'tenant-2';
+    h.workspace.addManager(h.actor.id);
+    await h.workspaces.save(h.workspace);
+    h.targetWorker.tenantId = 'tenant-1';
+    await h.users.repository.save(h.targetWorker);
+
+    await expect(
+      h.addMember.execute(h.actor, h.workspace.id, {
+        email: 'worker@example.com',
+        groupId: 'group-viewers',
+      }),
+    ).rejects.toMatchObject({
+      code: 'forbidden',
+      message: 'That account belongs to another tenant.',
+    });
+
+    const stored = await h.workspaces.findById(h.workspace.id);
+    expect(stored?.membershipFor(h.targetWorker.id)).toBeNull();
   });
 
   it('rejects unknown emails, foreign groups and duplicate members', async () => {

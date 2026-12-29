@@ -9,6 +9,7 @@ import { AdminGuard } from './adapters/http/admin.guard.js';
 import { AuthController } from './adapters/http/auth.controller.js';
 import { AuthPresenter } from './adapters/http/presenters/auth.presenter.js';
 import { JwtAuthGuard } from './adapters/http/jwt-auth.guard.js';
+import { TenantPermissionsGuard } from './adapters/http/tenant-permissions.guard.js';
 
 const jwtSecret =
   process.env.JWT_SECRET ?? 'the-planner-local-development-secret';
@@ -28,11 +29,12 @@ const jwtExpiresIn = (process.env.JWT_EXPIRES_IN ?? '12h') as StringValue;
     AuthPresenter,
     UserPresenter,
     AdminGuard,
+    TenantPermissionsGuard,
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
     },
   ],
-  exports: [AdminGuard],
+  exports: [AdminGuard, TenantPermissionsGuard],
 })
 export class AuthModule {}

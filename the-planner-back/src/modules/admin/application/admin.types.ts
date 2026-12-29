@@ -1,3 +1,4 @@
+import type { Role } from '../../roles/domain/role.js';
 import type { Tenant } from '../../tenants/domain/tenant.js';
 import type { User } from '../../users/domain/user.js';
 import type { PostStatus } from '../../posts/domain/post.types.js';
@@ -62,6 +63,13 @@ export interface AdminUserRow {
   workspaceIds: string[];
   workspaceMemberships: AdminUserMembership[];
   managedWorkspaceIds: string[];
+}
+
+export interface TenantPeopleDirectory {
+  tenant: Tenant;
+  roles: Role[];
+  workspaces: AdminWorkspaceRow[];
+  users: AdminUserRow[];
 }
 
 export interface AdminActivityEntry {

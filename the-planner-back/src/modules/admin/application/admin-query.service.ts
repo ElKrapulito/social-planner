@@ -125,7 +125,6 @@ export class AdminQueryService {
         .flat()
         .map((group) => [group.id, group.name]),
     );
-
     return users
       .filter(
         (user) =>

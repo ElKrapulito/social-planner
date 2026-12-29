@@ -156,9 +156,15 @@ describe('API (e2e)', () => {
       .get('/api/admin/workspaces')
       .set('Authorization', `Bearer ${managerToken}`)
       .expect(200);
-    expect(managerWorkspaces.body).toHaveLength(1);
-    const northlightId = managerWorkspaces.body[0].id as string;
-    expect(managerWorkspaces.body[0].tenantName).toBe('Mara Studio Group');
+    expect(managerWorkspaces.body).toHaveLength(2);
+    expect(
+      managerWorkspaces.body.map((workspace: { name: string }) => workspace.name).sort(),
+    ).toEqual(['Andes Coffee', 'Northlight Studio']);
+    const northlight = managerWorkspaces.body.find(
+      (workspace: { name: string }) => workspace.name === 'Northlight Studio',
+    ) as { id: string; tenantName: string };
+    const northlightId = northlight.id;
+    expect(northlight.tenantName).toBe('Mara Studio Group');
 
     const createdRole = await request(app.getHttpServer())
       .post('/api/admin/roles')
@@ -210,11 +216,15 @@ describe('API (e2e)', () => {
       .set('Authorization', `Bearer ${leadToken}`)
       .expect(200);
     expect(leadUsers.body.map((user: { email: string }) => user.email)).toEqual(
-      expect.arrayContaining(['lead@theplanner.dev', 'maya@theplanner.dev']),
+      expect.arrayContaining([
+        'lead@theplanner.dev',
+        'maya@theplanner.dev',
+        'sofia@theplanner.dev',
+      ]),
     );
     expect(
       leadUsers.body.map((user: { email: string }) => user.email),
-    ).not.toContain('sofia@theplanner.dev');
+    ).not.toContain('admin@theplanner.dev');
 
     const secondWorkspace = await request(app.getHttpServer())
       .post('/api/admin/workspaces')
@@ -230,7 +240,7 @@ describe('API (e2e)', () => {
       .get('/api/admin/workspaces')
       .set('Authorization', `Bearer ${managerToken}`)
       .expect(200);
-    expect(afterCreate.body).toHaveLength(2);
+    expect(afterCreate.body).toHaveLength(3);
 
     const managerRoles = await request(app.getHttpServer())
       .get('/api/admin/roles')
@@ -244,6 +254,134 @@ describe('API (e2e)', () => {
       .set('Authorization', `Bearer ${managerToken}`)
       .send({ permissions: ['platform:access'] })
       .expect(403);
+  });
+
+  it('manages tenant people through the tenant API', async () => {
+    const managerLogin = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: 'manager@theplanner.dev', password: 'Manager123!' })
+      .expect(201);
+    const managerToken = managerLogin.body.accessToken as string;
+
+    const directory = await request(app.getHttpServer())
+      .get('/api/tenant/people')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .expect(200);
+
+    expect(directory.body.tenant).toMatchObject({
+      id: expect.any(String),
+      name: 'Mara Studio Group',
+      slug: expect.any(String),
+    });
+    expect(
+      directory.body.roles.map((role: { key: string }) => role.key),
+    ).toContain('worker');
+    expect(
+      directory.body.roles.map((role: { key: string }) => role.key),
+    ).not.toContain('manager');
+
+    const workspace = directory.body.workspaces.find(
+      (candidate: { name: string }) => candidate.name === 'Northlight Studio',
+    ) as {
+      id: string;
+      groups: Array<{ id: string; name: string }>;
+    };
+    expect(workspace).toBeTruthy();
+    const creators = workspace.groups.find(
+      (group) => group.name === 'Creators',
+    );
+    expect(creators).toBeTruthy();
+
+    expect(
+      directory.body.users.map((user: { email: string }) => user.email),
+    ).toContain('sofia@theplanner.dev');
+    expect(
+      directory.body.users.every(
+        (user: { tenantId: string | null }) =>
+          user.tenantId === directory.body.tenant.id,
+      ),
+    ).toBe(true);
+
+    const created = await request(app.getHttpServer())
+      .post('/api/tenant/users')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({
+        email: 'tenant.worker@theplanner.dev',
+        displayName: 'Tina Tenant Worker',
+        password: 'Worker123!',
+      })
+      .expect(201);
+    expect(created.body).toMatchObject({
+      email: 'tenant.worker@theplanner.dev',
+      displayName: 'Tina Tenant Worker',
+      globalRole: 'worker',
+      tenantId: directory.body.tenant.id,
+    });
+    const createdUserId = created.body.id as string;
+
+    await request(app.getHttpServer())
+      .put(`/api/tenant/users/${createdUserId}/workspaces`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({
+        workspaceAssignments: [
+          { workspaceId: workspace.id, groupId: creators!.id },
+        ],
+      })
+      .expect(200);
+
+    const afterAssignment = await request(app.getHttpServer())
+      .get('/api/tenant/people')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .expect(200);
+    const assigned = afterAssignment.body.users.find(
+      (user: { id: string }) => user.id === createdUserId,
+    ) as {
+      workspaceMemberships: Array<{
+        workspaceId: string;
+        groupId: string;
+        groupName: string;
+      }>;
+    };
+    expect(assigned).toBeTruthy();
+    expect(assigned.workspaceMemberships).toEqual([
+      {
+        workspaceId: workspace.id,
+        groupId: creators!.id,
+        groupName: 'Creators',
+      },
+    ]);
+
+    const workerLogin = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({
+        email: 'tenant.worker@theplanner.dev',
+        password: 'Worker123!',
+      })
+      .expect(201);
+    const workerToken = workerLogin.body.accessToken as string;
+
+    const me = await request(app.getHttpServer())
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${workerToken}`)
+      .expect(200);
+    expect(me.body.user.email).toBe('tenant.worker@theplanner.dev');
+    expect(me.body.user.tenantId).toBe(directory.body.tenant.id);
+
+    const deactivated = await request(app.getHttpServer())
+      .patch(`/api/tenant/users/${createdUserId}`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ active: false })
+      .expect(200);
+    expect(deactivated.body.active).toBe(false);
+
+    const afterDeactivate = await request(app.getHttpServer())
+      .get('/api/tenant/people')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .expect(200);
+    const deactivatedRow = afterDeactivate.body.users.find(
+      (user: { id: string }) => user.id === createdUserId,
+    ) as { active: boolean };
+    expect(deactivatedRow.active).toBe(false);
   });
 
   it('creates a tenant automatically when a manager is created', async () => {

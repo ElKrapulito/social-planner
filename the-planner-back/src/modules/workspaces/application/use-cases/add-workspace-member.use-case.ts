@@ -59,13 +59,29 @@ export class AddWorkspaceMemberUseCase {
         'Managers cannot add another manager or super admin to a workspace.',
       );
     }
-    if (user.tenantId && target.tenantId && target.tenantId !== user.tenantId) {
+    let member = target;
+    const workspaceTenantId = context.workspace.tenantId;
+    if (workspaceTenantId !== null) {
+      // Membership follows the workspace tenant, not the actor's tenant: a
+      // manager may administer a workspace from another tenant, but the
+      // people they add must still belong to the workspace tenant.
+      if (target.tenantId !== null && target.tenantId !== workspaceTenantId) {
+        throw forbidden('That account belongs to another tenant.');
+      }
+      if (target.tenantId === null) {
+        member = await this.users.update(target.id, {
+          tenantId: workspaceTenantId,
+        });
+      }
+    } else if (
+      user.tenantId &&
+      target.tenantId &&
+      target.tenantId !== user.tenantId
+    ) {
+      // Tenant-less platform workspaces are the legacy escape hatch; keep the
+      // historical actor-based check there.
       throw forbidden('That account belongs to another tenant.');
     }
-    const member =
-      user.isManager && user.tenantId && !target.tenantId
-        ? await this.users.update(target.id, { tenantId: user.tenantId })
-        : target;
 
     const group = await this.groups.findById(input.groupId);
     if (!group || group.workspaceId !== workspaceId) {

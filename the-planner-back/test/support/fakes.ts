@@ -443,6 +443,14 @@ export class FakeRoleCatalog {
     return worker ? [...tenantRoles, worker] : tenantRoles;
   }
 
+  async listAssignableRoles(actor: User): Promise<Role[]> {
+    const roles = await this.listRolesFor(actor);
+    if (actor.isSuperadmin) {
+      return roles;
+    }
+    return roles.filter((role) => !role.system || role.key === 'worker');
+  }
+
   async getRole(
     key: string,
     tenantId: string | null = null,

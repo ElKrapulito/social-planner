@@ -347,6 +347,54 @@ describe('AdminQueryService.listUsers and listWorkspaces', () => {
     expect(workerRow?.workspaceIds).toEqual([workspace.id]);
   });
 
+  it('never exposes tenantless or foreign-tenant workspace members to a tenant manager', async () => {
+    const manager = makeUser({
+      id: 'manager-1',
+      globalRole: 'manager',
+      tenantId: 'tenant-1',
+    });
+    const tenantWorker = makeUser({
+      id: 'worker-1',
+      tenantId: 'tenant-1',
+    });
+    const legacyMember = makeUser({ id: 'legacy-member', tenantId: null });
+    const crossTenantMember = makeUser({
+      id: 'worker-cross-tenant',
+      tenantId: 'tenant-2',
+    });
+    const outsider = makeUser({ id: 'worker-outsider', tenantId: 'tenant-2' });
+
+    const tenantWorkspace = makeWorkspace({
+      id: 'workspace-tenant',
+      tenantId: 'tenant-1',
+      memberships: [
+        {
+          userId: legacyMember.id,
+          groupId: 'group-creators',
+          addedAt: new Date(0),
+          addedBy: 'owner-1',
+        },
+        {
+          userId: crossTenantMember.id,
+          groupId: 'group-viewers',
+          addedAt: new Date(0),
+          addedBy: 'owner-1',
+        },
+      ],
+    });
+    const h = createQueryHarness({
+      users: [manager, tenantWorker, legacyMember, crossTenantMember, outsider],
+      workspaces: [tenantWorkspace],
+    });
+
+    const ids = (await h.service.listUsers(manager)).map((row) => row.user.id);
+
+    expect(ids).toEqual(expect.arrayContaining([manager.id, tenantWorker.id]));
+    expect(ids).not.toContain(legacyMember.id);
+    expect(ids).not.toContain(crossTenantMember.id);
+    expect(ids).not.toContain(outsider.id);
+  });
+
   it('counts the owner, assigned managers and tenant managers for a workspace', async () => {
     const owner = makeUser({ id: 'owner-1', tenantId: 'tenant-1' });
     const assigned = makeUser({

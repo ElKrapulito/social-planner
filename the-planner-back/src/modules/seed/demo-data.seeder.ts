@@ -147,8 +147,12 @@ export class DemoDataSeeder {
     ]);
 
     northlight.workspace.tenantId = managerTenant.id;
+    andes.workspace.tenantId = managerTenant.id;
     northlight.workspace.addManager(users.manager.id);
-    await this.workspaces.save(northlight.workspace);
+    await Promise.all([
+      this.workspaces.save(northlight.workspace),
+      this.workspaces.save(andes.workspace),
+    ]);
 
     users.maya = await this.users.update(users.maya.id, {
       tenantId: managerTenant.id,
@@ -156,9 +160,19 @@ export class DemoDataSeeder {
     users.leo = await this.users.update(users.leo.id, {
       tenantId: managerTenant.id,
     });
+    users.sofia = await this.users.update(users.sofia.id, {
+      tenantId: managerTenant.id,
+    });
     users.noah = await this.users.update(users.noah.id, {
       tenantId: managerTenant.id,
     });
+
+    await this.addMember(
+      northlight.workspace,
+      users.manager,
+      'Managers',
+      users.maya,
+    );
 
     await this.addMember(
       northlight.workspace,
